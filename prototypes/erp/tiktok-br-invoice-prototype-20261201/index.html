@@ -44,7 +44,6 @@ dialog{padding:0;border:1px solid var(--line);color:var(--ink);border-radius:9px
 <dialog id="modal" aria-labelledby="modal-title">
   <form id="modal-form"><header class="dialog-header"><h2 id="modal-title"></h2><button type="button" class="close" aria-label="关闭弹窗" data-act="close-modal">×</button></header><div id="modal-content" class="dialog-body"></div><footer class="dialog-footer"><button type="button" class="btn" data-act="close-modal">取消</button><button class="btn primary" id="modal-save" type="submit">保存</button></footer></form>
 </dialog>
-<input type="file" id="tax-csv-input" accept=".csv" hidden>
 <div class="toast" id="toast" role="status"></div>
 <script>
 "use strict";
@@ -151,10 +150,6 @@ const records = demoRows.map(([id,account,shop,shopId,date,type,status,amount,pa
 
 const state = {
   page:"settings", settingsTab:"accounts", accounts:demoAccounts, rules:demoRules, ruleId:"", accountId:"a1", accountTab:"company", mode:"", records,
-  tax:[
-    {id:"t1",account:"a1",sku:"DEMO-004",ncm:"85044090",unit:"UN",origin:"1",same:"5102",cross:"6102",cst:"102",pisCst:"49",cofinsCst:"49",cest:"",icmsModBc:"",icmsRate:"",pisRate:"",cofinsRate:"",taxNote:"Simples Nacional 无抵扣"},
-    {id:"t2",account:"a2",sku:"DEMO-007",ncm:"82055900",unit:"UN",origin:"0",same:"5102",cross:"6102",cst:"00",pisCst:"01",cofinsCst:"01",cest:"0801100",icmsModBc:"3",icmsRate:"18.00",pisRate:"1.65",cofinsRate:"7.60",taxNote:"Regime Normal 标准应税"}
-  ],
   accountFilter:{q:"",status:""}, ruleFilter:{account:""}, recordFilter:{shop:"",account:"",status:"",type:"",start:"",end:"",q:"",month:"",ncm:""},
   report:{view:"shop",account:"",start:"2026-01-01",end:today,period:"year"}, checked:new Set()
 };
@@ -199,8 +194,7 @@ function renderAccounts() {
   const rows=shown.map(x=>{
     const days=expiryDays(x);
     const shops=state.rules.filter(r=>r.account===x.id);
-    const taxCnt=state.tax.filter(t=>t.account===x.id).length;
-    const taxBadge=x.defaultTax?.ncm?`公共税模已配${taxCnt?` · ${taxCnt} 例外`:""}`:"未配公共税模";
+    const taxBadge=x.defaultTax?.ncm?"公共税模已配":"待配公共税模";
     return `<tr><td><strong>${esc(x.name)}</strong><small class="number">${esc(x.cnpj)}</small></td><td>${esc(x.uf)}</td><td>${esc(x.crt)}<small>${esc(x.ie)}</small></td><td class="number">${x.series} / ${x.next}</td><td>${pill(days===null?"未上传":days<0?"已过期":`剩余 ${days} 天`,days===null?"":days<0?"bad":days<=certificateWarningDays?"warn":"ok")}</td><td>${esc(x.env)}<small>${pill(x.status,x.status==="已授权"?"ok":"warn")}</small></td><td>${shops.length} 家<small>${taxBadge}</small></td><td><div class="row-actions">${action("设置","account",x.id)}${action("税种管理","account-tax",x.id)}${action("绑定店铺","account-shops",x.id)}</div></td></tr>`;
   }).join("");
   const warn=state.accounts.filter(a=>expiryDays(a)!==null&&expiryDays(a)<=certificateWarningDays);
@@ -211,7 +205,7 @@ function renderAccounts() {
 }
 function baseFields(x) {
   return field("公司名称",input("name",x.name,"text","required maxlength=90"),"",true)
-    + field("开票 CNPJ（全链路唯一）",input("cnpj",x.cnpj,"text",x.id?"readonly":"required"),"",true,"中介 CNPJ（cnpj_intermediario）自动同源复用此税号，无需重复填写")
+    + field("开票 CNPJ（全链路唯一）",input("cnpj",x.cnpj,"text","required"),"",true,"中介 CNPJ 自动同源复用此税号；正式环境已有开票记录后锁定不可修改")
     + field("公司类型",select("kind",[["总部（Matriz）","总部（Matriz）"],["分公司（Filial）","分公司（Filial）"]],x.kind))
     + field("税制 CRT",select("crt",["Simples Nacional","Simples Nacional（超限额）","Regime Normal"].map(v=>[v,v]),x.crt,"required"),"",true)
     + field("州税号 IE",input("ie",x.ie,"text","required"),"",true)
@@ -264,13 +258,7 @@ function accountDrawer(id,tab="company") {
       + field("备注",input("taxNote",dt.taxNote,"text",'placeholder="可选说明"'))
       + `</div>`
       + `<div class="actions spaced"><button class="btn primary" type="submit">保存公共默认税务配置</button></div></form>`;
-    const rows=state.tax.filter(t=>t.account===id).map(t=>{
-      const rates=[t.icmsRate?`ICMS ${t.icmsRate}%`:"",t.pisRate?`PIS ${t.pisRate}%`:"",t.cofinsRate?`COFINS ${t.cofinsRate}%`:"",t.cest?`CEST ${t.cest}`:""].filter(Boolean).join(" · ");
-      return `<tr><td><strong>${esc(t.sku)}</strong>${t.taxNote?`<small>${esc(t.taxNote)}</small>`:""}</td><td class="number">${esc(t.ncm)}</td><td>${esc(t.unit)}</td><td class="number">${esc(t.origin)}</td><td class="number">${esc(t.same)} / ${esc(t.cross)}</td><td class="number">${esc(t.cst)}</td><td class="number">${esc(t.pisCst)} / ${esc(t.cofinsCst)}</td><td><small>${esc(rates||"继承公共")}</small></td><td><div class="row-actions">${action("编辑","tax-edit",t.id)}${action("删除","tax-del",t.id,"link danger")}</div></td></tr>`;
-    }).join("");
-    const tools=`<div class="actions">${action("下载模板","tax-template","","btn")}${action("导入 CSV","tax-import",id,"btn")}${action("＋ 添加特殊 SKU","tax-add",id,"btn")}</div>`;
-    body=panel("公共默认税务配置（全店通用 · 必填）",defaultForm,pill(dt.ncm?"已配置":"待配置",dt.ncm?"ok":"warn"))
-      + panel("特殊 SKU 例外覆盖（选填，无需逐个维护）",wrap(["特殊 SKU","NCM","单位","来源","同/跨州 CFOP","ICMS CST/CSOSN","PIS / COFINS CST","税率 / CEST","操作"],rows)+`<div class="footnote">取值优先级：命中下方特殊 SKU 时取例外项，其余全部商品自动继承上方「公共默认税务配置」。当前 ${state.tax.filter(t=>t.account===id).length} 条例外。</div>`,tools);
+    body=panel("公共默认税务配置（全店通用 · 必填）",defaultForm,pill(dt.ncm?"已配置":"待配置",dt.ncm?"ok":"warn"));
   }
   $("drawer-content").innerHTML=body;
   if(!$("drawer").open)$("drawer").showModal();
@@ -282,7 +270,7 @@ function renderSettings() {
     {id:"rules",label:"店铺开票规则",render:renderRuleBindings,actions:()=>action("＋ 绑定店铺","bind",state.ruleFilter.account,"btn primary")}
   ];
   const active=tabs.find(item=>item.id===tab);
-  return heading("settings","维护巴西开票主体、SKU 税务模板及 TikTok BR 店铺开票规则。",active.actions?.())
+  return heading("settings","维护巴西开票主体、公共税种配置及 TikTok BR 店铺开票规则。",active.actions?.())
     + `<div class="panel tabs settings-nav" role="group" aria-label="开票设置页签">${tabs.map(({id,label})=>`<button type="button" data-act="settings-tab" data-id="${id}" aria-pressed="${tab===id}">${label}</button>`).join("")}</div>`
     + active.render();
 }
@@ -420,54 +408,6 @@ function replaceCert(id) {
     render();accountDrawer(id,"cert");toast("已更新证书并自动解析到期日：2027-12-01。");
   });
 }
-function editTax(id) {
-  const existing=state.tax.find(t=>t.id===id);
-  const accId=existing?existing.account:id;
-  const acc=account(accId);
-  const isNormal=acc?.crt==="Regime Normal";
-  const base=acc?.defaultTax||{ncm:"",unit:"UN",origin:"1",same:"5102",cross:"6102",cst:isNormal?"00":"102",pisCst:isNormal?"01":"49",cofinsCst:isNormal?"01":"49",cest:"",icmsModBc:isNormal?"3":"",icmsRate:isNormal?"18.00":"",pisRate:isNormal?"1.65":"",cofinsRate:isNormal?"7.60":"",taxNote:""};
-  const old=existing??{account:accId,sku:"",...base,taxNote:""};
-  const notice=`<div class="callout">已自动带出当前主体的<b>公共默认税务配置</b>，仅需修改该特殊 SKU 与公共配置不同的字段（例如特殊 NCM 或 CEST）；普通商品无需在此添加。</div>`;
-  const body=notice
-    + `<div class="section-sub">特殊 SKU 覆盖项</div>`
-    + `<div class="form-grid dialog-grid">`
-    + field("系统 SKU",input("sku",old.sku,"text",'placeholder="如 DEMO-004" required'),"",true)
-    + field("NCM（8位）",input("ncm",old.ncm,"text",'placeholder="8位纯数字，如 85044090" maxlength="8" required'),"",true)
-    + field("法定计量单位（unidade_comercial）",select("unit",unitOptions,old.unit,"required"),"",true)
-    + field("商品来源（icms_origem）",select("origin",originOptions,old.origin,"required"),"",true)
-    + field("同州 CFOP（5xxx）",input("same",old.same,"text",'placeholder="5102" maxlength="4" required'),"",true)
-    + field("跨州 CFOP（6xxx）",input("cross",old.cross,"text",'placeholder="6102" maxlength="4" required'),"",true)
-    + field("ICMS CST / CSOSN",input("cst",old.cst,"text",'placeholder="Simples:102 / Normal:00" maxlength="3" required'),"",true,"Simples 填 3 位 CSOSN，Regime Normal 填 2 位 CST")
-    + field("PIS CST（pis_situacao_tributaria）",select("pisCst",pisCofinsOptions,old.pisCst,"required"),"",true)
-    + field("COFINS CST（cofins_situacao_tributaria）",select("cofinsCst",pisCofinsOptions,old.cofinsCst,"required"),"",true)
-    + `</div>`
-    + `<div class="section-sub">Regime Normal / ST 扩展项（按税制或商品属性选填）</div>`
-    + `<div class="form-grid dialog-grid">`
-    + field("CEST（7位，ST 适用）",input("cest",old.cest,"text",'placeholder="7位数字，非 ST 留空" maxlength="7"'))
-    + field("ICMS 计税基数模式",select("icmsModBc",icmsModBcOptions,old.icmsModBc),"",isNormal)
-    + field("ICMS 税率 %（icms_aliquota）",input("icmsRate",old.icmsRate,"number",'min="0" max="100" step="0.01" placeholder="如 18.00"'),"",isNormal)
-    + field("PIS 税率 %",input("pisRate",old.pisRate,"number",'min="0" max="100" step="0.01" placeholder="如 1.65"'),"",isNormal)
-    + field("COFINS 税率 %",input("cofinsRate",old.cofinsRate,"number",'min="0" max="100" step="0.01" placeholder="如 7.60"'),"",isNormal)
-    + field("税务备注（tax_note）",input("taxNote",old.taxNote,"text",'placeholder="如免税依据、ST 说明"'))
-    + `</div>`;
-  modal(existing?"编辑特殊 SKU 税务覆盖":"添加特殊 SKU 税务覆盖",body,d=>{
-    const sku=d.sku.trim();
-    if(!sku)return fail("请输入系统 SKU。");
-    if(!/^\d{8}$/.test(d.ncm.trim()))return fail("NCM 须为 8 位纯数字。");
-    if(!/^5\d{3}$/.test(d.same.trim())||!/^6\d{3}$/.test(d.cross.trim()))return fail("同州 / 跨州 CFOP 须分别为 5 / 6 开头的 4 位数字。");
-    if(!/^\d{2,3}$/.test(d.cst.trim()))return fail("ICMS CST / CSOSN 须为 2~3 位数字。");
-    if(d.cest.trim()&&!/^\d{7}$/.test(d.cest.trim()))return fail("CEST 须为 7 位纯数字（无则留空）。");
-    if(isNormal&&(d.icmsRate===""||d.pisRate===""||d.cofinsRate===""||!d.icmsModBc))return fail("Regime Normal 主体必须填写 ICMS 计税基数模式及 ICMS / PIS / COFINS 税率。");
-    if(state.tax.some(x=>x.account===old.account&&x.sku===sku&&x!==existing))return fail("该主体已配置相同系统 SKU。");
-    const next={
-      sku,ncm:d.ncm.trim(),unit:d.unit,origin:d.origin,same:d.same.trim(),cross:d.cross.trim(),
-      cst:d.cst.trim(),pisCst:d.pisCst,cofinsCst:d.cofinsCst,cest:d.cest.trim(),
-      icmsModBc:d.icmsModBc,icmsRate:d.icmsRate,pisRate:d.pisRate,cofinsRate:d.cofinsRate,taxNote:d.taxNote.trim()
-    };
-    if(existing)Object.assign(existing,next); else state.tax.push({...next,account:old.account,id:uid("t")});
-    render(); accountDrawer(old.account,"tax"); toast("已保存 SKU 税务模板。");
-  });
-}
 function editRule(id) {
   const existing=state.rules.find(r=>r.id===id);
   const r=existing??{account:account(id)?.id||state.accounts[0]?.id,shop:"",shopId:"",basis:"revenue",pct:100};
@@ -587,12 +527,6 @@ const handlers = {
   "close-modal":()=>$("modal").close(),
   "replace-cert":replaceCert,
   "check-focus":()=>{const x=account(state.accountId); if(!x.cert){toast("请先上传示例证书。");return;}x.status="已授权";render();accountDrawer(x.id,"company");toast("模拟连接通过。");},
-  "tax-edit":editTax,"tax-add":editTax,
-  "tax-del":id=>{const t=state.tax.find(v=>v.id===id);if(!t)return;modal("删除 SKU 税务模板",`<p class="confirm-text">确认删除系统 SKU <b>${esc(t.sku)}</b> 的税务模板？</p>`,()=>{state.tax=state.tax.filter(v=>v.id!==id);render();accountDrawer(t.account,"tax");toast("已删除税务模板。");},"确认删除");},
-  "tax-template":()=>csv("巴西SKU税务模板-导入示例.csv",
-    ["系统SKU","NCM(8位)","法定单位","商品来源(0-8)","同州CFOP(5xxx)","跨州CFOP(6xxx)","ICMS_CST/CSOSN","PIS_CST","COFINS_CST","CEST(选填)","ICMS计税基数模式(选填)","ICMS税率%(选填)","PIS税率%(选填)","COFINS税率%(选填)","税务备注(选填)"],
-    [["DEMO-101","85044090","UN","1","5102","6102","102","49","49","","","","","","Simples 示例"],["DEMO-102","82055900","UN","0","5102","6102","00","01","01","0801100","3","18.00","1.65","7.60","Regime Normal 示例"]]),
-  "tax-import":()=>{$("tax-csv-input").value="";$("tax-csv-input").click();},
   bind:editRule,"rule-edit":editRule,
   unbind:id=>{const r=state.rules.find(x=>x.id===id);modal("解除店铺绑定",`<p class="confirm-text">${esc(r.shop)} 解除后无法发起新的开票任务。</p>`,()=>{state.rules=state.rules.filter(x=>x.id!==id);render();toast("已解除绑定。");},"解除绑定");},
   "goto-rule":id=>{$("drawer").close();state.ruleId=id;state.ruleFilter.account="";state.settingsTab="rules";navigate("settings");},
@@ -630,25 +564,6 @@ const handlers = {
     csv("发票汇总-演示.csv",["汇总维度","正向票数","商品收入参考(含补贴) BRL","开票 BRL","退票 BRL","取消 BRL","净额 BRL"],[["汇总",...values(totals(rows))],...reportGroups(rows,f.view).map(g=>[reportGroupName(g,f.view),...values(g)])]);
   }
 };
-$("tax-csv-input").addEventListener("change",async e=>{
-  const file=e.target.files?.[0];
-  if(!file)return;
-  const text=(await file.text()).replace(/^\uFEFF/,"");
-  const lines=text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
-  if(lines.length<2){toast("CSV 无有效数据行。");return;}
-  let added=0, skipped=0;
-  for(const line of lines.slice(1)){
-    const cols=line.split(",").map(s=>s.replace(/^"|"$/g,"").trim());
-    const [sku,ncm,unit,origin,same,cross,cst,pisCst,cofinsCst,cest="",icmsModBc="",icmsRate="",pisRate="",cofinsRate="",taxNote=""]=cols;
-    if(!sku||!/^\d{8}$/.test(ncm)||!/^5\d{3}$/.test(same)||!/^6\d{3}$/.test(cross)||!pisCst||!cofinsCst){skipped++;continue;}
-    const exists=state.tax.find(t=>t.account===state.accountId&&t.sku===sku);
-    const payload={sku,ncm,unit:unit||"UN",origin:origin||"0",same,cross,cst:cst||"102",pisCst,cofinsCst,cest,icmsModBc,icmsRate,pisRate,cofinsRate,taxNote};
-    if(exists)Object.assign(exists,payload); else state.tax.push({id:uid("t"),account:state.accountId,...payload});
-    added++;
-  }
-  render(); accountDrawer(state.accountId,"tax");
-  toast(`导入完成：成功 ${added} 条${skipped?`，跳过校验失败 ${skipped} 条`:""}。`);
-});
 document.addEventListener("click",event=>{
   const button=event.target.closest("button");
   if(!button||button.disabled)return;
@@ -676,7 +591,9 @@ document.addEventListener("submit",event=>{
     Object.assign(state.report,values,{period:""});render();
   }
   if(form.id==="account-edit"){
-    const {token,cnpj,...settings}=values;
+    const {token,...settings}=values;
+    if(!cnpjValid(settings.cnpj)){toast("请输入有效的 14 位 CNPJ。");return;}
+    if(state.accounts.some(a=>a.id!==state.accountId&&a.cnpj.replace(/\D/g,"")===settings.cnpj.replace(/\D/g,""))){toast("该 CNPJ 已存在。");return;}
     Object.assign(account(state.accountId),settings);render();accountDrawer(state.accountId,"company");toast("已保存公司信息。");
   }
   if(form.id==="series-edit"){
