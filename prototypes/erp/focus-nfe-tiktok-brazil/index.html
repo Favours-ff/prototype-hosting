@@ -52,6 +52,17 @@
     .step strong { display:block; font-size:13.5px; margin-bottom:4px; }
     .step span { display:block; font-size:12px; color:var(--muted); line-height:1.45; }
 
+    /* 6 步详细说明 */
+    .step-detail { margin-top:14px; border:1px solid var(--line); border-radius:10px; background:#fafcfe; padding:14px 16px; }
+    .step-detail-title { font-size:13.5px; font-weight:700; color:var(--ink); margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; }
+    .detail-list { margin:0; padding:0; list-style:none; display:grid; gap:10px; }
+    .detail-item { padding:10px 12px; border-radius:8px; background:#fff; border:1px solid var(--line); }
+    .detail-item h3 { margin:0 0 5px; font-size:13.5px; display:flex; align-items:center; gap:8px; }
+    .detail-idx { display:inline-grid; place-items:center; width:20px; height:20px; border-radius:50%; background:var(--brand); color:#fff; font-size:11.5px; font-weight:700; flex:none; }
+    .detail-item ul { margin:0; padding-left:20px; color:#334257; font-size:13px; }
+    .detail-item li { margin-bottom:3px; }
+    .detail-item li:last-child { margin-bottom:0; }
+
     /* 异常三栏 */
     .tri { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; margin-top:12px; }
     .mini { border:1px solid var(--line); border-radius:10px; padding:12px 14px; background:#fcfdff; }
@@ -180,6 +191,51 @@
             <strong>验票放行</strong>
             <span>收到 TikTok 事件 36 验票 <code>SUCCESS</code>，允许发货并计入报表。</span>
           </div>
+        </div>
+
+        <div class="step-detail">
+          <div class="step-detail-title"><span>每一步具体干什么</span><span class="hint">按归属店铺自动关联，全程 0 人工干预</span></div>
+          <ol class="detail-list">
+            <li class="detail-item">
+              <h3><span class="detail-idx">1</span>筛选待开票包裹</h3>
+              <ul>
+                <li>ERP 同步订单并完成盈亏计算后，只抓同时满足 <code>status = AWAITING_SHIPMENT</code>（待发货）且 <code>need_upload_invoice = NEED_INVOICE</code> 的包裹进入开票队列（已取消 / 未支付单自动过滤）。</li>
+              </ul>
+            </li>
+            <li class="detail-item">
+              <h3><span class="detail-idx">2</span>拼装开票数据（按归属店铺自动关联）</h3>
+              <ul>
+                <li><b>主体与中介</b>：按订单归属店铺关联已绑定的发票账号，开票 <code>cnpj_emitente</code> 与中介 <code>cnpj_intermediario</code> 自动填同一个 CNPJ；<code>id_intermediario</code> 填平台 <code>shop_id</code>；<b>不传公司详细地址和邮箱</b>。</li>
+                <li><b>买家与地址</b>：只按个人买家开（固定 11 位 CPF、<code>consumidor_final = 1</code>、<code>IE 类型 = 9</code>）；直接从 TikTok 原始表解析地址（<code>line1</code> = 社区、<code>line2</code> = 街道、<code>line3</code> = 门牌号、<code>line4</code> = 补充、<code>L1</code> = 州 UF、<code>L2</code> = 城市、<code>postal_code</code> = CEP），若含 <code>*</code> 脱敏或缺失则直接报错阻断。</li>
+                <li><b>商品与税码</b>：把 TikTok 按件拆行的 <code>line_items</code> 按 <code>package_id + sku_id</code> 合并计数；用「开票州 UF vs 买家 UF」自动选同州 <code>5xxx</code> 或跨州 <code>6xxx</code> CFOP；其余 NCM / 单位 / 来源 / ICMS / PIS / COFINS 直接继承主体「公共默认税务配置」（有特殊 SKU 例外则优先取例外）。</li>
+                <li><b>金额计算</b>：商品收入基数按<b>含平台补贴</b>（<code>sale_price + platform_discount</code>）算，采购成本基数按系统汇率从 CNY 转 BRL，再乘以店铺开票比例并末行补差；<b>全程不计运费，接口完全不传 <code>valor_frete</code></b>。</li>
+              </ul>
+            </li>
+            <li class="detail-item">
+              <h3><span class="detail-idx">3</span>提交 Focus NF-e</h3>
+              <ul>
+                <li>生成唯一任务号 <code>ref = BR_{shop_id}_{package_id}</code>，冻结本次规则快照与请求体，调用 <code>POST /v2/nfe?ref=...</code>。此时订单列表显示<b>「开票中」</b>。</li>
+              </ul>
+            </li>
+            <li class="detail-item">
+              <h3><span class="detail-idx">4</span>等待 SEFAZ 税局授权</h3>
+              <ul>
+                <li>Focus 代为向巴西州税局（SEFAZ）报送审批；ERP 通过 Focus Webhook 接收授权结果（同时定时轮询兜底）。只有状态变为 <code>autorizado</code>（已授权）才进入下一步。</li>
+              </ul>
+            </li>
+            <li class="detail-item">
+              <h3><span class="detail-idx">5</span>归档票据并上传 TikTok</h3>
+              <ul>
+                <li>从 Focus 下载已授权的 <b>XML</b> 和 <b>DANFE PDF</b> 存入私有对象存储（法定留存 ≥ 5 年），然后把 XML 通过 <code>POST /fulfillment/202502/invoice/upload</code> 回传给 TikTok。</li>
+              </ul>
+            </li>
+            <li class="detail-item">
+              <h3><span class="detail-idx">6</span>TikTok 验票完成 → 允许发货</h3>
+              <ul>
+                <li>上传接口返回成功不等于验票完成，等待 TikTok 推送 <b>Webhook 事件 36（<code>INVOICE_STATUS_CHANGE</code>）</b>返回 <code>SUCCESS</code>：订单列表去掉「开票中」标签并展示 Access Key、发票号与 XML/PDF 下载，包裹放行发货，同步计入「发票报表」正向开票统计。</li>
+              </ul>
+            </li>
+          </ol>
         </div>
 
         <div class="tri">
