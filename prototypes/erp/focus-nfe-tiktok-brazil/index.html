@@ -197,9 +197,10 @@
           <div class="step-detail-title"><span>每一步具体干什么</span><span class="hint">按归属店铺自动关联，全程 0 人工干预</span></div>
           <ol class="detail-list">
             <li class="detail-item">
-              <h3><span class="detail-idx">1</span>筛选待开票包裹</h3>
+              <h3><span class="detail-idx">1</span>筛选待开票包裹（锁定平台包裹 ID）</h3>
               <ul>
                 <li>ERP 同步订单并完成盈亏计算后，只抓同时满足 <code>status = AWAITING_SHIPMENT</code>（待发货）且 <code>need_upload_invoice = NEED_INVOICE</code> 的包裹进入开票队列（已取消 / 未支付单自动过滤）。</li>
+                <li><b>防重开铁律</b>：开票任务统一以 <b>TikTok 平台包裹 ID（<code>plat_package_id</code>，即 <code>packages[].id</code>）</b>作为唯一标识，<b>严禁使用 ERP 系统包裹 ID</b>；系统包裹作废重生成时，自动复用同一平台包裹已有的开票记录与结果，绝不重复开票。</li>
               </ul>
             </li>
             <li class="detail-item">
@@ -207,14 +208,14 @@
               <ul>
                 <li><b>主体与中介</b>：按订单归属店铺关联已绑定的发票账号，开票 <code>cnpj_emitente</code> 与中介 <code>cnpj_intermediario</code> 自动填同一个 CNPJ；<code>id_intermediario</code> 填平台 <code>shop_id</code>；<b>不传公司详细地址和邮箱</b>。</li>
                 <li><b>买家与地址</b>：只按个人买家开（固定 11 位 CPF、<code>consumidor_final = 1</code>、<code>IE 类型 = 9</code>）；直接从 TikTok 原始表解析地址（<code>line1</code> = 社区、<code>line2</code> = 街道、<code>line3</code> = 门牌号、<code>line4</code> = 补充、<code>L1</code> = 州 UF、<code>L2</code> = 城市、<code>postal_code</code> = CEP），若含 <code>*</code> 脱敏或缺失则直接报错阻断。</li>
-                <li><b>商品与税码</b>：把 TikTok 按件拆行的 <code>line_items</code> 按 <code>package_id + sku_id</code> 合并计数；用「开票州 UF vs 买家 UF」自动选同州 <code>5xxx</code> 或跨州 <code>6xxx</code> CFOP；其余 NCM / 单位 / 来源 / ICMS / PIS / COFINS 统一取主体「公共默认税务配置」。</li>
+                <li><b>商品与税码</b>：把 TikTok 按件拆行的 <code>line_items</code> 按 <code>plat_package_id + sku_id</code> 合并计数；用「开票州 UF vs 买家 UF」自动选同州 <code>5xxx</code> 或跨州 <code>6xxx</code> CFOP；其余 NCM / 单位 / 来源 / ICMS / PIS / COFINS 统一取主体「公共默认税务配置」。</li>
                 <li><b>金额计算</b>：商品收入基数按<b>含平台补贴</b>（<code>sale_price + platform_discount</code>）算，采购成本基数按系统汇率从 CNY 转 BRL，再乘以店铺开票比例并末行补差；<b>全程不计运费，接口完全不传 <code>valor_frete</code></b>。</li>
               </ul>
             </li>
             <li class="detail-item">
               <h3><span class="detail-idx">3</span>提交 Focus NF-e</h3>
               <ul>
-                <li>生成唯一任务号 <code>ref = BR_{shop_id}_{package_id}</code>，冻结本次规则快照与请求体，调用 <code>POST /v2/nfe?ref=...</code>。此时订单列表显示<b>「开票中」</b>。</li>
+                <li>以平台店铺 ID 与<b>平台包裹 ID</b>生成唯一任务号 <code>ref = BR_{shop_id}_{plat_package_id}</code>，冻结本次规则快照与请求体，调用 <code>POST /v2/nfe?ref=...</code>。此时订单列表显示<b>「开票中」</b>。</li>
               </ul>
             </li>
             <li class="detail-item">
@@ -264,8 +265,9 @@
             <thead><tr><th style="width:160px;">规则项</th><th>规则口径</th></tr></thead>
             <tbody>
               <tr>
-                <td><b>R1. 触发准入</b></td>
-                <td>同时满足：① 店铺已绑定开票主体；② <code>status = AWAITING_SHIPMENT</code> 且 <code>need_upload_invoice = NEED_INVOICE</code>；③ 盈亏计算完成；④ 买家 11 位 CPF 及地址非空且未脱敏（不含 <code>*</code>）。</td>
+                <td><b>R1. 触发准入与唯一键</b></td>
+                <td>同时满足：① 店铺已绑定开票主体；② <code>status = AWAITING_SHIPMENT</code> 且 <code>need_upload_invoice = NEED_INVOICE</code>；③ 盈亏计算完成；④ 买家 11 位 CPF 及地址非空且未脱敏（不含 <code>*</code>）。<br>
+                <b>唯一键与防重开</b>：开票任务号 <code>ref = BR_{shop_id}_{plat_package_id}</code> 与幂等锁均绑定<b>平台包裹 ID</b>（严禁使用可作废重建的 ERP 系统包裹 ID）；系统包裹作废重生成时直接继承原平台包裹的开票结果，防止重复开票。</td>
               </tr>
               <tr>
                 <td><b>R2. 单一 CNPJ 与主体</b></td>
@@ -311,6 +313,7 @@
               <tr><td>补贴与比例计算</td><td>订单含 <code>platform_discount</code>（如成交 17.77 + 补贴 2.22 = 19.99），店铺设收入 × 10% → 票面单价与总额按 <code>19.99 × 10%</code> 精确计算且无尾差报错。</td></tr>
               <tr><td>未发货取消单拦截</td><td>同步 <code>CANCELLED</code> 或 <code>UNPAID</code> 的 <code>NEED_INVOICE</code> 订单 → 不触发开票任务，不报无效失败。</td></tr>
               <tr><td>双语义重试</td><td>① 模拟 Focus 超时重试 → 复用原 <code>ref</code> 查询，不重复建票；② 模拟 SEFAZ 拒签后修正重试 → 生成新 <code>ref</code>（追加 <code>_2</code>）重新提交。</td></tr>
+              <tr><td>系统包裹作废重建</td><td>平台包裹已开票通过后，在 OMS 作废原系统包裹并重新生成新系统包裹 → 新系统包裹按同一 <code>plat_package_id</code> 继承已有发票，<b>不触发重复开票</b>。</td></tr>
               <tr><td>取消与退票扣减</td><td>对已授权正常票发起 24h 内取消或退票 → 生成对应记录，发票报表净额同步扣减。</td></tr>
             </tbody>
           </table>
@@ -323,6 +326,7 @@
       <div class="alert">
         <strong>ERP 生产库实测 4 条关键避坑（开发必看）：</strong>
         <ul>
+          <li><b>严禁使用 ERP 系统包裹 ID 建开票任务</b>：系统包裹支持作废重建，必须统一用 <code>tiktok_order_raw_data_details.packages[].id</code>（平台包裹 ID <code>plat_package_id</code>）做 <code>ref</code>、幂等锁及回传主键，杜绝重复开票。</li>
           <li><code>order_db.order_user_info</code> 在全部 5,645 笔巴西单中省/市/区/门牌 <b>100% 为空</b>，买家地址必须直接解析 <code>order_db.tiktok_order_raw_data_details.recipient_address</code>。</li>
           <li>巴西地址顺序与欧美相反（已获库表实测与 TikTok 官方文档双重证实）：<code>address_line1</code> = 社区（Bairro），<code>address_line2</code> = 街道（Logradouro），<code>address_line3</code> = 门牌号，<code>address_line4</code> = 补充。</li>
           <li><code>line_items</code> <b>无 quantity 字段、按件拆行</b>（买 2 件同款返回 2 行），组装明细必须按 <code>package_id + sku_id</code> 聚合计数。</li>
@@ -350,9 +354,9 @@
                 <td>两处 CNPJ 取同一值；主体详细地址与邮箱不传（Focus 后台档案自动补全）；仅用 <code>开票州 UF</code> 判同/跨州。</td>
               </tr>
               <tr>
-                <td>任务触发准入</td>
-                <td><code>order_db.tiktok_order_raw_data_details</code><br><code>status</code> + <code>need_upload_invoice</code></td>
-                <td>仅 <code>AWAITING_SHIPMENT</code> + <code>NEED_INVOICE</code> 触发；过滤 <code>CANCELLED</code>/<code>UNPAID</code>。</td>
+                <td>任务触发与唯一键</td>
+                <td><code>order_db.tiktok_order_raw_data_details</code><br><code>status</code> + <code>need_upload_invoice</code> + <code>packages[].id</code></td>
+                <td>仅 <code>AWAITING_SHIPMENT</code> + <code>NEED_INVOICE</code> 触发；过滤 <code>CANCELLED</code>/<code>UNPAID</code>；以<b>平台包裹 ID</b>（<code>packages[].id</code>）作为 <code>ref</code> 与唯一锁主键（禁用系统包裹 ID）。</td>
               </tr>
               <tr>
                 <td><code>cpf_destinatario</code><br><code>nome_destinatario</code></td>
@@ -399,11 +403,11 @@
             <tbody>
               <tr><td>1. 主体校验</td><td><a href="https://doc.focusnfe.com.br/reference/listar_empresas" target="_blank" rel="noopener"><code>GET /v2/empresas?cnpj=…</code></a></td><td>校验 Token 与企业档案，可自动回填 <code>开票州 UF</code> 与 IE。</td></tr>
               <tr><td>2. 订单取数</td><td><a href="https://partner.tiktokshop.com/docv2/page/get-order-detail-202309" target="_blank" rel="noopener"><code>GET /order/202309/orders</code></a></td><td>拉取待发货 <code>NEED_INVOICE</code> 包裹、CPF、地址与 <code>line_items</code>。</td></tr>
-              <tr><td>3. 发起开票</td><td><a href="https://doc.focusnfe.com.br/reference/emitir_nfe" target="_blank" rel="noopener"><code>POST /v2/nfe?ref=BR_{shop_id}_{package_id}</code></a></td><td>保存请求快照；201/202 进 <b>FOCUS_PROCESSING</b>；4xx 进失败。</td></tr>
+              <tr><td>3. 发起开票</td><td><a href="https://doc.focusnfe.com.br/reference/emitir_nfe" target="_blank" rel="noopener"><code>POST /v2/nfe?ref=BR_{shop_id}_{plat_package_id}</code></a></td><td>按平台包裹 ID 幂等锁单并保存快照；201/202 进 <b>FOCUS_PROCESSING</b>；4xx 进失败。</td></tr>
               <tr><td>4. 授权确认</td><td>Focus Webhook + <a href="https://doc.focusnfe.com.br/reference/consultar_nfe" target="_blank" rel="noopener"><code>GET /v2/nfe/{ref}</code></a></td><td>拿到 <code>autorizado</code>、Access Key、发票号与 XML/DANFE 下载路径。</td></tr>
               <tr><td>5. 归档文件</td><td><code>GET {caminho_xml_nota_fiscal}</code> &amp; <code>{caminho_danfe}</code></td><td>下载 XML/PDF 存私有对象存储（保留 ≥ 5 年），记 SHA256。</td></tr>
               <tr><td>6. 上传 TikTok</td><td><a href="https://partner.tiktokshop.com/docv2/page/upload-invoice" target="_blank" rel="noopener"><code>POST /fulfillment/202502/invoice/upload</code></a></td><td>传已授权 XML；同步成功仅代表已接收，进 <b>TK_PROCESSING</b>。</td></tr>
-              <tr><td>7. 验票回调</td><td><a href="https://partner.tiktokshop.com/docv2/page/36-invoice-status-change" target="_blank" rel="noopener"><code>Webhook Event 36 (INVOICE_STATUS_CHANGE)</code></a></td><td>按 <code>shop_id + package_id</code> 幂等更新：<code>SUCCESS</code> 放行发货。</td></tr>
+              <tr><td>7. 验票回调</td><td><a href="https://partner.tiktokshop.com/docv2/page/36-invoice-status-change" target="_blank" rel="noopener"><code>Webhook Event 36 (INVOICE_STATUS_CHANGE)</code></a></td><td>按 <code>shop_id + plat_package_id</code> 幂等更新：<code>SUCCESS</code> 放行发货。</td></tr>
               <tr><td>8. 取消/退票</td><td><a href="https://doc.focusnfe.com.br/reference/cancelar_nfe" target="_blank" rel="noopener"><code>DELETE /v2/nfe/{ref}</code></a> / <code>POST /v2/nfe?ref=…_DEV</code></td><td>24h 内带 ≥15 字原因取消；超 24h 开具 <code>finalidade_emissao=4</code> 退票。</td></tr>
             </tbody>
           </table>

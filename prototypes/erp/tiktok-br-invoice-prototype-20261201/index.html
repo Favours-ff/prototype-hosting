@@ -291,12 +291,12 @@ function renderRecords() {
   const relevant=state.records.filter(x=>x.date===today);
   const byStatus=key=>relevant.filter(x=>x.status===key).length;
   const rate=relevant.length?Math.round(100*byStatus("completed")/relevant.length):0;
-  const columns=["<span class='sr-only'>勾选失败记录</span>","平台单号 / 包裹号","店铺","发票账号","开票日期","票据类型","状态","发票号","<span class='number'>金额（R$）</span>","操作"];
+  const columns=["<span class='sr-only'>勾选失败记录</span>","平台单号 / 平台包裹 ID","店铺","发票账号","开票日期","票据类型","状态","发票号","<span class='number'>金额（R$）</span>","操作"];
   const body=rows.map(x=>`<tr><td>${x.status==="failed"?`<input type="checkbox" aria-label="选中 ${x.pack}" data-check="${x.id}"${checked(state.checked.has(x.id))}>`:""}</td><td><strong>${esc(x.order)}</strong><small class="number">${esc(x.pack)}</small></td><td>${esc(x.shop)}</td><td>${esc(account(x.account)?.name)}</td><td class="number">${x.date}</td><td>${docTypes[x.type]}</td><td>${recordBadge(x.status)}${x.error?`<small>${esc(x.error)}</small>`:""}</td><td class="number">${x.no??"—"}</td><td class="amount">${x.no?money(x.amount):"—"}</td><td><div class="row-actions">${action("详情","record",x.id)}${x.key?action("XML","xml",x.id):""}${x.key?action("DANFE","danfe",x.id):""}${x.status==="failed"?action("重试","retry",x.id):""}${x.status==="ready"?action("模拟开票","issue",x.id):""}</div></td></tr>`).join("");
   const filters=label("发票账号",select("account",accountOptions(),f.account))+label("店铺",select("shop",shopOptions(true),f.shop))
     +label("状态",select("status",[["","全部状态"],...Object.entries(statuses).map(([key,[label]])=>[key,label])],f.status))
     +label("票据类型",select("type",[["","全部类型"],...Object.entries(docTypes)],f.type))+rangeInputs(f)
-    +label("订单查询",input("q",f.q,"search",'placeholder="订单号 / 包裹号 / 发票号 / Access Key"'));
+    +label("订单查询",input("q",f.q,"search",'placeholder="订单号 / 平台包裹 ID / 发票号 / Access Key"'));
   return heading("records","查询包裹开票、SEFAZ 授权与 TikTok 验票结果；仅待发货且 NEED_INVOICE 订单自动触发。",action("导出明细","export-records","","btn")+action("按月导出 XML","export-xml","","btn"))
     + `<div class="metrics">${metric("今日任务",relevant.length,"","","")}${metric("今日验票通过",byStatus("completed"),"main-metric",`通过率 ${rate}%`,"completed")}${metric("今日开票中",byStatus("processing"),"","","processing")}${metric("今日开票失败",byStatus("failed"),"problem","","failed")}</div>`
     + filterBar("record-filter",filters)
