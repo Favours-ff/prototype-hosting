@@ -90,7 +90,7 @@
         </div>
         <div style="font-size:12px;opacity:.85;text-align:right">
           <div>维护人：Favours-ff</div>
-          <div>最后更新：2026-11-28</div>
+          <div>最后更新：2026-12-01</div>
         </div>
       </div>
       <div class="stats">
@@ -143,7 +143,24 @@
 
   <script>
     const ITEMS = [
-      // === 本期重点整理（11 项） ===
+      // === 本期重点整理 ===
+      {
+        id: "tiktok-br-invoice-prototype-20261201",
+        title: "巴西 NF-e 开票管理交互原型（TikTok Shop BR）",
+        code: "DEMO-4729",
+        category: "ERP & 订单",
+        businessSystem: "财务管理 / 巴西开票",
+        type: "交互原型",
+        status: "待评审",
+        featured: true,
+        createdAt: "2026-12-01",
+        updatedAt: "2026-12-01",
+        url: "./prototypes/erp/tiktok-br-invoice-prototype-20261201/",
+        extraUrl: "./prototypes/erp/focus-nfe-tiktok-brazil/",
+        extraLabel: "查看 PRD",
+        yunxiaoUrl: "https://devops.aliyun.com/projex/project/d402a07c884ffd0add8d306f84/req/cb2de886f5a7227dcb0cf10243",
+        summary: "财务管理/巴西开票管理完整交互原型：单一 CNPJ 主体精简配置、公共默认税务配置（全店通用）+ 特殊 SKU 可选覆盖、店铺开票规则（含平台补贴/采购成本汇率换算/不传运费/纯个人买家）、开票记录（含双语义重试与取消/退票）及发票报表。"
+      },
       {
         id: "aliexpress-overseas-custody-warehouse-20261128",
         title: "速卖通海外托管订单自动匹配系统仓（OMS 调整）",
@@ -275,18 +292,20 @@
       },
       {
         id: "focus-nfe-tiktok-brazil",
-        title: "TK 巴西站点自动开票流程（Focus NF-e）",
+        title: "TK 巴西站点自动开票需求与参数规范（Focus NF-e）",
         code: "DEMO-4729",
         category: "ERP & 订单",
-        businessSystem: "订单系统",
-        type: "交互原型",
+        businessSystem: "订单系统 / 财务管理",
+        type: "PRD + 接口文档",
         status: "待评审",
         featured: true,
         createdAt: "2026-09-15",
-        updatedAt: "2026-09-20",
+        updatedAt: "2026-12-01",
         url: "./prototypes/erp/focus-nfe-tiktok-brazil/",
+        extraUrl: "./prototypes/erp/tiktok-br-invoice-prototype-20261201/",
+        extraLabel: "打开原型",
         yunxiaoUrl: "https://devops.aliyun.com/projex/project/d402a07c884ffd0add8d306f84/req/cb2de886f5a7227dcb0cf10243",
-        summary: "TikTok Shop 巴西站点 Focus NF-e 自动开票交互流程与表单页面原型。"
+        summary: "TikTok Shop 巴西站点 Focus NF-e 自动开票完整 PRD、ERP 实测字段来源映射表与请求参数预览：单一 CNPJ、公共默认税码、含平台补贴与比例规则、纯个人买家、不传运费、取消/退票闭环。"
       },
       {
         id: "domestic-platform-product-stock-sync",

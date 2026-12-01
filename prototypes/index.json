@@ -1,7 +1,17 @@
 {
-  "generatedAt": "2026-11-28",
-  "count": 30,
+  "generatedAt": "2026-12-01",
+  "count": 31,
   "prototypes": [
+    {
+      "prototypeId": "tiktok-br-invoice-prototype-20261201",
+      "title": "巴西 NF-e 开票管理交互原型（TikTok Shop BR · DEMO-4729）",
+      "businessSystem": "ERP",
+      "owner": "Favours-ff",
+      "createdAt": "2026-12-01",
+      "updatedAt": "2026-12-01",
+      "path": "prototypes/erp/tiktok-br-invoice-prototype-20261201",
+      "url": "https://favours-ff.github.io/prototype-hosting/prototypes/erp/tiktok-br-invoice-prototype-20261201/"
+    },
     {
       "prototypeId": "aliexpress-overseas-custody-warehouse-20261128",
       "title": "速卖通海外托管订单自动匹配系统仓（OMS 调整）",
@@ -94,11 +104,11 @@
     },
     {
       "prototypeId": "focus-nfe-tiktok-brazil",
-      "title": "TK 巴西站点自动开票流程 Focus NF-e（DEMO-4729）",
+      "title": "TK 巴西站点自动开票需求与参数规范 Focus NF-e（DEMO-4729）",
       "businessSystem": "ERP",
       "owner": "Favours-ff",
       "createdAt": "2026-09-15",
-      "updatedAt": "2026-09-20",
+      "updatedAt": "2026-12-01",
       "path": "prototypes/erp/focus-nfe-tiktok-brazil",
       "url": "https://favours-ff.github.io/prototype-hosting/prototypes/erp/focus-nfe-tiktok-brazil/"
     },
