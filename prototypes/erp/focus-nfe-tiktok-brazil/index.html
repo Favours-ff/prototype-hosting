@@ -324,9 +324,11 @@
     <!-- ==================== TAB 2：研发取数与接口 ==================== -->
     <section class="pane" data-pane="dev" hidden>
       <div class="alert">
-        <strong>ERP 生产库实测 4 条关键避坑（开发必看）：</strong>
+        <strong>ERP 生产库实测与研发架构必看（6 条红线）：</strong>
         <ul>
           <li><b>严禁使用 ERP 系统包裹 ID 建开票任务</b>：系统包裹支持作废重建，必须统一用 <code>tiktok_order_raw_data_details.packages[].id</code>（平台包裹 ID <code>plat_package_id</code>）做 <code>ref</code>、幂等锁及回传主键，杜绝重复开票。</li>
+          <li><b>本地离线预检管线（Pre-flight Validator，拦掉 95% 脏数据）</b>：调 Focus 前先在本地跑完所有硬校验——订单状态是否 <code>AWAITING_SHIPMENT</code>、CPF 11 位校验位算法、地址 4 行完整且无 <code>*</code> 脱敏、A1 证书剩余有效期 &gt; 0、成本模式下系统 SKU 采购价 &gt; 0、明细金额平账。好处：不消耗 Focus 额度、不污染 SEFAZ 拒签率，报错直指业务根因（如“SKU 采购成本为 0”）。</li>
+          <li><b>严格的幂等键（<code>ref</code> 版本机制）+ 数据库唯一约束 + 不可变快照</b>：① 并发锁与数据库唯一索引绑定 <code>shop_id + plat_package_id</code>，物理保证同一平台包裹最多只有 1 条「进行中或已成功」的有效正向票；② <code>ref</code> 语义锁死——网络超时 / Focus 处理中 / 归档失败必须复用原 <code>ref</code> 查询或重传，仅 SEFAZ 明确终态拒签后才允许 <code>seq + 1</code> 生成新 <code>ref</code>；③ 每次提交将当时的店铺比例、汇率、公共税码与请求 JSON 原样落不可变快照表，后续改配置不影响历史单追溯与对账。</li>
           <li><code>order_db.order_user_info</code> 在全部 5,645 笔巴西单中省/市/区/门牌 <b>100% 为空</b>，买家地址必须直接解析 <code>order_db.tiktok_order_raw_data_details.recipient_address</code>。</li>
           <li>巴西地址顺序与欧美相反（已获库表实测与 TikTok 官方文档双重证实）：<code>address_line1</code> = 社区（Bairro），<code>address_line2</code> = 街道（Logradouro），<code>address_line3</code> = 门牌号，<code>address_line4</code> = 补充。</li>
           <li><code>line_items</code> <b>无 quantity 字段、按件拆行</b>（买 2 件同款返回 2 行），组装明细必须按 <code>package_id + sku_id</code> 聚合计数。</li>
