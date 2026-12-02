@@ -38,6 +38,10 @@
     .hint { color:var(--muted); font-size:12px; }
     p { margin:0; }
 
+    /* 背景说明卡 */
+    .bg-box { border:1px solid #d5e4f5; border-left:4px solid var(--blue); border-radius:10px; padding:13px 16px; background:#f7faff; margin-bottom:14px; font-size:13px; color:#27374d; line-height:1.65; }
+    .bg-box p + p { margin-top:6px; }
+
     /* 范围对比双栏 */
     .scope { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
     .scope-box { border:1px solid var(--line); border-radius:10px; padding:13px 15px; background:#fafcfe; }
@@ -191,8 +195,12 @@
     <section class="pane" data-pane="biz">
       <div class="card">
         <div class="card-head">
-          <h2>一、需求目标与边界</h2>
-          <span class="tag ok">只配一次，日常全自动</span>
+          <h2>一、需求背景、目的与边界</h2>
+          <span class="tag ok">Q1 自有仓切换前置 · 只配一次日常全自动</span>
+        </div>
+        <div class="bg-box">
+          <p><b>需求背景：</b>公司拓展了 TikTok Shop 巴西站点业务，订单数据已接入云易盒。因巴西备货周期较长，现阶段暂由第三方货源及第三方仓系统发货；预计 <b>Q1 自有备货抵达巴西后</b>，将切回云易盒自有系统履约。巴西税务合规要求极严，订单必须在发货前完成开票并生成合规票据/标签，平台与物流才会放行发货。</p>
+          <p><b>本期目的：</b>串联 <b>TikTok 平台 ↔ 云易盒 ERP ↔ Focus NFe（开票工具）↔ 巴西税局（SEFAZ）</b>四方链路，实现全自动开票闭环：订单锁库后自动拼装数据提交开票，经巴西税局授权回传至 Focus NFe，云易盒拉取归档并上传 TikTok 验票，通过后衔接物流预报发货。</p>
         </div>
         <div class="scope">
           <div class="scope-box">
