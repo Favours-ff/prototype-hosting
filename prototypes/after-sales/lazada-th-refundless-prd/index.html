@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lazada 泰国站指定系统 SKU 无退货退款自动处理 PRD</title>
+  <style>
+    :root{--blue:#1677ff;--blue-text:#0959bf;--blue-soft:#e6f4ff;--ink:#1f2937;--muted:#667085;--line:#e5e7eb;--bg:#f5f7fa;--card:#fff}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+    a{color:var(--blue-text);text-underline-offset:3px}
+    a:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
+    .topbar{background:#102a52;color:#cfe3ff;padding:10px 24px;font-size:13px}
+    .topbar-inner,.hero-inner,.page{max-width:1180px;margin:auto}
+    .topbar-inner{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .topbar a{color:inherit;text-decoration:none}
+    .topbar a:hover{text-decoration:underline}
+    .hero{background:linear-gradient(135deg,#173968,#1677ff);color:#fff;padding:42px 32px}
+    h1{margin:0 0 10px;font-size:30px;line-height:1.36}
+    .hero p{margin:4px 0;color:#f1f7ff;max-width:800px}
+    .meta{display:flex;gap:8px 18px;flex-wrap:wrap;margin-top:18px;font-size:13px}
+    .page{padding:26px 24px 60px}
+    .toc,.card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 8px rgba(16,24,40,.04)}
+    .toc{display:flex;gap:4px 18px;flex-wrap:wrap;padding:18px 22px;margin-bottom:20px}
+    .toc a{text-decoration:none;white-space:nowrap}
+    .toc a:hover{text-decoration:underline}
+    .card{padding:24px;margin:18px 0;scroll-margin-top:16px}
+    h2{font-size:21px;margin:0 0 16px;border-left:4px solid var(--blue);padding-left:10px}
+    h3{font-size:16px;margin:22px 0 10px}
+    p{margin:8px 0}
+    .note{border-radius:8px;padding:12px 14px;background:var(--blue-soft);border-left:4px solid var(--blue)}
+    .table-wrap{max-width:100%;overflow-x:auto;margin:12px 0}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    .table-wrap.wide table{min-width:640px}
+    th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+    th{background:#f8fafc;font-weight:600}
+    .api-table{table-layout:fixed}
+    .api-table th:nth-child(1){width:10%;white-space:nowrap}
+    .api-table th:nth-child(2){width:28%}
+    .api-table th:nth-child(3){width:37%}
+    .api-table th:nth-child(4){width:25%}
+    .tag{display:inline-block;border-radius:12px;padding:1px 8px;font-size:12px;white-space:nowrap}
+    .manual{color:#874d00;background:#fffbe6;border:1px solid #ffe58f}
+    code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:#f2f4f7;padding:1px 5px;border-radius:4px;color:#344054;overflow-wrap:anywhere}
+    .flow{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#fbfdff;margin:0}
+    .flow svg{display:block;width:100%;min-width:740px;height:auto}
+    .flow .link{stroke:#64748b;stroke-width:1.7;fill:none;marker-end:url(#arrow)}
+    .flow .branch{stroke:#a46a12}
+    .flow .node{fill:#fff;stroke:#b5c8e8;stroke-width:1.2}
+    .flow .check{fill:#eaf4ff;stroke:#75a9f1}
+    .flow .submit{fill:#f1faec;stroke:#91c77d}
+    .flow .manual-node{fill:#fff7e6;stroke:#e4b46f}
+    .flow .title{fill:#1f2937;font-size:16px;font-weight:700;text-anchor:middle}
+    .flow .detail{fill:#475569;font-size:13px;text-anchor:middle}
+    .flow .label{fill:#874d00;font-size:12px}
+    .two,.tpl-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .checklist{padding-left:21px}
+    .checklist li{margin:7px 0}
+    .small{font-size:12px;color:var(--muted)}
+    .tpl-grid{margin-top:12px}
+    .tpl-box{border:1px solid var(--line);border-radius:10px;background:#fbfdff;min-width:0;overflow:hidden}
+    .tpl-head{background:#f8fafc;border-bottom:1px solid var(--line);padding:9px 14px;font-weight:600;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+    pre{margin:0;padding:12px 14px;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,"Microsoft YaHei",monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+    pre code{background:none;padding:0}
+    .sources{margin-top:14px}
+    @media(max-width:820px){.two,.tpl-grid{grid-template-columns:1fr;gap:0}.tpl-grid{gap:12px}.hero{padding:30px 20px}.page{padding:18px 12px}.card{padding:18px}.topbar{padding:10px 20px}h1{font-size:25px}.toc{padding:14px 16px}}
+    @media print{body{background:#fff}.topbar,.toc{display:none}.hero{background:#fff;color:#1f2937;padding:18px 0}.hero p{color:#1f2937}.card{box-shadow:none}.flow svg,.table-wrap.wide table{min-width:0}tr{break-inside:avoid}}
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a href="https://favours-ff.github.io/prototype-hosting/prototypes/after-sales/shopee-tiktok-th-refundless-prd/">← 查看 Shopee / TikTok 泰国站 PRD</a>
+      <span>Lazada 泰国站售后 PRD（V1.0）</span>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <h1>Lazada 泰国站指定系统 SKU 无退货退款自动处理</h1>
+      <p>买家发起退货退款后，ERP 按系统 SKU 和售后商品行状态筛选。符合条件时，系统提交无需退货的全额退款，并跟踪每条商品行的退款结果。</p>
+      <div class="meta"><span>文档类型　PRD</span><span>版本　V1.0</span><span>更新日期　2026-12-02</span><span>状态　待评审</span></div>
+    </div>
+  </header>
+
+  <main class="page">
+    <nav class="toc" aria-label="文档目录">
+      <a href="#goal">目标与范围</a>
+      <a href="#config">后端配置</a>
+      <a href="#filter">过滤条件与状态</a>
+      <a href="#flow">处理流程</a>
+      <a href="#api">接口与字段</a>
+      <a href="#exception">幂等与异常</a>
+      <a href="#notice">群消息推送</a>
+      <a href="#acceptance">验收标准</a>
+      <a href="#review">待评审项</a>
+    </nav>
+
+    <section id="goal" class="card">
+      <h2>1. 目标与范围</h2>
+      <p>将 Lazada 泰国站接入现有的指定系统 SKU 无退货全额退款服务。自动处理覆盖买家已发起、仍待卖家首次处理的退货退款申请。</p>
+      <div class="two">
+        <div>
+          <h3>本期范围</h3>
+          <ul class="checklist">
+            <li>复用后端公共配置和 ERP 售后同步。</li>
+            <li>按售后单检查全部系统 SKU，按退货商品行提交。</li>
+            <li>同步退款结果，记录操作日志，推送人工跟进消息。</li>
+          </ul>
+        </div>
+        <div>
+          <h3>业务边界</h3>
+          <ul class="checklist">
+            <li>适用站点为泰国 <code>TH</code>，处理方式固定为无退货全额退款。</li>
+            <li>维护入口沿用后端公共配置。部分退款、改金额、拒绝和争议处理交由人工。</li>
+            <li>买家原本申请的仅退款、取消订单和已进入退货流程的申请沿用各自流程。</li>
+          </ul>
+        </div>
+      </div>
+      <p class="note">Lazada 的 <code>instantRefund</code> 直接发起无需退货的退款。平台受理后进入退款结果同步。</p>
+    </section>
+
+    <section id="config" class="card">
+      <h2>2. 后端公共配置（无前端页面）</h2>
+      <p>Java 服务直接读取现有公共配置表中的启用记录。Lazada 配置适用于符合条件的泰国站店铺。</p>
+      <h3>2.1 配置唯一键</h3>
+      <p><code>平台 ＋ 站点 ＋ 系统 SKU ＋ 处理方式</code>。同一组合保留一条记录，启停时更新该记录。同一 SKU 在多个平台启用时，按平台分别配置。</p>
+      <h3>2.2 配置表字段</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">字段</th><th scope="col">取值</th><th scope="col">说明</th></tr></thead>
+          <tbody>
+            <tr><td>平台</td><td><code>Lazada</code></td><td>匹配 Lazada 平台的启用配置。</td></tr>
+            <tr><td>站点</td><td><code>TH</code></td><td>校验店铺和售后单所属站点。</td></tr>
+            <tr><td>系统 SKU</td><td>必填</td><td>取 ERP 原订单商品行映射的系统 SKU。去除首尾空格后精确匹配。</td></tr>
+            <tr><td>处理方式</td><td>无退货全额退款</td><td>执行 <code>instantRefund</code>。</td></tr>
+            <tr><td>启用状态</td><td>启用 / 停用</td><td>提交前复核。停用后停止提交尚未处理的商品行。</td></tr>
+            <tr><td>备注、维护信息</td><td>沿用公共配置</td><td>记录业务说明和维护人。服务日志保留执行时的配置快照。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="filter" class="card">
+      <h2>3. 自动处理条件与查单规则</h2>
+      <p>售后入库或定时扫描找到候选单后，先查平台最新详情，再校验整单和商品行。列表筛选条件见第 5 节。</p>
+      <div class="table-wrap wide">
+        <table>
+          <thead><tr><th scope="col">顺序</th><th scope="col">提交条件</th><th scope="col">未通过时</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Lazada 泰国站，店铺授权有效，售后类型为 <code>RETURN</code>。</td><td>站点或类型不符时跳过。授权异常<span class="tag manual">转人工并推送</span>。</td></tr>
+            <tr><td>2</td><td>售后单全部商品行均能映射到系统 SKU，且全部命中启用配置。</td><td>全部未命中时跳过。部分命中或缺少映射<span class="tag manual">整单转人工</span>。</td></tr>
+            <tr><td>3</td><td>拟提交的商品行均为 <code>REQUEST_INITIATE</code>，且 <code>is_need_refund = true</code>。</td><td>其他状态跳过写操作。同单已由本次处理受理的行只回查，见第 6 节。</td></tr>
+            <tr><td>4</td><td>商品行无争议、仍在本行 <code>sla</code> 内，且无实际退件。已生成退件运单或已有寄出记录时保留现有退货流程。</td><td>争议、平台接管或已过 SLA 时转人工。发现退件已进入物流流程时跳过。</td></tr>
+            <tr><td>5</td><td>平台返回该行有效的申请退款金额，且交易币种为 THB。</td><td>金额或币种缺失、异常时转人工。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note"><strong>唯一可提交状态</strong>　<code>request_type = RETURN</code> 且目标商品行 <code>reverse_status = REQUEST_INITIATE</code>。平台详情在实测中没有返回可执行动作清单，写接口回执确认该行是否受理。</p>
+      <p>SKU 匹配使用 <code>trade_order_line_id</code> 对应 ERP 的 <code>order_list_sku.order_item_id</code>，再取 <code>order_rel_sku</code>。将 <code>seller_sku_id</code> 和 <code>platform_sku_id</code> 保存在日志中供核对。</p>
+      <p class="small sources">平台规则 <a href="https://jaq-doc.alibaba.com/docs/doc.htm?articleId=121372&amp;docType=1&amp;treeId=499">Lazada 售后处理流程</a> · <a href="https://open.lazada.com/apps/community/detail?id=549">逆向状态枚举</a></p>
+    </section>
+
+    <section id="flow" class="card">
+      <h2>4. 服务流程</h2>
+      <figure class="flow" aria-label="售后自动处理流程图" tabindex="0">
+        <svg viewBox="0 0 1070 285" role="img" aria-labelledby="flow-title flow-description">
+          <title id="flow-title">Lazada 无退货全额退款处理流程</title>
+          <desc id="flow-description">售后入库后查最新详情。校验通过则按商品行提交全额退款，再按行回查。条件不符时按规则跳过或转人工。</desc>
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M0 0 L10 5 L0 10 Z" fill="#64748b"/>
+            </marker>
+          </defs>
+          <path class="link" d="M202 70 H228"/>
+          <path class="link" d="M412 70 H438"/>
+          <path class="link" d="M622 70 H648"/>
+          <path class="link" d="M832 70 H858"/>
+          <path class="link branch" d="M530 106 V190"/>
+          <path class="link branch" d="M740 106 V142 H635 V190"/>
+          <path class="link" d="M950 106 V190"/>
+          <rect class="node" x="18" y="34" width="184" height="72" rx="8"/>
+          <rect class="node" x="228" y="34" width="184" height="72" rx="8"/>
+          <rect class="node check" x="438" y="34" width="184" height="72" rx="8"/>
+          <rect class="node submit" x="648" y="34" width="184" height="72" rx="8"/>
+          <rect class="node" x="858" y="34" width="184" height="72" rx="8"/>
+          <rect class="node manual-node" x="420" y="190" width="290" height="60" rx="8"/>
+          <rect class="node check" x="858" y="190" width="184" height="60" rx="8"/>
+          <text class="title" x="110" y="64">ERP 售后单入库</text>
+          <text class="detail" x="110" y="88">平台回调或定时补拉</text>
+          <text class="title" x="320" y="64">读取平台详情</text>
+          <text class="detail" x="320" y="88">取售后单及全部商品行</text>
+          <text class="title" x="530" y="64">整单与商品行校验</text>
+          <text class="detail" x="530" y="88">状态、SKU、SLA、退件</text>
+          <text class="title" x="740" y="64">逐行提交仅退款</text>
+          <text class="detail" x="740" y="88">instantRefund</text>
+          <text class="title" x="950" y="64">逐行回查结果</text>
+          <text class="detail" x="950" y="88">按平台状态更新 ERP</text>
+          <text class="label" x="437" y="148">校验未通过</text>
+          <text class="label" x="748" y="139">拒绝或结果未知</text>
+          <text class="title" x="565" y="216">按异常规则处理</text>
+          <text class="detail" x="565" y="237">跳过、回查或推送人工</text>
+          <text class="title" x="950" y="216">记录处理结果</text>
+          <text class="detail" x="950" y="237">处理中、完成或异常</text>
+        </svg>
+      </figure>
+      <h3>4.1 触发与补偿</h3>
+      <ul class="checklist">
+        <li><strong>主触发</strong>　接收 Lazada 售后通知（<code>message_type = 10</code>）。售后单和商品行入库后立即进入处理。回调提供售后单号与商品行 ID，提交条件按详情接口复核。</li>
+        <li><strong>补拉入库</strong>　复用现有 Lazada 售后同步任务。按售后商品行修改时间增量拉取，补齐漏收回调的售后数据。</li>
+        <li><strong>补偿处理</strong>　Java 任务扫描已入库、符合第 3 节条件的申请。平台写操作和退款回查共用第 6 节的行级幂等记录。</li>
+      </ul>
+      <p class="small sources">平台文档 <a href="https://jaq-doc.alibaba.com/docs/doc.htm?articleId=120232&amp;docType=1&amp;treeId=499">Lazada 售后状态通知</a></p>
+    </section>
+
+    <section id="api" class="card">
+      <h2>5. 平台接口与取值</h2>
+      <p>泰国网关 <code>https://api.lazada.co.th/rest</code>。使用对应店铺授权和开发者应用，沿用 LazOP 签名。订单、售后与商品行标识在 ERP 中按无损字符串保存。</p>
+      <div class="table-wrap wide">
+        <table class="api-table">
+          <thead><tr><th scope="col">步骤</th><th scope="col">接口</th><th scope="col">关键参数与返回</th><th scope="col">用途</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>拉候选单</td>
+              <td><code>GET /reverse/getreverseordersforseller</code></td>
+              <td><code>request_type_list=["RETURN"]</code><br><code>reverse_status_list=["REQUEST_INITIATE"]</code><br><code>page_no</code>、<code>page_size</code>，已知订单可传 <code>trade_order_id</code>。</td>
+              <td>取 <code>result.items[].reverse_order_id</code>。按增量窗口分页，候选范围以返回商品行为准。</td>
+            </tr>
+            <tr>
+              <td>实时复核</td>
+              <td><code>GET /order/reverse/return/detail/list</code></td>
+              <td>传 <code>reverse_order_id</code>。读取 <code>data.reverseOrderLineDTOList[]</code> 的行 ID、<code>reverse_status</code>、<code>sla</code>、<code>is_dispute</code>、<code>is_need_refund</code>、<code>tracking_number</code>、<code>refund_amount</code>。</td>
+              <td>拉完整售后明细，按第 3 节核对售后类型、整单 SKU 和商品行资格。</td>
+            </tr>
+            <tr>
+              <td>提交仅退款</td>
+              <td><code>GET /order/reverse/return/update</code></td>
+              <td><code>action=instantRefund</code>、<code>reverse_order_id</code>、<code>reverse_order_item_ids</code>。每次传一个 <code>reverse_order_line_id</code>，按数组参数签名。</td>
+              <td>写操作。核对业务 <code>code</code>、回执商品行和金额，记录 <code>request_id</code>。</td>
+            </tr>
+            <tr>
+              <td>回查结果</td>
+              <td><code>GET /order/reverse/return/detail/list</code></td>
+              <td>按 <code>reverse_order_id</code> 读最新明细，再按 <code>reverse_order_line_id</code> 匹配记录。</td>
+              <td><code>REFUND_PENDING</code> 等退款中状态继续同步。确认 <code>REFUND_SUCCESS</code> 后记为已退款。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="two">
+        <div class="tpl-box">
+          <div class="tpl-head">单行提交业务参数</div>
+          <pre><code>{
+  "action": "instantRefund",
+  "reverse_order_id": 779441043051600,
+  "reverse_order_item_ids": [779441043151600]
+}</code></pre>
+        </div>
+        <div>
+          <p><strong>全额退款</strong>　按平台申请金额执行。提交接口不传金额，也不使用原订单总额。</p>
+          <p><strong>金额单位</strong>　泰国详情的 <code>refund_amount</code> 为最小货币单位。实测详情 <code>13500</code> 与提交回执 <code>total_refund="135"</code> 均表示 THB 135.00，入库前按各接口字段单位统一。</p>
+        </div>
+      </div>
+      <p class="small sources">官方文档 <a href="https://open.lazada.com/apps/doc/api?path=%2Freverse%2Fgetreverseordersforseller">售后列表</a> · <a href="https://open.lazada.com/apps/doc/api?path=%2Forder%2Freverse%2Freturn%2Fdetail%2Flist">售后详情</a> · <a href="https://open.lazada.com/apps/doc/api?path=%2Forder%2Freverse%2Freturn%2Fupdate">售后处理</a> · <a href="https://open.lazada.com/apps/doc/doc?docId=108068&amp;nodeId=10400">签名规则</a></p>
+    </section>
+
+    <section id="exception" class="card">
+      <h2>6. 幂等、异常与服务日志</h2>
+      <p>以 <code>平台 ＋ 店铺 ＋ 售后单号 ＋ 退货商品行 ID ＋ 动作</code> 建立唯一处理记录。回调和定时任务并发时，只允许一个执行者提交该行。</p>
+      <div class="table-wrap wide">
+        <table>
+          <thead><tr><th scope="col">场景</th><th scope="col">系统处理</th></tr></thead>
+          <tbody>
+            <tr><td>平台受理</td><td>业务 <code>code = 0</code> 后记录受理，按行同步结果。<code>REFUND_PENDING</code>、<code>REFUND_AUTHORIZED</code> 按退款处理中处理。<code>REQUEST_COMPLETE</code> 需核对退款结果后再确认是否已退款。</td></tr>
+            <tr><td>提交超时或结果未知</td><td>保持待回查，由详情确认是否已进入退款流程。回查仍无法确认时转人工并推送。相同商品行暂停再次写入，避免重复退款。</td></tr>
+            <tr><td>平台拒绝或接口失败</td><td>记录请求 ID、错误码和失败原因，回查该行。若确认未受理，转人工处理。</td></tr>
+            <tr><td>提交前状态或配置变化</td><td>每行提交前复核详情和启用配置。状态、处理权限、金额或退件条件已变化时停止提交该行，并按对应异常规则处理。</td></tr>
+            <tr><td>同一售后单部分行已受理</td><td>已受理的行继续回查。因状态变化或写失败未提交的其余行暂停自动提交，转人工核对。回调与补偿任务按行识别已受理记录。</td></tr>
+            <tr><td>终态或状态回退</td><td>已退款的行不再执行写操作。旧回调以平台更新时间和最新详情校验，避免覆盖较新的结果。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>6.1 服务日志</h3>
+      <p>记录平台、站点、店铺、原订单号、售后单号、退货商品行 ID、系统 SKU、平台 SKU、配置快照、校验结果、动作、金额及币种、提交前后状态、请求 ID、错误码、来源和操作时间。</p>
+      <p class="small">访问令牌、应用密钥、签名及买家隐私信息不进入日志或群消息。</p>
+    </section>
+
+    <section id="notice" class="card">
+      <h2>7. 群消息推送与模板</h2>
+      <p>复用现有售后群推送。平台拒绝、提交结果未知需人工核对、同单部分成功、SKU 部分命中或缺失、授权失效、平台接管或争议，按对应异常推送。上线观察用的提交成功通知沿用可选开关。</p>
+      <p>群消息按「平台 ＋ 店铺 ＋ 售后单号 ＋ 事件类型 ＋ 状态版本」去重。同一事件只推一次。必要时在「当前状态」中列出受影响的商品行、失败原因和剩余处理时限。</p>
+      <div class="tpl-grid">
+        <div class="tpl-box">
+          <div class="tpl-head"><span>平台拒绝或结果无法确认</span><span class="tag manual">转人工</span></div>
+          <pre>【Lazada 无退货退款需核对】
+店铺　{店铺名称}
+平台单号　{订单号}（售后单号 {售后单号}）
+当前状态　{商品行 ID、状态及退款时限}
+处理建议　请先核对平台退款记录，再处理对应商品行。</pre>
+        </div>
+        <div class="tpl-box">
+          <div class="tpl-head"><span>部分商品行已受理</span><span class="tag manual">转人工</span></div>
+          <pre>【Lazada 无退货退款部分受理】
+店铺　{店铺名称}
+平台单号　{订单号}（售后单号 {售后单号}）
+当前状态　{已受理行、待处理行及退款时限}
+处理建议　请核对待处理行。系统继续回查已受理的行。</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="acceptance" class="card">
+      <h2>8. 验收标准</h2>
+      <div class="table-wrap wide">
+        <table>
+          <thead><tr><th scope="col">编号</th><th scope="col">前置条件与操作</th><th scope="col">预期结果</th></tr></thead>
+          <tbody>
+            <tr><td>AC-LZ-01</td><td>泰国站 <code>RETURN</code>，两行均为 <code>REQUEST_INITIATE</code> 且通过整单校验。触发自动任务。</td><td>分别提交两次单行请求。每次只含对应商品行 ID，金额为该行全额。</td></tr>
+            <tr><td>AC-LZ-02</td><td>同一售后单部分 SKU 命中或缺少系统 SKU。触发自动任务。</td><td>整单不提交，记录拦截原因并推送人工。</td></tr>
+            <tr><td>AC-LZ-03</td><td>列表命中，提交前详情已变为 <code>SELLER_AGREE_RETURN</code>、<code>BUYER_RETURN_ITEM</code> 或退款状态。</td><td>对应行不调用写接口。退款处理中且有已受理记录的行继续回查。</td></tr>
+            <tr><td>AC-LZ-04</td><td>回调、定时扫描同时命中同一行，或写请求超时。</td><td>单个执行者提交。结果未知先回查，重复任务不再次提交该行。</td></tr>
+            <tr><td>AC-LZ-05</td><td>第一行已受理，下一行平台拒绝或提交条件变化。</td><td>第一行继续回查。未提交行转人工核对，群消息按异常去重。</td></tr>
+            <tr><td>AC-LZ-06</td><td>平台已受理，先回 <code>REFUND_PENDING</code>，后确认退款成功。</td><td>ERP 先展示退款处理中，再更新为已退款，保留业务回执和金额。</td></tr>
+            <tr><td>AC-LZ-07</td><td>售后回调漏收。运行售后同步及补偿处理任务。</td><td>补拉入库后重新校验候选单，按行幂等执行。</td></tr>
+            <tr><td>AC-LZ-08</td><td>非泰国站、买家原申请为仅退款、配置停用，或申请已超过 SLA。</td><td>相关商品行不产生写请求。超时按异常规则处理。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>8.1 已实测案例</h3>
+      <p>2026-12-02，店铺 <code>LZD003_TH_BT</code>。原订单 <code>1131108028051600</code>，售后单 <code>779441043051600</code>。两行系统 SKU 均为 <code>ICDA0028-002</code>。</p>
+      <div class="table-wrap wide">
+        <table>
+          <thead><tr><th scope="col">退货商品行 ID</th><th scope="col">验证动作</th><th scope="col">实测结果</th></tr></thead>
+          <tbody>
+            <tr><td><code>779441043151600</code></td><td>提交无退货全额退款 THB 135.00。</td><td>平台返回 <code>code = 0</code>，回查为 <code>REFUND_PENDING</code>。请求 ID <code>21016cce17962078740062132</code>。</td></tr>
+            <tr><td><code>779441043251600</code></td><td>同一售后单的另一行，用于核对单行提交范围。</td><td>回查仍为 <code>REQUEST_INITIATE</code>，平台受理回执只包含第一行。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">受理后售后单的 <code>request_type</code> 仍为 <code>RETURN</code>，处理结果按商品行的 <code>reverse_status</code> 判断。本案例验证了单行提交、全额金额和状态回查。退款到账及自动任务链路仍待验收。</p>
+    </section>
+
+    <section id="review" class="card">
+      <h2>9. 待评审项</h2>
+      <ol class="checklist">
+        <li>确认补偿任务扫描间隔和退款结果回查频率。</li>
+        <li>确认首期群消息的接收群，以及是否开启提交成功观察通知。</li>
+      </ol>
+      <h3>变更记录</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">日期</th><th scope="col">变更编号</th><th scope="col">内容</th></tr></thead>
+          <tbody><tr><td>2026-12-02</td><td>V1.0</td><td>新增 Lazada 泰国站自动处理规则、接口映射、逐行实测与验收要求。</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
