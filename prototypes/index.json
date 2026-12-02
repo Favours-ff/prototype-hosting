@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01",
+  "generatedAt": "2026-12-02",
   "count": 31,
   "prototypes": [
     {
@@ -8,7 +8,7 @@
       "businessSystem": "ERP",
       "owner": "Favours-ff",
       "createdAt": "2026-12-01",
-      "updatedAt": "2026-12-01",
+      "updatedAt": "2026-12-02",
       "path": "prototypes/erp/tiktok-br-invoice-prototype-20261201",
       "url": "https://favours-ff.github.io/prototype-hosting/prototypes/erp/tiktok-br-invoice-prototype-20261201/"
     },
@@ -108,7 +108,7 @@
       "businessSystem": "ERP",
       "owner": "Favours-ff",
       "createdAt": "2026-09-15",
-      "updatedAt": "2026-12-01",
+      "updatedAt": "2026-12-02",
       "path": "prototypes/erp/focus-nfe-tiktok-brazil",
       "url": "https://favours-ff.github.io/prototype-hosting/prototypes/erp/focus-nfe-tiktok-brazil/"
     },

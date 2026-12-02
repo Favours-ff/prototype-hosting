@@ -45,12 +45,68 @@
     .scope-box ul { margin:0; padding-left:18px; color:#334257; font-size:13px; }
     .scope-box li { margin-bottom:4px; }
 
-    /* 6 步极简横向流程 */
-    .steps { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:10px; }
-    .step { position:relative; border:1px solid var(--line); border-top:3px solid var(--brand); border-radius:10px; padding:12px; background:#fff; }
-    .step-num { display:inline-block; font-size:11px; font-weight:700; color:var(--brand); background:var(--brand-bg); padding:1px 7px; border-radius:999px; margin-bottom:6px; }
-    .step strong { display:block; font-size:13.5px; margin-bottom:4px; }
-    .step span { display:block; font-size:12px; color:var(--muted); line-height:1.45; }
+    /* 高颜值可视化流程图（CSS 精确排版，零文字溢出/重叠） */
+    .flow-board { display:grid; gap:14px; margin-bottom:16px; }
+    .lane { border:1px solid var(--line); border-radius:12px; padding:16px 18px; background:#fbfdff; }
+    .lane.main { background:linear-gradient(180deg,#f4fbf8 0%,#ffffff 100%); border-color:#cce7de; }
+    .lane.err { background:#fafbfd; border-color:#e0e7f1; }
+    .lane.rev { background:linear-gradient(180deg,#fffbf2 0%,#ffffff 100%); border-color:#f2dfb7; }
+    .lane-head { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+    .lane-title { display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:700; color:var(--ink); }
+    .lane-num { display:inline-grid; place-items:center; width:20px; height:20px; border-radius:6px; font-size:11.5px; font-weight:800; color:#fff; background:var(--brand); }
+    .lane.err .lane-num { background:#4c5d78; }
+    .lane.rev .lane-num { background:#c2780a; }
+    .lane-sub { font-size:12px; color:var(--muted); }
+
+    /* 主流程横向流 */
+    .h-flow { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:22px; align-items:stretch; }
+    .f-node { position:relative; display:flex; flex-direction:column; gap:6px; padding:13px 12px; border-radius:10px; background:#fff; border:1px solid #d5e5df; box-shadow:0 2px 6px rgba(19,111,94,.05); }
+    .f-node:not(:last-child)::after { content:"→"; position:absolute; right:-18px; top:50%; transform:translateY(-50%); font:700 15px/1 system-ui; color:var(--brand); }
+    .f-node .n-top { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+    .f-node .n-step { font-size:11px; font-weight:700; color:var(--brand); background:var(--brand-bg); padding:1px 7px; border-radius:999px; }
+    .f-node strong { font-size:13.5px; line-height:1.35; color:var(--ink); }
+    .f-node p { font-size:12px; line-height:1.5; color:var(--muted); margin:0; }
+    .f-node.key { border:2px solid var(--brand); background:#effaf6; box-shadow:0 4px 12px rgba(19,111,94,.12); }
+    .f-node.key .n-badge { font-size:10.5px; font-weight:700; color:#fff; background:var(--brand); padding:1px 7px; border-radius:999px; white-space:nowrap; }
+    .f-node.done { background:var(--brand); border-color:#0f5c4e; color:#fff; box-shadow:0 4px 12px rgba(19,111,94,.18); }
+    .f-node.done .n-step { background:rgba(255,255,255,.2); color:#fff; }
+    .f-node.done strong { color:#fff; }
+    .f-node.done p { color:#dcf5ed; }
+
+    /* 异常双分诊 */
+    .err-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .err-card { border-radius:10px; padding:14px 16px; border:1px solid var(--line); background:#fff; display:flex; flex-direction:column; gap:8px; }
+    .err-card.red { border-left:4px solid var(--red); background:#fffafa; }
+    .err-card.blue { border-left:4px solid var(--blue); background:#f8fbff; }
+    .err-head { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+    .err-head strong { font-size:13.5px; }
+    .err-card.red .err-head strong { color:var(--red); }
+    .err-card.blue .err-head strong { color:var(--blue); }
+    .chip-row { display:flex; gap:6px; flex-wrap:wrap; }
+    .chip { font-size:11.5px; padding:2px 8px; border-radius:6px; background:#fff; border:1px solid var(--line); color:#3c4d63; font-weight:600; }
+    .err-act { font-size:12.5px; color:#334257; margin:0; }
+
+    /* 售后逆向树 */
+    .rev-flow { display:grid; grid-template-columns:190px 28px 180px 32px minmax(0,1fr) 28px 200px; align-items:center; gap:0; }
+    .rev-arrow { text-align:center; font:700 16px/1 system-ui; color:#b36d06; }
+    .rev-box { border:1px solid #ead2a0; border-radius:10px; padding:12px 13px; background:#fff; box-shadow:0 2px 6px rgba(154,91,4,.05); }
+    .rev-box strong { display:block; font-size:13px; color:#7a4703; margin-bottom:4px; }
+    .rev-box p { font-size:12px; color:var(--muted); line-height:1.45; }
+    .rev-decision { border:2px dashed #d39224; border-radius:12px; padding:12px 10px; background:#fff8e8; text-align:center; }
+    .rev-decision .d-tag { display:inline-block; font-size:10.5px; font-weight:700; color:#9a5b04; background:#fdebc2; padding:1px 7px; border-radius:999px; margin-bottom:5px; }
+    .rev-decision strong { display:block; font-size:12.5px; color:#7a4703; line-height:1.4; }
+    .rev-branches { display:grid; gap:10px; }
+    .rev-branch { display:grid; grid-template-columns:108px minmax(0,1fr); align-items:center; gap:10px; padding:11px 13px; border-radius:10px; background:#fff; border:1px solid #ead2a0; }
+    .rev-branch.yes { border-left:4px solid var(--brand); }
+    .rev-branch.no { border-left:4px solid #c2780a; }
+    .b-cond { font-size:11.5px; font-weight:700; text-align:center; padding:4px 8px; border-radius:8px; line-height:1.35; }
+    .rev-branch.yes .b-cond { background:var(--brand-bg); color:var(--brand); }
+    .rev-branch.no .b-cond { background:var(--warn-bg); color:var(--warn); }
+    .rev-branch strong { display:block; font-size:13px; color:var(--ink); margin-bottom:2px; }
+    .rev-branch p { font-size:12px; color:var(--muted); line-height:1.45; }
+    .rev-end { border:1.5px solid #9fd4c2; border-radius:10px; padding:13px; background:#eef9f5; }
+    .rev-end strong { display:block; font-size:13px; color:#104e42; margin-bottom:4px; }
+    .rev-end p { font-size:12px; color:#2b5b50; line-height:1.45; }
 
     /* 6 步详细说明 */
     .step-detail { margin-top:14px; border:1px solid var(--line); border-radius:10px; background:#fafcfe; padding:14px 16px; }
@@ -102,7 +158,14 @@
     .toast { position:fixed; right:20px; bottom:20px; background:#153831; color:#fff; padding:9px 14px; border-radius:8px; font-size:13px; opacity:0; pointer-events:none; transition:.2s; }
     .toast.show { opacity:1; }
 
-    @media (max-width:920px) { .steps { grid-template-columns:repeat(2, 1fr); } .scope, .tri { grid-template-columns:1fr; } }
+    @media (max-width:980px) {
+      .h-flow { grid-template-columns:repeat(2, 1fr); gap:12px; }
+      .f-node::after { display:none; }
+      .scope, .err-grid { grid-template-columns:1fr; }
+      .rev-flow { grid-template-columns:1fr; gap:8px; }
+      .rev-arrow { transform:rotate(90deg); }
+      .rev-branch { grid-template-columns:1fr; }
+    }
   </style>
 </head>
 <body>
@@ -110,7 +173,7 @@
     <header class="top">
       <div>
         <h1>TikTok Shop 巴西自动开票 PRD</h1>
-        <p class="sub">DEMO-4729 · Focus NF-e 对接 · 2026-12-01 精简定稿版</p>
+        <p class="sub">DEMO-4729 · Focus NF-e 对接 · 2026-12-02 精简定稿版（锁库后预报前开票）</p>
       </div>
       <div class="top-actions">
         <a class="btn primary" href="../tiktok-br-invoice-prototype-20261201/">打开交互原型 ↗</a>
@@ -136,7 +199,7 @@
             <h3><span class="tag ok">本次要做</span></h3>
             <ul>
               <li>按 <b>CNPJ 发票账号</b> 绑定名下 TikTok 巴西店铺。</li>
-              <li>每笔待发货订单按「归属店铺」自动开 NF-e 并回传 TikTok。</li>
+              <li>在<b>包裹库存锁定成功之后、物流预报（Ship Package）之前</b>自动开 NF-e 并回传 TikTok。</li>
               <li>一个主体配一套「公共默认税码」，全店自动套用。</li>
               <li>支持按店铺配置开票基数（含平台补贴 / 采购成本）与开票比例。</li>
               <li>支持 XML/DANFE 归档下载、24h 内取消发票与退货退票。</li>
@@ -157,39 +220,120 @@
 
       <div class="card">
         <div class="card-head">
-          <h2>二、自动开票主流程（6 步）</h2>
-          <span class="hint">前期在「开票设置」建主体、配公共税码并绑定店铺后，订单全程自动流转</span>
+          <h2>二、自动开票主流程（可视化全景 + 6 步细则）</h2>
+          <span class="hint">黄金卡点：包裹库存锁定成功之后、物流预报（Ship Package）之前</span>
         </div>
-        <div class="steps">
-          <div class="step">
-            <span class="step-num">第 1 步</span>
-            <strong>筛选待开票单</strong>
-            <span>订单为待发货、需上传发票且盈亏计算完成时创建任务。</span>
+
+        <div class="flow-board">
+          <!-- 分区 1：正常主链路 -->
+          <div class="lane main">
+            <div class="lane-head">
+              <div class="lane-title"><span class="lane-num">1</span>正常自动履约与开票闭环</div>
+              <span class="lane-sub">锁库成功 → 开票验票 → 放行预报出库（全程 0 人工干预）</span>
+            </div>
+            <div class="h-flow">
+              <div class="f-node">
+                <div class="n-top"><span class="n-step">第 1 步</span></div>
+                <strong>审单 &amp; 包裹锁库</strong>
+                <p>盈亏完成、已过冷静期，包裹库存锁定成功。</p>
+              </div>
+              <div class="f-node key">
+                <div class="n-top"><span class="n-step">第 2 步</span><span class="n-badge">开票触发点</span></div>
+                <strong>预检 &amp; 自动组装</strong>
+                <p>按归属店铺关联 CNPJ/税码/比例，锁平台包裹 ID，不传运费。</p>
+              </div>
+              <div class="f-node">
+                <div class="n-top"><span class="n-step">第 3 步</span></div>
+                <strong>Focus → SEFAZ</strong>
+                <p>提交 <code>/v2/nfe</code> 并冻结快照，回调+轮询拿税局授权。</p>
+              </div>
+              <div class="f-node">
+                <div class="n-top"><span class="n-step">第 4 步</span></div>
+                <strong>归档 &amp; 传 TikTok</strong>
+                <p>XML 与 DANFE 存对象存储（5 年），上传 XML 至 TikTok。</p>
+              </div>
+              <div class="f-node">
+                <div class="n-top"><span class="n-step">第 5 步</span></div>
+                <strong>事件 36 验票</strong>
+                <p>收到 TikTok 验票回调 <code>SUCCESS</code>，订单隐藏开票中标签。</p>
+              </div>
+              <div class="f-node done">
+                <div class="n-top"><span class="n-step">第 6 步</span></div>
+                <strong>物流预报 &amp; 出库</strong>
+                <p>调 <code>Ship Package</code> 拿运单号与面单，仓库出库并进报表。</p>
+              </div>
+            </div>
           </div>
-          <div class="step">
-            <span class="step-num">第 2 步</span>
-            <strong>自动关联配置</strong>
-            <span>按归属店铺自动带出 CNPJ 主体、公共税码与店铺开票比例。</span>
+
+          <!-- 分区 2：异常分诊 -->
+          <div class="lane err">
+            <div class="lane-head">
+              <div class="lane-title"><span class="lane-num">2</span>异常分诊与双语义重试</div>
+              <span class="lane-sub">严格区分“换新 ref 重开”与“复用原 ref 断点续传”，防重复纳税</span>
+            </div>
+            <div class="err-grid">
+              <div class="err-card red">
+                <div class="err-head"><strong>需人工修正 → 换新 ref 重开</strong><span class="tag red">递增 _seq</span></div>
+                <div class="chip-row">
+                  <span class="chip">本地预检不通过</span>
+                  <span class="chip">CPF / 地址脱敏</span>
+                  <span class="chip">SKU 成本为 0</span>
+                  <span class="chip">SEFAZ 明确拒签</span>
+                </div>
+                <p class="err-act">订单标<b>「开票失败」</b>并透出业务根因；修完数据或配置后点重试，递增版本号生成新 <code>ref</code>（如 <code>…_2</code>）重新提交 Focus。</p>
+              </div>
+              <div class="err-card blue">
+                <div class="err-head"><strong>临时中断 → 复用原 ref 断点续传</strong><span class="tag blue">禁止新开票</span></div>
+                <div class="chip-row">
+                  <span class="chip">网络超时</span>
+                  <span class="chip">Focus 处理中</span>
+                  <span class="chip">XML 归档失败</span>
+                  <span class="chip">TikTok NOT_FOUND</span>
+                </div>
+                <p class="err-act"><b>严禁生成新 ref 重开！</b>保持原 <code>ref</code> 查询授权结果、重新下载归档文件或重传同一份授权 XML，物理杜绝重复交税。</p>
+              </div>
+            </div>
           </div>
-          <div class="step">
-            <span class="step-num">第 3 步</span>
-            <strong>提交 Focus</strong>
-            <span>生成任务号 <code>ref</code>，冻结规则快照并调 Focus 开具 NF-e。</span>
-          </div>
-          <div class="step">
-            <span class="step-num">第 4 步</span>
-            <strong>SEFAZ 授权</strong>
-            <span>接收 Focus 回调（辅以定时轮询），拿到税局授权结果。</span>
-          </div>
-          <div class="step">
-            <span class="step-num">第 5 步</span>
-            <strong>归档并上传</strong>
-            <span>下载授权 XML 与 DANFE 存对象存储，再上传给 TikTok。</span>
-          </div>
-          <div class="step">
-            <span class="step-num">第 6 步</span>
-            <strong>验票放行</strong>
-            <span>收到 TikTok 事件 36 验票 <code>SUCCESS</code>，允许发货并计入报表。</span>
+
+          <!-- 分区 3：售后取消与退票 -->
+          <div class="lane rev">
+            <div class="lane-head">
+              <div class="lane-title"><span class="lane-num">3</span>售后逆向闭环（已授权后取消 / 退货）</div>
+              <span class="lane-sub">须等平台确认取消或退款成立再操作，按 24h 时窗与是否出库二选一</span>
+            </div>
+            <div class="rev-flow">
+              <div class="rev-box">
+                <strong>已授权后取消 / 退货</strong>
+                <p>原票已获 SEFAZ 授权，且平台确认取消或退款成立（禁止一申请就误操作）。</p>
+              </div>
+              <div class="rev-arrow">→</div>
+              <div class="rev-decision">
+                <span class="d-tag">核心分流判断</span>
+                <strong>授权 ≤ 24 小时<br>且货未出库/未揽收？</strong>
+              </div>
+              <div class="rev-arrow">→</div>
+              <div class="rev-branches">
+                <div class="rev-branch yes">
+                  <div class="b-cond">是<br>≤24h 且未发</div>
+                  <div>
+                    <strong>取消原票（Cancelamento）</strong>
+                    <p>调 <code>DELETE /v2/nfe/{ref}</code>，填 ≥ 15 字取消原因，直接作废原票、不产生新票。</p>
+                  </div>
+                </div>
+                <div class="rev-branch no">
+                  <div class="b-cond">否<br>超 24h 或已发</div>
+                  <div>
+                    <strong>开具退货票（Devolução · 无 24h 限制 · 不传 TK）</strong>
+                    <p>基于原票快照：<code>tipo=0</code>、<code>finalidade=4</code>、CFOP <code>1202/2202</code>，必关联原 44 位 Access Key。</p>
+                  </div>
+                </div>
+              </div>
+              <div class="rev-arrow">→</div>
+              <div class="rev-end">
+                <strong>归档凭证 &amp; 扣减净额</strong>
+                <p>报表扣减：<code>净额 = 正向 - 退票 - 取消</code>；月底导出 XML ZIP 交巴西会计抵税。</p>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -197,9 +341,9 @@
           <div class="step-detail-title"><span>每一步具体干什么</span><span class="hint">按归属店铺自动关联，全程 0 人工干预</span></div>
           <ol class="detail-list">
             <li class="detail-item">
-              <h3><span class="detail-idx">1</span>筛选待开票包裹（锁定平台包裹 ID）</h3>
+              <h3><span class="detail-idx">1</span>包裹锁库后触发开票（物流预报前 · 锁定平台包裹 ID）</h3>
               <ul>
-                <li>ERP 同步订单并完成盈亏计算后，只抓同时满足 <code>status = AWAITING_SHIPMENT</code>（待发货）且 <code>need_upload_invoice = NEED_INVOICE</code> 的包裹进入开票队列（已取消 / 未支付单自动过滤）。</li>
+                <li><b>黄金卡点</b>：订单完成审单、盈亏计算且<b>包裹库存锁定成功之后、调用 TikTok 物流预报（<code>Ship Package</code> 申请运单号）之前</b>触发开票；同时校验 <code>status = AWAITING_SHIPMENT</code>、<code>need_upload_invoice = NEED_INVOICE</code> 且 <code>is_on_hold_order = false</code>（已过买家冷静期）。相比“一拉单就开票”，可拦截缺货单与冷静期取消单，实测预计减少 60%+ 无谓废票。</li>
                 <li><b>防重开铁律</b>：开票任务统一以 <b>TikTok 平台包裹 ID（<code>plat_package_id</code>，即 <code>packages[].id</code>）</b>作为唯一标识，<b>严禁使用 ERP 系统包裹 ID</b>；系统包裹作废重生成时，自动复用同一平台包裹已有的开票记录与结果，绝不重复开票。</li>
               </ul>
             </li>
@@ -231,27 +375,12 @@
               </ul>
             </li>
             <li class="detail-item">
-              <h3><span class="detail-idx">6</span>TikTok 验票完成 → 允许发货</h3>
+              <h3><span class="detail-idx">6</span>TikTok 验票完成 → 物流预报 &amp; 打单出库</h3>
               <ul>
-                <li>上传接口返回成功不等于验票完成，等待 TikTok 推送 <b>Webhook 事件 36（<code>INVOICE_STATUS_CHANGE</code>）</b>返回 <code>SUCCESS</code>：订单列表去掉「开票中」标签并展示 Access Key、发票号与 XML/PDF 下载，包裹放行发货，同步计入「发票报表」正向开票统计。</li>
+                <li>上传接口返回成功不等于验票完成，等待 TikTok 推送 <b>Webhook 事件 36（<code>INVOICE_STATUS_CHANGE</code>）</b>返回 <code>SUCCESS</code>：订单列表去掉「开票中」标签并展示 Access Key、发票号与 XML/PDF 下载，自动流转至<b>物流预报（<code>Ship Package</code> 申请运单号与面单）</b>，包裹放行出库并计入「发票报表」正向开票统计。</li>
               </ul>
             </li>
           </ol>
-        </div>
-
-        <div class="tri">
-          <div class="mini">
-            <strong>网络超时 / 处理中 / 归档失败</strong>
-            <p>必须<b>复用原 ref</b> 查状态或重传同一份 XML，严禁重复开新票。</p>
-          </div>
-          <div class="mini bad">
-            <strong>数据缺失 / 成本为 0 / 税局拒签</strong>
-            <p>标记为「开票失败」并透出原因；修正后重试时生成<b>新 ref</b> 重开。</p>
-          </div>
-          <div class="mini warn">
-            <strong>已开票后取消或退货</strong>
-            <p>授权 24h 内未出库走取消发票；超 24h 或已发货开具退货票（Devolução）。</p>
-          </div>
         </div>
       </div>
 
@@ -265,8 +394,8 @@
             <thead><tr><th style="width:160px;">规则项</th><th>规则口径</th></tr></thead>
             <tbody>
               <tr>
-                <td><b>R1. 触发准入与唯一键</b></td>
-                <td>同时满足：① 店铺已绑定开票主体；② <code>status = AWAITING_SHIPMENT</code> 且 <code>need_upload_invoice = NEED_INVOICE</code>；③ 盈亏计算完成；④ 买家 11 位 CPF 及地址非空且未脱敏（不含 <code>*</code>）。<br>
+                <td><b>R1. 触发节点与唯一键</b></td>
+                <td><b>触发节点</b>：<b>包裹库存锁定成功之后、物流预报（<code>Ship Package</code>）之前</b>，且同时满足：① 店铺已绑定开票主体；② <code>status = AWAITING_SHIPMENT</code>、<code>need_upload_invoice = NEED_INVOICE</code> 且 <code>is_on_hold_order = false</code>；③ 盈亏计算完成；④ 买家 11 位 CPF 及地址非空且未脱敏（不含 <code>*</code>）。<br>
                 <b>唯一键与防重开</b>：开票任务号 <code>ref = BR_{shop_id}_{plat_package_id}</code> 与幂等锁均绑定<b>平台包裹 ID</b>（严禁使用可作废重建的 ERP 系统包裹 ID）；系统包裹作废重生成时直接继承原平台包裹的开票结果，防止重复开票。</td>
               </tr>
               <tr>
@@ -292,9 +421,9 @@
               </tr>
               <tr>
                 <td><b>R6. 取消与退票口径</b></td>
-                <td>• <b>取消</b>：仅限 SEFAZ 授权 24 小时内且仓库未出库，原因不少于 15 字符，调 <code>DELETE /v2/nfe/{ref}</code>。<br>
-                • <b>退票</b>：超 24h 或已发货退货，开具反向 NF-e（<code>tipo_documento=0</code>、<code>finalidade_emissao=4</code>），引用原 44 位 Access Key。<br>
-                • 发票报表按开票日期汇总：<code>净额 = 正向开票 - 退票 - 取消</code>。</td>
+                <td>• <b>取消原票（Cancelamento）</b>：必须同时满足 <b>① SEFAZ 授权未超过 24 小时</b> 且 <b>② 货未出库/快递未揽收</b>；传 ≥ 15 字符原因调 <code>DELETE /v2/nfe/{ref}</code>，不产生新票。<br>
+                • <b>开具退票（Devolução）</b>：授权<b>超过 24 小时</b> 或 <b>货已发走/被快递揽收</b>，不可作废原票；等平台确认取消/退款成立（或退件回仓）后，基于原票快照开具退货入库 NF-e（无 24h 限制、<b>无需上传 TikTok</b>），关联原 44 位 Access Key，支持全单退或按退回 SKU 部分退。<br>
+                • <b>对账与抵税</b>：退票 XML 与原票一起归档（留存 ≥ 5 年），月底打包导出全月 XML ZIP 交巴西会计冲红抵税；报表口径：<code>净额 = 正向开票 - 退票 - 取消</code>。</td>
               </tr>
             </tbody>
           </table>
@@ -309,12 +438,13 @@
           <table>
             <thead><tr><th style="width:150px;">场景</th><th>前置条件 → 操作 → 预期结果</th></tr></thead>
             <tbody>
-              <tr><td>正常自动开票</td><td>主体已配公共税码与店铺规则，同步待发货 <code>NEED_INVOICE</code> 订单 → 自动发起开票 → Focus 报文含正确 <code>cnpj_intermediario</code>、无 <code>valor_frete</code>；事件 36 返回 <code>SUCCESS</code> 后订单放行且归档 XML/PDF。</td></tr>
+              <tr><td>锁库后预报前开票</td><td>主体已配公共税码与店铺规则，订单审单锁库成功后（预报前）→ 自动发起开票 → Focus 报文含正确 <code>cnpj_intermediario</code>、无 <code>valor_frete</code>；事件 36 返回 <code>SUCCESS</code> 后自动放行物流预报拿运单号并归档 XML/PDF。</td></tr>
+              <tr><td>缺货/冷静期未锁库拦截</td><td>订单处于 <code>is_on_hold_order = true</code> 或未锁库（缺货/待审）→ 不触发开票；若买家此时取消，0 废票产生。</td></tr>
               <tr><td>补贴与比例计算</td><td>订单含 <code>platform_discount</code>（如成交 17.77 + 补贴 2.22 = 19.99），店铺设收入 × 10% → 票面单价与总额按 <code>19.99 × 10%</code> 精确计算且无尾差报错。</td></tr>
               <tr><td>未发货取消单拦截</td><td>同步 <code>CANCELLED</code> 或 <code>UNPAID</code> 的 <code>NEED_INVOICE</code> 订单 → 不触发开票任务，不报无效失败。</td></tr>
               <tr><td>双语义重试</td><td>① 模拟 Focus 超时重试 → 复用原 <code>ref</code> 查询，不重复建票；② 模拟 SEFAZ 拒签后修正重试 → 生成新 <code>ref</code>（追加 <code>_2</code>）重新提交。</td></tr>
               <tr><td>系统包裹作废重建</td><td>平台包裹已开票通过后，在 OMS 作废原系统包裹并重新生成新系统包裹 → 新系统包裹按同一 <code>plat_package_id</code> 继承已有发票，<b>不触发重复开票</b>。</td></tr>
-              <tr><td>取消与退票扣减</td><td>对已授权正常票发起 24h 内取消或退票 → 生成对应记录，发票报表净额同步扣减。</td></tr>
+              <tr><td>取消与退票分流</td><td>① 授权 ≤24h 且未出库取消 → 调 <code>DELETE /v2/nfe/{ref}</code> 作废原票；② 超 24h 或已发走取消 → 禁止取消，改开退货票（<code>tipo=0 / finalidade=4 / CFOP 1202·2202 / notas_referenciadas</code>），不传 TikTok，发票报表净额同步扣减。</td></tr>
             </tbody>
           </table>
         </div>
@@ -324,7 +454,7 @@
     <!-- ==================== TAB 2：研发取数与接口 ==================== -->
     <section class="pane" data-pane="dev" hidden>
       <div class="alert">
-        <strong>ERP 生产库实测与研发架构必看（6 条红线）：</strong>
+        <strong>ERP 生产库实测与研发架构必看（7 条红线）：</strong>
         <ul>
           <li><b>严禁使用 ERP 系统包裹 ID 建开票任务</b>：系统包裹支持作废重建，必须统一用 <code>tiktok_order_raw_data_details.packages[].id</code>（平台包裹 ID <code>plat_package_id</code>）做 <code>ref</code>、幂等锁及回传主键，杜绝重复开票。</li>
           <li><b>本地离线预检管线（Pre-flight Validator，拦掉 95% 脏数据）</b>：调 Focus 前先在本地跑完所有硬校验——订单状态是否 <code>AWAITING_SHIPMENT</code>、CPF 11 位校验位算法、地址 4 行完整且无 <code>*</code> 脱敏、A1 证书剩余有效期 &gt; 0、成本模式下系统 SKU 采购价 &gt; 0、明细金额平账。好处：不消耗 Focus 额度、不污染 SEFAZ 拒签率，报错直指业务根因（如“SKU 采购成本为 0”）。</li>
@@ -357,8 +487,8 @@
               </tr>
               <tr>
                 <td>任务触发与唯一键</td>
-                <td><code>order_db.tiktok_order_raw_data_details</code><br><code>status</code> + <code>need_upload_invoice</code> + <code>packages[].id</code></td>
-                <td>仅 <code>AWAITING_SHIPMENT</code> + <code>NEED_INVOICE</code> 触发；过滤 <code>CANCELLED</code>/<code>UNPAID</code>；以<b>平台包裹 ID</b>（<code>packages[].id</code>）作为 <code>ref</code> 与唯一锁主键（禁用系统包裹 ID）。</td>
+                <td><code>order_db.tiktok_order_raw_data_details</code><br><code>status</code> + <code>need_upload_invoice</code> + <code>is_on_hold_order</code> + <code>packages[].id</code></td>
+                <td><b>包裹锁库成功后、物流预报前</b>触发，且满足 <code>AWAITING_SHIPMENT</code> + <code>NEED_INVOICE</code> + <code>is_on_hold_order=false</code>；以<b>平台包裹 ID</b>（<code>packages[].id</code>）作为 <code>ref</code> 与唯一锁主键（禁用系统包裹 ID）。</td>
               </tr>
               <tr>
                 <td><code>cpf_destinatario</code><br><code>nome_destinatario</code></td>
@@ -410,7 +540,28 @@
               <tr><td>5. 归档文件</td><td><code>GET {caminho_xml_nota_fiscal}</code> &amp; <code>{caminho_danfe}</code></td><td>下载 XML/PDF 存私有对象存储（保留 ≥ 5 年），记 SHA256。</td></tr>
               <tr><td>6. 上传 TikTok</td><td><a href="https://partner.tiktokshop.com/docv2/page/upload-invoice" target="_blank" rel="noopener"><code>POST /fulfillment/202502/invoice/upload</code></a></td><td>传已授权 XML；同步成功仅代表已接收，进 <b>TK_PROCESSING</b>。</td></tr>
               <tr><td>7. 验票回调</td><td><a href="https://partner.tiktokshop.com/docv2/page/36-invoice-status-change" target="_blank" rel="noopener"><code>Webhook Event 36 (INVOICE_STATUS_CHANGE)</code></a></td><td>按 <code>shop_id + plat_package_id</code> 幂等更新：<code>SUCCESS</code> 放行发货。</td></tr>
-              <tr><td>8. 取消/退票</td><td><a href="https://doc.focusnfe.com.br/reference/cancelar_nfe" target="_blank" rel="noopener"><code>DELETE /v2/nfe/{ref}</code></a> / <code>POST /v2/nfe?ref=…_DEV</code></td><td>24h 内带 ≥15 字原因取消；超 24h 开具 <code>finalidade_emissao=4</code> 退票。</td></tr>
+              <tr><td>8. 取消/退票</td><td><a href="https://doc.focusnfe.com.br/reference/cancelar_nfe" target="_blank" rel="noopener"><code>DELETE /v2/nfe/{ref}</code></a> / <code>POST /v2/nfe?ref=…_DEV</code></td><td>≤24h 且未出库带 ≥15 字原因取消；超 24h 或已发走基于原票快照开具退票（不传 TikTok）。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>三、退票（NF-e de Devolução）反向字段映射</h2>
+          <span class="hint">其余买家 CPF、地址、商品明细与原开票单价直接复用原正向票快照，0 人工手填</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Focus 字段</th><th>原正向销售票</th><th>退票（Devolução）取值</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td><code>ref</code>（URL 参数）</td><td><code>BR_{shop_id}_{plat_package_id}</code></td><td><code>BR_{shop_id}_{plat_package_id}_DEV</code></td><td>部分多次退货可递增 <code>_DEV_1</code> / <code>_DEV_2</code>。</td></tr>
+              <tr><td><code>tipo_documento</code></td><td><code>1</code>（销售出库 Saída）</td><td><b><code>0</code>（退货入库 Entrada）</b></td><td>表示商品退回卖家入库。</td></tr>
+              <tr><td><code>finalidade_emissao</code></td><td><code>1</code>（正常 Normal）</td><td><b><code>4</code>（退货冲红 Devolução）</b></td><td>SEFAZ 退票法定标识。</td></tr>
+              <tr><td><code>natureza_operacao</code></td><td><code>Venda de mercadoria</code></td><td><b><code>Devolução de venda de mercadoria</code></b></td><td>交易性质改为销售退货。</td></tr>
+              <tr><td><code>notas_referenciadas</code></td><td>不传</td><td><b><code>[{"chave_nfe":"原票44位Key"}]</code></b></td><td>SEFAZ 强校验，必须关联原正向票 Access Key。</td></tr>
+              <tr><td><code>items[].cfop</code></td><td>同州 <code>5102</code> / 跨州 <code>6102</code></td><td><b>同州 <code>1202</code> / 跨州 <code>2202</code></b></td><td>销售 <code>5xxx/6xxx</code> 严格对称转为退货 <code>1xxx/2xxx</code>；部分退货仅传退回 SKU 及原开票单价。</td></tr>
+              <tr><td>税码（CSOSN/CST）</td><td>原票税码（如 <code>102</code>）</td><td>默认沿用原票（待会计确认是否需填 <code>900</code>）</td><td>上线前与巴西会计一次性确认 Simples Nacional 退票 CSOSN 口径。</td></tr>
             </tbody>
           </table>
         </div>
@@ -421,13 +572,14 @@
     <section class="pane" data-pane="json" hidden>
       <div class="card">
         <div class="card-head">
-          <h2>Focus NF-e 开票请求 JSON 示例</h2>
-          <span class="hint">已剔除 valor_frete 与开票方详细地址/邮箱；切换税制可看字段差异</span>
+          <h2>Focus NF-e 开票与退票请求 JSON 示例</h2>
+          <span class="hint">已剔除 valor_frete 与开票方详细地址/邮箱；支持切换正向开票与退票冲红报文</span>
         </div>
         <div class="code-bar">
-          <div class="seg" role="group" aria-label="税制示例切换">
-            <button type="button" class="active" data-sample="simples">Simples Nacional（常用）</button>
-            <button type="button" data-sample="normal">Regime Normal（含税率）</button>
+          <div class="seg" role="group" aria-label="报文示例切换">
+            <button type="button" class="active" data-sample="simples">正向 · Simples Nacional</button>
+            <button type="button" data-sample="normal">正向 · Regime Normal</button>
+            <button type="button" data-sample="devolucao">退票 · Devolução（冲红）</button>
           </div>
           <button type="button" class="btn" id="copy-json">复制 JSON</button>
         </div>
@@ -541,6 +693,59 @@
       "pis_aliquota_porcentual": "1.65",
       "cofins_situacao_tributaria": "01",
       "cofins_aliquota_porcentual": "7.60"
+    }
+  ]
+}`,
+      devolucao: `// POST https://api.focusnfe.com.br/v2/nfe?ref=BR_7494926160210528230_1220980083148228345_DEV
+// 说明：超 24h 或已发走取消时开具退货入库票（基于原票快照自动生成；无需上传 TikTok）
+{
+  "cnpj_emitente": "12345678000195",
+  "inscricao_estadual_emitente": "123456789012",
+  "regime_tributario_emitente": "1",
+  "data_emissao": "2026-12-03T14:20:00-03:00",
+  "natureza_operacao": "Devolução de venda de mercadoria",
+  "tipo_documento": "0",
+  "finalidade_emissao": "4",
+  "local_destino": "2",
+  "consumidor_final": "1",
+  "presenca_comprador": "2",
+  "modalidade_frete": "0",
+  "notas_referenciadas": [
+    {
+      "chave_nfe": "35261212345678000195550110000025801000000001"
+    }
+  ],
+
+  "cpf_destinatario": "12345678909",
+  "nome_destinatario": "Maria Silva Exemplo",
+  "indicador_inscricao_estadual_destinatario": "9",
+  "bairro_destinatario": "Itaqui",
+  "logradouro_destinatario": "Rua Exemplo Comercial",
+  "numero_destinatario": "205",
+  "complemento_destinatario": "Casa",
+  "municipio_destinatario": "Campo Largo",
+  "uf_destinatario": "PR",
+  "cep_destinatario": "83601000",
+
+  "valor_produtos": "19.99",
+  "valor_desconto": "0.00",
+  "valor_total": "19.99",
+
+  "items": [
+    {
+      "numero_item": 1,
+      "codigo_produto": "TTC012HH41704-Branco-2uni",
+      "descricao": "Conjunto de guirlandas de Natal 30cm 2PCS - Branco",
+      "quantidade_comercial": "1",
+      "unidade_comercial": "UN",
+      "valor_unitario_comercial": "19.99",
+      "valor_bruto": "19.99",
+      "codigo_ncm": "85044090",
+      "cfop": "2202",
+      "icms_origem": "1",
+      "icms_situacao_tributaria": "102",
+      "pis_situacao_tributaria": "49",
+      "cofins_situacao_tributaria": "49"
     }
   ]
 }`
