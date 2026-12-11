@@ -85,15 +85,17 @@
     .f-node.done strong { color:#fff; }
     .f-node.done p { color:#dcf5ed; }
 
-    /* 异常双分诊 */
-    .err-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    /* 异常三分诊（大白话纯业务） */
+    .err-grid { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; }
     .err-card { border-radius:10px; padding:14px 16px; border:1px solid var(--line); background:#fff; display:flex; flex-direction:column; gap:8px; }
     .err-card.red { border-left:4px solid var(--red); background:#fffafa; }
     .err-card.blue { border-left:4px solid var(--blue); background:#f8fbff; }
+    .err-card.amber { border-left:4px solid #faad14; background:#fffdf5; }
     .err-head { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
     .err-head strong { font-size:13.5px; }
     .err-card.red .err-head strong { color:var(--red); }
     .err-card.blue .err-head strong { color:var(--blue); }
+    .err-card.amber .err-head strong { color:#ad6800; }
     .chip-row { display:flex; gap:6px; flex-wrap:wrap; }
     .chip { font-size:11.5px; padding:2px 8px; border-radius:6px; background:#fff; border:1px solid var(--line); color:#3c4d63; font-weight:600; }
     .err-act { font-size:12.5px; color:#334257; margin:0; }
@@ -284,118 +286,125 @@
 
       <div class="card section-anchor" id="flow">
         <div class="card-head">
-          <h2>2. 端到端业务流程图（三分区可视化全景 + 6 步细则）</h2>
-          <span class="hint">黄金卡点：包裹库存锁定成功之后、物流预报（Ship Package）之前</span>
+          <h2>2. 业务全景流程图（大白话精简版 · 不含接口与字段）</h2>
+          <span class="hint">30 秒看懂正向开票、异常处理、取消退货全链路；具体接口与字段映射见第 4 章</span>
         </div>
 
         <div class="flow-board">
-          <!-- 分区 1：正常主链路 -->
+          <!-- 分区 1：正向主流程 -->
           <div class="lane main">
             <div class="lane-head">
-              <div class="lane-title"><span class="lane-num">1</span>正常自动履约与直连 SEFAZ 开票闭环</div>
-              <span class="lane-sub">锁库成功 → 锁号直连 SEFAZ → 归档传 XML &amp; 验票 → 放行仅贴面单出库（全程 0 人工干预 · 0 接口费）</span>
+              <div class="lane-title"><span class="lane-num">1</span>正向流程：正常下单 → 自动开票 → 贴面单发货</div>
+              <span class="lane-sub">仓库锁好库存后自动开票，平台验过再放行打面单，全程不用人工盯着、也不交第三方接口费</span>
             </div>
             <div class="h-flow">
               <div class="f-node">
                 <div class="n-top"><span class="n-step">第 1 步</span></div>
-                <strong>审单 &amp; 包裹锁库</strong>
-                <p>盈亏完成、已过冷静期，包裹库存锁定成功（补发单不触发）。</p>
+                <strong>订单锁库准备发货</strong>
+                <p>买家下单过冷静期，仓库锁定库存准备出货（手工补发单不走开票）。</p>
               </div>
               <div class="f-node key">
-                <div class="n-top"><span class="n-step">第 2 步</span><span class="n-badge">开票触发点</span></div>
-                <strong>防重、识州 &amp; 算额</strong>
-                <p>包裹+明细防重；取平台原始行；CEP 补 IBGE 判 CFOP；算 4 位单价与 <code>detPag</code> 冻结快照。</p>
+                <div class="n-top"><span class="n-step">第 2 步</span><span class="n-badge">自动触发</span></div>
+                <strong>核对防重 &amp; 算金额</strong>
+                <p>确认这个包裹没开过票；区分正常单还是样品单；看买家所在州；按店铺规则算出票面额。</p>
               </div>
               <div class="f-node">
                 <div class="n-top"><span class="n-step">第 3 步</span></div>
-                <strong>中台直连 SEFAZ</strong>
-                <p>拿号即释放锁；<code>yh-brazil-tax-api</code> XSD 校验+A1 签名，强制 <code>TLS 1.2</code> 拿 <code>cStat=100</code>。</p>
+                <strong>直连税局盖章生效</strong>
+                <p>按顺序领一张新发票号，用公司电子证书直接发给巴西税局盖章生效（0 第三方费用）。</p>
               </div>
               <div class="f-node">
                 <div class="n-top"><span class="n-step">第 4 步</span></div>
-                <strong>归档 &amp; 传 TK XML</strong>
-                <p>合成 <code>nfeProc.xml</code>（私有 OSS 留存 5 年），直调 <code>/fulfillment/202502/invoice/upload</code>。</p>
+                <strong>存底 &amp; 传给平台</strong>
+                <p>把税局盖好章的电子发票存进云盘（依法留 5 年交会计），同时上传给 TikTok 审核。</p>
               </div>
               <div class="f-node">
                 <div class="n-top"><span class="n-step">第 5 步</span></div>
-                <strong>TikTok 异步验票</strong>
-                <p>事件 36 <code>SUCCESS</code> + 超时主动轮询兜底，状态变 <code>INVOICE_UPLOADED</code> 后解锁 OMS 预报。</p>
+                <strong>平台验票通过放行</strong>
+                <p>等 TikTok 确认发票合格（若久未通知，系统主动去问一次防卡单），验过才允许打面单。</p>
               </div>
               <div class="f-node done">
                 <div class="n-top"><span class="n-step">第 6 步</span></div>
-                <strong>仅贴面单 &amp; 双报表</strong>
-                <p>调 <code>Ship Package</code> 拉 <code>SHIPPING_LABEL</code> 贴面单出库，入账 9 列汇总与 32 列台账。</p>
+                <strong>只贴面单出库 &amp; 入账</strong>
+                <p>仓库正常打平台快递面单贴箱发货（不用另贴发票纸）；金额自动记入汇总与明细报表。</p>
               </div>
             </div>
           </div>
 
-          <!-- 分区 2：异常分诊 -->
+          <!-- 分区 2：异常流程 -->
           <div class="lane err">
             <div class="lane-head">
-              <div class="lane-title"><span class="lane-num">2</span>异常分诊、终态分流与超时防重开机制</div>
-              <span class="lane-sub">全部沉淀至「开票记录」异常视图，严格区分“修正重提”、“仅重传原 XML”与“开票中取消转待作废”</span>
+              <div class="lane-title"><span class="lane-num">2</span>异常流程：开票或传平台出问题怎么处理？（分 3 类，绝不重开多交税）</div>
+              <span class="lane-sub">所有卡住的单子都会收进「开票记录」异常视图，按“票到底开出来没”分流处理</span>
             </div>
             <div class="err-grid">
               <div class="err-card red">
-                <div class="err-head"><strong>预检 / 拒签失败 → 修正后重试开票</strong><span class="tag red">不消耗连号</span></div>
+                <div class="err-head"><strong>情况 A · 还没开出票就失败</strong><span class="tag red">改好重开 · 不浪费号</span></div>
                 <div class="chip-row">
-                  <span class="chip">CPF / 地址脱敏</span>
-                  <span class="chip">CEP 双源查不到 IBGE</span>
-                  <span class="chip">拆合包明细行冲突</span>
-                  <span class="chip">本地 XSD / SEFAZ 拒签</span>
+                  <span class="chip">买家税号/地址不全</span>
+                  <span class="chip">邮编查不到城市</span>
+                  <span class="chip">拆合包撞旧票</span>
+                  <span class="chip">税局直接退回</span>
                 </div>
-                <p class="err-act">标<b>「开票失败」</b>并透出中文根因（拿号前拦截<b>不消耗连号</b>）；修完数据后在「开票记录」单条或批量重试；若极少数 SEFAZ 拒签产生断号，自动进入待报废池并在次月 10 日前通过运维接口 <code>NFeInutilizacao4</code> 报备废号。</p>
+                <p class="err-act">系统在领票号前就拦下并标明中文原因；改完资料后点<b>「重试开票」</b>即可。极少数已被税局退回的空号会自动记账，月底前统一向税局报废。</p>
               </div>
               <div class="err-card blue">
-                <div class="err-head"><strong>超时 / 回传失败 → 两态解耦断点续传</strong><span class="tag blue">严禁换号重开</span></div>
+                <div class="err-head"><strong>情况 B · 票开了但超时 / 传平台失败</strong><span class="tag blue">只查不重开</span></div>
                 <div class="chip-row">
-                  <span class="chip">SEFAZ 超时(查原Key)</span>
-                  <span class="chip">TK 超时(仅重传原XML)</span>
-                  <span class="chip">开票中订单取消(转待作废)</span>
-                  <span class="chip">Event36丢包(轮询兜底)</span>
+                  <span class="chip">税局网络超时</span>
+                  <span class="chip">传 TikTok 网络超时</span>
+                  <span class="chip">平台漏发回调通知</span>
                 </div>
-                <p class="err-act"><b>SEFAZ 签发 / TikTok 回传精简为 2 个独立状态！</b>SEFAZ 超时锁原 44 位 <code>chNFe</code> 调 <code>NFeConsultaProtocolo4</code> 核实；TikTok 上传区分「可重试超时（仅重传原 XML）」与「订单已取消终态拒绝（<b>自动转待处理异常触发 24h 作废</b>）」。</p>
+                <p class="err-act"><b>严禁换号重开！</b>税局超时就拿原编号去查税局结果；传平台失败只点<b>「仅重传原发票」</b>把同一张票再交一次；漏回调由系统自动查平台放行。</p>
+              </div>
+              <div class="err-card amber">
+                <div class="err-head"><strong>情况 C · 开票途中买家取消了</strong><span class="tag warn">转去 24h 作废</span></div>
+                <div class="chip-row">
+                  <span class="chip">税局刚开完</span>
+                  <span class="chip">平台拒收（单已取消）</span>
+                </div>
+                <p class="err-act">发票已对税局生效但订单已取消，系统不会死循环重传，而是自动标<b>「待处理异常」</b>，直接转入下方逆向流程在 24 小时内赶紧作废，避免白交税。</p>
               </div>
             </div>
           </div>
 
-          <!-- 分区 3：售后取消与退票 -->
+          <!-- 分区 3：逆向流程 -->
           <div class="lane rev">
             <div class="lane-head">
-              <div class="lane-title"><span class="lane-num">3</span>售后逆向闭环（已授权后平台取消 / 整退或部分退货）</div>
-              <span class="lane-sub">平台取消/退货后标「待处理异常」，取消前后端实时回查 TikTok + WMS 出库扫描态，严防已交运作废</span>
+              <div class="lane-title"><span class="lane-num">3</span>逆向流程：票开完后，买家取消或退货了怎么办？</div>
+              <span class="lane-sub">核心原则：货还没交运且在 24 小时内直接作废；一旦装车发走或超 24 小时，绝不能撕原票，只能开退货票冲红</span>
             </div>
             <div class="rev-flow">
               <div class="rev-box">
-                <strong>已开票后取消 / 退货</strong>
-                <p>原票已获 SEFAZ 授权，平台取消或退款成立 → 标<b>「待处理异常」</b>（剩 ≤4h 钉钉强提醒）。</p>
+                <strong>开票后取消 / 退货</strong>
+                <p>系统标红「待处理异常」；若距离 24 小时作废截止只剩 4 小时还没处理，自动发钉钉催财务。</p>
               </div>
               <div class="rev-arrow">→</div>
               <div class="rev-decision">
-                <span class="d-tag">实时回查发运态</span>
-                <strong>先实时查 TikTok+WMS<br>再看授权是否 ≤ 24h</strong>
+                <span class="d-tag">先看两件事</span>
+                <strong>① 货到底离仓交运没？<br>② 开票过没过 24 小时？</strong>
               </div>
               <div class="rev-arrow">→</div>
               <div class="rev-branches">
                 <div class="rev-branch yes">
-                  <div class="b-cond">未交运<br>且 ≤24h</div>
+                  <div class="b-cond">货没发走<br>且 ≤24 小时</div>
                   <div>
-                    <strong>取消原票（Cancelamento · cStat=135）</strong>
-                    <p>① 未安排发货直接调 <code>110111</code>（内置 3 条葡语快捷原因）；② 已打单待揽收须勾选在仓确认 + 后端实时回查未交运后放行，保存 <code>procEventoNFe.xml</code>。</p>
+                    <strong>直接向税局作废原票</strong>
+                    <p>未打单直接选快捷原因作废；已打单待揽收的须勾选“确认货还在仓内”，且系统提交前会实时再查一次物流和仓库扫码记录，确认没装车才放行作废。</p>
                   </div>
                 </div>
                 <div class="rev-branch no">
-                  <div class="b-cond">已交运<br>或超 24h</div>
+                  <div class="b-cond">货已发走<br>或超 24 小时</div>
                   <div>
-                    <strong>硬拦截取消 → 退货入库票（支持部分退货）</strong>
-                    <p>已出库扫描 / <code>IN_TRANSIT</code> 硬拦截作废，走退货入库票（<code>tpNF=0 / finNFe=4 / 1202·2202 / refNFe</code>，支持改 SKU 退货数量且不超原票可退数，不传 TK）；超 24h 未发标待财务评估。</p>
+                    <strong>禁止作废 → 开「退货冲红票」</strong>
+                    <p>货已装车严禁作废原票（防路上被查扣货），改为新开一张退货入库票冲抵税金（支持整单退或只退其中几件，不需传平台）；货没发但超 24 小时的交财务评估。</p>
                   </div>
                 </div>
               </div>
               <div class="rev-arrow">→</div>
               <div class="rev-end">
-                <strong>4 类 XML 归档 &amp; 双报表扣减</strong>
-                <p>按月分 4 目录打包全套法定 XML 交会计；9 列汇总全退/取消扣量+额、部分退仅扣额，32 列台账独立成行。</p>
+                <strong>留底交会计 &amp; 报表扣回</strong>
+                <p>月底把正向票、作废回执、退货票、废号回执 4 类文件一起打包交会计；报表按原开票日期扣减（部分退只扣金额不扣单量）。</p>
               </div>
             </div>
           </div>
