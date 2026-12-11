@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TikTok 巴西自动开票 PRD · 自研直连 SEFAZ 4.00（终审定稿 v2.3）</title>
+  <title>TikTok 巴西自动开票 PRD · 自研直连 SEFAZ 4.00（终审定稿 v2.4）</title>
   <style>
     :root {
       --bg:#f6f8fb; --card:#fff; --ink:#172133; --muted:#617086; --line:#e3e8f0;
@@ -201,7 +201,7 @@
 <body>
   <div class="doc-shell">
     <aside class="doc-sidebar" aria-label="文档目录">
-      <div class="toc-brand"><span class="brand-mark"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 3h10l4 4v14H5V3Z" stroke="currentColor" stroke-width="1.8"/><path d="M14 3v5h5M8 12h8M8 16h8" stroke="currentColor" stroke-width="1.8"/></svg></span>文档目录 <span style="margin-left:auto;color:#98a2b3;font-size:11px">v2.3</span></div>
+      <div class="toc-brand"><span class="brand-mark"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 3h10l4 4v14H5V3Z" stroke="currentColor" stroke-width="1.8"/><path d="M14 3v5h5M8 12h8M8 16h8" stroke="currentColor" stroke-width="1.8"/></svg></span>文档目录 <span style="margin-left:auto;color:#98a2b3;font-size:11px">v2.4</span></div>
       <nav class="toc-scroll">
         <div class="toc-label">评审导航</div>
         <a class="toc-link active" href="#hero">文档概览</a>
@@ -209,7 +209,7 @@
         <a class="toc-link" href="#scope">1. 需求背景与范围边界</a>
         <a class="toc-link" href="#flow">2. 端到端业务流程图</a>
         <a class="toc-link sub" href="#flow-detail">6 步详细动作清单</a>
-        <a class="toc-link" href="#rules">3. 核心业务规则 R1–R7</a>
+        <a class="toc-link" href="#rules">3. 核心业务规则 R1–R8</a>
         <a class="toc-link" href="#mapping">4. 研发取数与 XML 映射</a>
         <a class="toc-link sub" href="#orchestration">中台接口编排</a>
         <a class="toc-link sub" href="#return-map">退票反向映射</a>
@@ -223,8 +223,8 @@
       <div class="wrap">
         <header class="hero section-anchor" id="hero">
           <div class="hero-top"><div class="hero-copy"><h1>TikTok Shop 巴西自动开票 PRD 与直连 SEFAZ 4.00 方案</h1><p class="sub">基于自研税务中台 <code>yh-brazil-tax-api</code>（<code>wmixvideo/nfe</code> 开源引擎）直连巴西税局 SEFAZ 4.00 · 0 第三方接口费</p></div><div class="top-actions"><a class="btn primary" href="../tiktok-br-invoice-prototype-20261201/">打开交互原型 ↗</a><button class="btn" type="button" id="copy-summary">复制文档摘要</button><button class="btn" type="button" id="print-doc" aria-label="打印或导出 PDF"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7v-7Z" stroke="currentColor" stroke-width="1.8"/></svg>打印 / PDF</button></div></div>
-          <div class="hero-tags"><span class="tag blue">v2.3 终审定稿</span><span class="tag ok">2026-12-10 生产实测通过</span><span class="tag ok">TikTok INVOICE_UPLOADED</span><span class="tag blue">0 第三方接口费</span></div>
-          <div class="meta-grid"><div class="meta-item"><span>适用平台与规模</span><strong>TikTok Shop 巴西 · 2 个 CNPJ<br>日均 1,000 / 峰值 2,000 单</strong></div><div class="meta-item"><span>底层开票通道</span><strong>直连 SEFAZ 4.00<br>Apache 2.0 开源引擎</strong></div><div class="meta-item"><span>核心已确认口径</span><strong>包裹 + 明细双防重 · 三态解耦<br>14 位字母数字 CNPJ · 报表双模板</strong></div><div class="meta-item"><span>文档更新时间</span><strong>2026-12-11</strong></div></div>
+          <div class="hero-tags"><span class="tag blue">v2.4 终审定稿</span><span class="tag ok">2026-12-10 生产实测通过</span><span class="tag ok">TikTok INVOICE_UPLOADED</span><span class="tag blue">0 第三方接口费 · 发货仅贴面单</span></div>
+          <div class="meta-grid"><div class="meta-item"><span>适用平台与规模</span><strong>TikTok Shop 巴西 · 2 个 CNPJ<br>日均 1,000 / 峰值 2,000 单（SP 州实测）</strong></div><div class="meta-item"><span>底层开票通道</span><strong>直连 SEFAZ 4.00<br>Apache 2.0 开源引擎</strong></div><div class="meta-item"><span>核心已确认口径</span><strong>包裹+明细双防重 · 两态解耦 · 仅贴面单<br>4 类法定 XML · 部分退票 · OMS 卡点</strong></div><div class="meta-item"><span>文档更新时间</span><strong>2026-12-11</strong></div></div>
         </header>
 
     <!-- ==================== 0 & 1：背景、实测与范围 ==================== -->
@@ -248,7 +248,7 @@
           <div class="proof-item win">
             <span>定版方案 · 自研直连 SEFAZ</span>
             <strong>¥0 / 月 接口费</strong>
-            <small>不限主体 / 不限张数，本地免费渲染 A4 与 100×150 热敏标</small>
+            <small>不限主体 / 不限张数，发货仅贴平台面单，XML 留存 5 年</small>
           </div>
           <div class="proof-item win">
             <span>真实生产闭环实测（2026-12-10）</span>
@@ -264,19 +264,19 @@
             <ul>
               <li><b>主体与统一 NCM</b>：兼容 14 位字母+数字 CNPJ、主体注册地址 <code>&lt;enderEmit&gt;</code>、全主体商品共用页面配置的一套 <b>NCM / 单位 / 原产地 <code>orig</code></b>；环境/容灾/偶发跳号报备下沉后端 Nacos 与运维接口，前台免配置防误操作。</li>
               <li><b>常规/样品双模 &amp; 买家州自动识别</b>：店铺规则支持独立勾选「常规转售」「样品订单」（按 <code>is_sample_order</code> 区分）；系统自动识别买家地址州 <code>UF</code>（缺 <code>UF/IBGE</code> 先用 8 位 <code>CEP</code> 反查），命中 4 场景 CFOP（常规：同州 <code>5102</code>、跨州自然人 <code>6108</code>、跨州法人 <code>6102</code>；样品：同州 <code>5910</code>、跨州 <code>6910</code>，<code>CSOSN 400</code> 税额为 0 + <code>tPag=90</code>，0 元单价兜底 <code>R$ 0,01</code>）。</li>
-              <li><b>可配置开票金额（4 项开关）</b>：店铺规则提供 <b>开票比例（1%~100%）、扣减卖家折扣、扣减平台折扣、计入买家运费</b> 4 项配置，由用户决定开票金额，修改仅向后生效并锁定规则快照。</li>
-              <li><b>防重、三态解耦与三段式取消</b>：按 <code>平台+店铺+平台包裹ID</code> 约束最多 1 张有效正向票 + 订单明细行二次强拦截；拆分「SEFAZ 签发 / DANFE 生成 / TikTok 回传」三态独立重试（回传失败仅重传原 XML），发票与面单分离；按「未安排发货 / 已打单未出仓 / 已出库交运」三段式严控 24h 取消与退票。</li>
-              <li><b>双模板页面手工导出</b>：发票报表页面支持手工即时导出 <b>9 列平台日度汇总</b>（对齐 <code>56主体TK/虾皮数据</code>）与 <b>32 列主体发票明细台账</b>（1:1 对齐 <code>56主体发票.xlsx</code>，Key/订单号文本防失真）及按月导出 XML ZIP。</li>
+              <li><b>可配置开票金额（4 项开关 + 算术与付款块守恒）</b>：店铺规则提供 <b>开票比例（1%~100%）、扣减卖家折扣、扣减平台折扣、计入买家运费</b> 4 项配置；商品明细严格取 TikTok 平台原始 <code>line_items</code>（不随 ERP 换货/组合拆子件变化），补发单不自动开票，拆包运费归首包；<code>vUnCom</code> 保留 4 位小数守恒 + 明确 <code>&lt;pag&gt;&lt;detPag&gt;</code> 付款块（常规 <code>tPag=99, vPag=vNF</code> / 样品 <code>tPag=90, vPag=0.00</code>）。</li>
+              <li><b>防重、两态解耦与三段式实时取消/部分退票</b>：按 <code>平台+店铺+平台包裹ID</code> 约束最多 1 张有效正向票 + 明细行二次拦截；精简为<b>「SEFAZ 签发 / TikTok 回传」两态解耦</b>（开票中订单取消自动转待作废，补 Event 36 超时主动轮询兜底）；取消前实时回查 TikTok + WMS 出库态并内置 3 条葡语快捷原因；退票支持改各 SKU 退货数量（兼容部分退 + 可配 <code>Devolução CSOSN</code>）。</li>
+              <li><b>OMS 联动、RBAC 分权、4 类法定 XML 与双模板导出</b>：OMS 现有订单页补状态微标/异常筛选/未验票前禁预报卡点；财务管理员与运营两级分权 + 审计日志 + 3 类钉钉监控告警；页面手工即时导出 <b>9 列日度汇总</b>、<b>32 列明细台账</b>及<b>分 4 类目录的法定 XML ZIP</b>（正向/取消回执/退票/废号回执）。</li>
             </ul>
           </div>
           <div class="scope-box">
             <h3><span class="tag red">明确不做（已确认）</span></h3>
             <ul>
-              <li>一期前端仅接 TikTok Shop BR（底层库表保留 <code>platform</code> 扩展 Shopee/美客多等平台）。</li>
+              <li><b>不自研 100×150mm 热敏贴标与仓库连打</b>（业务已核实巴西发货现场仅贴平台物流面单 <code>SHIPPING_LABEL</code>；若未来个别渠道临时需简易发票标，直接拉 TikTok 官方 <code>INVOICE_LABEL</code>；后台仅保留 A4 DANFE 作为财务辅助查看，不阻塞主链路）。</li>
+              <li>一期前端仅接 TikTok Shop BR（底层库表保留 <code>platform</code> 扩展 Shopee/美客多等平台）；实测范围覆盖 SP 州，后续新增外州 CNPJ 上线前须补跑该州沙箱全流程。</li>
               <li>不做逐 SKU 单独维护 NCM（页面全商品统一配置一套 NCM/原产地/单位；底表预留可选扩展列）。</li>
-              <li>不做定时自动导出与自动发邮箱给会计（页面手工按需即时导出 9 列汇总、32 列台账与 XML ZIP）。</li>
-              <li>不做手工开票（三方仓调拨/转移/进口采购）、不做巴西 DC-e。</li>
-              <li>不做 FCP/DIFAL 复杂计税、外部链接传证书；前台不暴露 SEFAZ 环境切换、容灾切换与跳号申报表单。</li>
+              <li>不做定时自动导出与自动发邮箱给会计（页面手工按需即时导出 9 列汇总、32 列台账与 4 类 XML ZIP）。</li>
+              <li>不做手工开票（三方仓调拨/转移/进口采购）、不做巴西 DC-e、不做 FCP/DIFAL 复杂计税；前台不暴露 SEFAZ 环境切换、容灾切换与跳号申报表单。</li>
             </ul>
           </div>
         </div>
@@ -293,38 +293,38 @@
           <div class="lane main">
             <div class="lane-head">
               <div class="lane-title"><span class="lane-num">1</span>正常自动履约与直连 SEFAZ 开票闭环</div>
-              <span class="lane-sub">锁库成功 → 锁号直连 SEFAZ → 本地渲染/验票 → 放行预报出库（全程 0 人工干预 · 0 接口费）</span>
+              <span class="lane-sub">锁库成功 → 锁号直连 SEFAZ → 归档传 XML &amp; 验票 → 放行仅贴面单出库（全程 0 人工干预 · 0 接口费）</span>
             </div>
             <div class="h-flow">
               <div class="f-node">
                 <div class="n-top"><span class="n-step">第 1 步</span></div>
                 <strong>审单 &amp; 包裹锁库</strong>
-                <p>盈亏完成、已过冷静期，包裹库存锁定成功。</p>
+                <p>盈亏完成、已过冷静期，包裹库存锁定成功（补发单不触发）。</p>
               </div>
               <div class="f-node key">
                 <div class="n-top"><span class="n-step">第 2 步</span><span class="n-badge">开票触发点</span></div>
                 <strong>防重、识州 &amp; 算额</strong>
-                <p>包裹+明细行防重；按买家州 UF 判同/跨州 CFOP；按常规/样品与 4 项金额配置冻结快照。</p>
+                <p>包裹+明细防重；取平台原始行；CEP 补 IBGE 判 CFOP；算 4 位单价与 <code>detPag</code> 冻结快照。</p>
               </div>
               <div class="f-node">
                 <div class="n-top"><span class="n-step">第 3 步</span></div>
                 <strong>中台直连 SEFAZ</strong>
-                <p><code>yh-brazil-tax-api</code> XSD 校验+A1 签名，强制 <code>TLS 1.2</code> 同步提交拿 <code>cStat=100</code> 与 <code>nProt</code>。</p>
+                <p>拿号即释放锁；<code>yh-brazil-tax-api</code> XSD 校验+A1 签名，强制 <code>TLS 1.2</code> 拿 <code>cStat=100</code>。</p>
               </div>
               <div class="f-node">
                 <div class="n-top"><span class="n-step">第 4 步</span></div>
                 <strong>归档 &amp; 传 TK XML</strong>
-                <p>合成 <code>nfeProc.xml</code>（5 年归档），本地出 DANFE，调 <code>/fulfillment/202502/invoice/upload</code>。</p>
+                <p>合成 <code>nfeProc.xml</code>（私有 OSS 留存 5 年），直调 <code>/fulfillment/202502/invoice/upload</code>。</p>
               </div>
               <div class="f-node">
                 <div class="n-top"><span class="n-step">第 5 步</span></div>
                 <strong>TikTok 异步验票</strong>
-                <p>等事件 36 <code>SUCCESS</code> 且订单变 <code>INVOICE_UPLOADED</code>，与面单解耦，通过后才解锁面单。</p>
+                <p>事件 36 <code>SUCCESS</code> + 超时主动轮询兜底，状态变 <code>INVOICE_UPLOADED</code> 后解锁 OMS 预报。</p>
               </div>
               <div class="f-node done">
                 <div class="n-top"><span class="n-step">第 6 步</span></div>
-                <strong>预报打单 &amp; 双报表</strong>
-                <p>调 <code>Ship Package</code> 拉面单与贴标出库，入账 9 列汇总与 32 列发票明细台账。</p>
+                <strong>仅贴面单 &amp; 双报表</strong>
+                <p>调 <code>Ship Package</code> 拉 <code>SHIPPING_LABEL</code> 贴面单出库，入账 9 列汇总与 32 列台账。</p>
               </div>
             </div>
           </div>
@@ -332,29 +332,29 @@
           <!-- 分区 2：异常分诊 -->
           <div class="lane err">
             <div class="lane-head">
-              <div class="lane-title"><span class="lane-num">2</span>异常分诊与超时防重开机制</div>
-              <span class="lane-sub">全部沉淀至「开票记录」异常视图，严格区分“修正重提”与“锁定原 Key 查票”，物理杜绝重复纳税</span>
+              <div class="lane-title"><span class="lane-num">2</span>异常分诊、终态分流与超时防重开机制</div>
+              <span class="lane-sub">全部沉淀至「开票记录」异常视图，严格区分“修正重提”、“仅重传原 XML”与“开票中取消转待作废”</span>
             </div>
             <div class="err-grid">
               <div class="err-card red">
                 <div class="err-head"><strong>预检 / 拒签失败 → 修正后重试开票</strong><span class="tag red">不消耗连号</span></div>
                 <div class="chip-row">
                   <span class="chip">CPF / 地址脱敏</span>
-                  <span class="chip">CEP 无法查 IBGE</span>
+                  <span class="chip">CEP 双源查不到 IBGE</span>
                   <span class="chip">拆合包明细行冲突</span>
                   <span class="chip">本地 XSD / SEFAZ 拒签</span>
                 </div>
-                <p class="err-act">标<b>「开票失败」</b>并透出中文根因（预检拦截<b>不消耗序列号</b>）；修完数据后在「开票记录」单条或批量重试；若极少数 SEFAZ 拒签导致跳号，系统自动记账告警并由后端运维接口 <code>NFeInutilizacao4</code> 报备废号。</p>
+                <p class="err-act">标<b>「开票失败」</b>并透出中文根因（拿号前拦截<b>不消耗连号</b>）；修完数据后在「开票记录」单条或批量重试；若极少数 SEFAZ 拒签产生断号，自动进入待报废池并在次月 10 日前通过运维接口 <code>NFeInutilizacao4</code> 报备废号。</p>
               </div>
               <div class="err-card blue">
-                <div class="err-head"><strong>超时 / 回传失败 → 三态解耦断点续传</strong><span class="tag blue">严禁换号重开</span></div>
+                <div class="err-head"><strong>超时 / 回传失败 → 两态解耦断点续传</strong><span class="tag blue">严禁换号重开</span></div>
                 <div class="chip-row">
-                  <span class="chip">SEFAZ 超时(查协议)</span>
-                  <span class="chip">DANFE 生成失败</span>
-                  <span class="chip">TikTok 上传失败(仅重传)</span>
-                  <span class="chip">州税局宕机(Nacos切SVC)</span>
+                  <span class="chip">SEFAZ 超时(查原Key)</span>
+                  <span class="chip">TK 超时(仅重传原XML)</span>
+                  <span class="chip">开票中订单取消(转待作废)</span>
+                  <span class="chip">Event36丢包(轮询兜底)</span>
                 </div>
-                <p class="err-act"><b>SEFAZ 签发 / DANFE 生成 / TikTok 回传严格拆为 3 个独立状态与重试动作！</b>SEFAZ 超时锁定原 44 位 <code>chNFe</code> 调 <code>NFeConsultaProtocolo4</code> 核实；已授权但 TikTok 上传失败（<code>upload_failed</code>）只允许<b>「仅重传原 XML」</b>，严禁重开新票。</p>
+                <p class="err-act"><b>SEFAZ 签发 / TikTok 回传精简为 2 个独立状态！</b>SEFAZ 超时锁原 44 位 <code>chNFe</code> 调 <code>NFeConsultaProtocolo4</code> 核实；TikTok 上传区分「可重试超时（仅重传原 XML）」与「订单已取消终态拒绝（<b>自动转待处理异常触发 24h 作废</b>）」。</p>
               </div>
             </div>
           </div>
@@ -362,18 +362,18 @@
           <!-- 分区 3：售后取消与退票 -->
           <div class="lane rev">
             <div class="lane-head">
-              <div class="lane-title"><span class="lane-num">3</span>售后逆向闭环（已授权后平台取消 / 退货）</div>
-              <span class="lane-sub">平台订单取消/退货后在「开票记录」标红「待处理异常」，按 24h 时窗与是否出库二选一</span>
+              <div class="lane-title"><span class="lane-num">3</span>售后逆向闭环（已授权后平台取消 / 整退或部分退货）</div>
+              <span class="lane-sub">平台取消/退货后标「待处理异常」，取消前后端实时回查 TikTok + WMS 出库扫描态，严防已交运作废</span>
             </div>
             <div class="rev-flow">
               <div class="rev-box">
                 <strong>已开票后取消 / 退货</strong>
-                <p>原票已获 SEFAZ 授权，平台确认取消或退款成立 → 开票记录标<b>「待处理异常」</b>提醒处理。</p>
+                <p>原票已获 SEFAZ 授权，平台取消或退款成立 → 标<b>「待处理异常」</b>（剩 ≤4h 钉钉强提醒）。</p>
               </div>
               <div class="rev-arrow">→</div>
               <div class="rev-decision">
-                <span class="d-tag">三段式发运判断</span>
-                <strong>先看是否实际离仓交运<br>再看授权是否 ≤ 24h</strong>
+                <span class="d-tag">实时回查发运态</span>
+                <strong>先实时查 TikTok+WMS<br>再看授权是否 ≤ 24h</strong>
               </div>
               <div class="rev-arrow">→</div>
               <div class="rev-branches">
@@ -381,21 +381,21 @@
                   <div class="b-cond">未交运<br>且 ≤24h</div>
                   <div>
                     <strong>取消原票（Cancelamento · cStat=135）</strong>
-                    <p>① 未安排发货可直接调 <code>NFeRecepcaoEvento4(110111)</code>；② 已打单待揽收（未出仓）须弹窗<b>强制二次确认仍在仓内</b>后才放行取消。</p>
+                    <p>① 未安排发货直接调 <code>110111</code>（内置 3 条葡语快捷原因）；② 已打单待揽收须勾选在仓确认 + 后端实时回查未交运后放行，保存 <code>procEventoNFe.xml</code>。</p>
                   </div>
                 </div>
                 <div class="rev-branch no">
                   <div class="b-cond">已交运<br>或超 24h</div>
                   <div>
-                    <strong>硬拦截取消 → 退货入库票（Devolução）或待财务评估</strong>
-                    <p>已出库扫描 / <code>IN_TRANSIT</code> 严禁作废原票，退回后开退货票（<code>tpNF=0 / finNFe=4 / 1202·2202 / refNFe</code>，不传 TK）；超 24h 未发出标待财务评估。</p>
+                    <strong>硬拦截取消 → 退货入库票（支持部分退货）</strong>
+                    <p>已出库扫描 / <code>IN_TRANSIT</code> 硬拦截作废，走退货入库票（<code>tpNF=0 / finNFe=4 / 1202·2202 / refNFe</code>，支持改 SKU 退货数量且不超原票可退数，不传 TK）；超 24h 未发标待财务评估。</p>
                   </div>
                 </div>
               </div>
               <div class="rev-arrow">→</div>
               <div class="rev-end">
-                <strong>归档凭证 &amp; 双报表扣减</strong>
-                <p>归档取消/退票 XML 交会计；9 列汇总按<b>原开票日期</b>从有效移入取消，32 列台账同步留痕。</p>
+                <strong>4 类 XML 归档 &amp; 双报表扣减</strong>
+                <p>按月分 4 目录打包全套法定 XML 交会计；9 列汇总全退/取消扣量+额、部分退仅扣额，32 列台账独立成行。</p>
               </div>
             </div>
           </div>
@@ -427,21 +427,21 @@
               </ul>
             </li>
             <li class="detail-item">
-              <h3><span class="detail-idx">4</span>合成合法 XML、本地免费渲染双版 PDF 并归档上传</h3>
+              <h3><span class="detail-idx">4</span>合成法定 XML、5 年归档并上传 TikTok</h3>
               <ul>
-                <li>中台将“已签名 XML + SEFAZ <code>&lt;protNFe&gt;</code>”合并为正式 <b><code>nfeProc.xml</code></b>，同时本地免费渲染 <b>A4 标准 DANFE</b>（复用 <code>wmixvideo/nfe</code> 内置 <code>NFGeraDanfe</code>）与 <b>100×150mm 热敏贴箱版 <code>DANFE Simplificada</code></b>（<code>pdfbox + zxing</code>），三份文件存私有 OSS（法定留存 ≥ 5 年），并将 <code>nfeProc.xml</code> 调 <code>POST /fulfillment/202502/invoice/upload</code> 上传 TikTok。</li>
+                <li>中台将“已签名 XML + SEFAZ <code>&lt;protNFe&gt;</code>”合并为正式 <b><code>nfeProc.xml</code></b> 存入私有 OSS（法定留存 ≥ 5 年），直接调 <code>POST /fulfillment/202502/invoice/upload</code> 上传 TikTok；<b>不自研 100×150 热敏贴标</b>，A4 DANFE 仅在后台财务按需查看时复用 <code>wmixvideo/nfe</code> 按需渲染，不阻塞主链路。</li>
               </ul>
             </li>
             <li class="detail-item">
-              <h3><span class="detail-idx">5</span>TikTok 事件 36 验票通过</h3>
+              <h3><span class="detail-idx">5</span>TikTok 事件 36 验票通过（+ 超时轮询兜底）</h3>
               <ul>
-                <li>等待 TikTok 推送 <b>Webhook 事件 36（<code>INVOICE_STATUS_CHANGE</code>）</b>返回 <code>SUCCESS</code>：订单列表去掉「开票中」标签并展示 Access Key、发票号与 XML/PDF 下载。</li>
+                <li>接收 TikTok <b>Webhook 事件 36（<code>INVOICE_STATUS_CHANGE</code>）</b>返回 <code>SUCCESS</code>，同时配置 XXL-Job 超时轮询（上传超 3 分钟未收到回调自动调 <code>GET /order/202309/orders</code> 查 <code>need_upload_invoice = INVOICE_UPLOADED</code>），防止漏回调卡死发货。</li>
               </ul>
             </li>
             <li class="detail-item">
-              <h3><span class="detail-idx">6</span>物流预报、面单连打出库 &amp; 双模板报表入账</h3>
+              <h3><span class="detail-idx">6</span>放行预报、仅贴面单出库 &amp; 双模板报表入账</h3>
               <ul>
-                <li>验票通过（<code>INVOICE_UPLOADED</code>）才解锁<b>物流预报（<code>Ship Package</code>）</b>与面单打印，发票 XML/DANFE 与物流面单分离存储；已授权票据按<b>实际开票票面额</b>入账，支持手工即时导出 9 列日度汇总与 32 列发票明细台账。</li>
+                <li>验票通过（<code>INVOICE_UPLOADED</code>）解锁 OMS <b>物流预报（<code>Ship Package</code>）</b>与面单打印，巴西仓库<b>仅贴平台物流面单（<code>SHIPPING_LABEL</code>）出库</b>（若未来个别渠道临时需简易发票标直接拉 TikTok 官方 <code>INVOICE_LABEL</code>）；已授权票据按<b>实际开票票面额</b>入账，支持手工即时导出 9 列日度汇总与 32 列发票明细台账。</li>
               </ul>
             </li>
           </ol>
@@ -450,49 +450,62 @@
 
       <div class="card section-anchor" id="rules">
         <div class="card-head">
-          <h2>3. 核心业务规则（单一规则源 R1–R7）</h2>
+          <h2>3. 核心业务规则（单一规则源 R1–R8）</h2>
           <span class="hint">每条规则仅在此定义一次，原型、开发、测试严格对齐</span>
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th style="width:165px;">规则项</th><th>规则口径</th></tr></thead>
+            <thead><tr><th style="width:175px;">规则项</th><th>规则口径</th></tr></thead>
             <tbody>
               <tr>
-                <td><b>R1. 触发节点与包裹/明细防重</b></td>
+                <td><b>R1. 触发节点、防重与 ERP 特殊单边界</b></td>
                 <td><b>触发节点</b>：<b>包裹锁库成功后、物流预报（<code>Ship Package</code>）前</b>，满足 <code>AWAITING_SHIPMENT</code> + <code>NEED_INVOICE</code> + <code>is_on_hold_order=false</code> + 店铺已勾选对应订单类型（常规转售/样品订单）。<br>
-                <b>唯一防重约束</b>：按 <code>(平台 + 店铺 ID + 平台包裹 ID)</code> 约束<b>最多存在 1 张有效正向票</b>（不把布尔状态放进唯一键，严禁使用可重建的 ERP 系统包裹 ID）；发号前追加按 <code>order_line_item_id</code> 二次核对，若拆包/合包/换包裹号发现同批货已关联有效票或待决任务，硬拦截转人工。</td>
+                <b>唯一防重约束</b>：按 <code>(平台 + 店铺 ID + 平台包裹 ID)</code> 约束<b>最多存在 1 张有效正向票</b>（严禁使用可重建的 ERP 系统包裹 ID）；发号前按 <code>order_line_item_id</code> 二次核对，拆合包/换包裹号若同批货已关联有效票或待决任务，硬拦截转人工。<br>
+                <b>ERP 特殊订单边界</b>：① 商品明细 <code>&lt;prod&gt;</code> 严格取 <b>TikTok 平台原始 <code>line_items</code></b>（不随 ERP 审单换货或组合 SKU 拆子件变更）；② 手工创建的<b>补发单/线下单</b>（无 <code>NEED_INVOICE</code>）一律不自动开票；③ 一单拆多包且开启「计入买家运费」时，订单级 <code>shipping_fee</code> 全部计入<b>首包发票</b>（其余包 <code>vFrete=0.00</code>）。</td>
               </tr>
               <tr>
                 <td><b>R2. 主体、14位CNPJ与统一NCM</b></td>
-                <td>兼容巴西 2026-07-01 启用的<b>14 位字母+数字混合 CNPJ</b>（<code>VARCHAR(18)</code>）；必填完整注册地址 <code>&lt;enderEmit&gt;</code>；A1 证书与密码 AES-GCM 加密存库、中台内存热加载。<b>商品 NCM / 计量单位 / 原产地 <code>orig</code> 在页面统一配置，全主体商品共用一套</b>（底层表预留可选 SKU 扩展列，PRD 提示不同类目共用 NCM 需经会计确认）。</td>
+                <td>兼容巴西 2026-07-01 启用的<b>14 位字母+数字混合 CNPJ</b>（<code>VARCHAR(18)</code>）；必填完整注册地址 <code>&lt;enderEmit&gt;</code>；A1 证书与密码 AES-GCM 加密存库、中台按 <code>cert_version</code> 多实例热重载 <code>KeyStore</code>（强校验证书 CNPJ == 主体 CNPJ）。<b>商品 NCM / 计量单位 / 原产地 <code>orig</code> 在页面统一配置，全主体商品共用一套</b>（底表预留可选 SKU 覆盖列，风险提示：不同类目共用 NCM 面对巴西 <code>DIMP</code> 月报交叉比对须经财务/会计书面知情确认）。</td>
               </tr>
               <tr>
-                <td><b>R3. 双开票类型与买家州自动识别</b></td>
-                <td>店铺规则可独立勾选开启<b>「常规转售」</b>与<b>「样品订单」</b>（按 TikTok <code>is_sample_order</code> 匹配）。系统自动解析买家收货地址州 <code>UF</code>（缺 <code>UF/IBGE</code> 先用 8 位 <code>CEP</code> 查官方表补齐，门牌空兜底 <code>S/N</code>），比对主体 <code>UF</code> 与买家自然人(CPF)/法人(CNPJ) 自动命中精确 CFOP：<br>
+                <td><b>R3. 双开票类型、买家州识州与退票税码</b></td>
+                <td>店铺规则独立勾选开启<b>「常规转售」</b>与<b>「样品订单」</b>（按 <code>is_sample_order</code> 匹配）。系统自动解析买家收货州 <code>UF</code>（缺 <code>UF/IBGE</code> 先查本地 5,570 城 IBGE 表 + <code>br_cep_cache</code>，未命中走 ViaCEP/BrasilAPI 双源降级并回写缓存；门牌空兜底 <code>S/N</code>），自动命中 4 场景 CFOP：<br>
                 • <b>常规转售</b>：同州自然人/法人 <code>5102</code>、跨州自然人 <code>6108</code>、跨州法人 <code>6102</code>，<code>CSOSN 102</code>，PIS/COFINS <code>CST 99 (0%)</code>；<br>
-                • <b>样品订单</b>：<code>Bonificação - Sem finalidade de Revenda</code>，同州 <code>5910</code>、跨州 <code>6910</code>，<code>CSOSN 400</code>（税额恒为 0）+ <code>tPag=90</code>（无需付款）；<br>
+                • <b>样品订单</b>：<code>Bonificação - Sem finalidade de Revenda</code>，同州 <code>5910</code>、跨州 <code>6910</code>，<code>CSOSN 400</code>（税额恒为 0）；<br>
+                • <b>退货入库票（<code>Devolução</code>）CSOSN</b>：主体税种管理提供可配项（默认<b>沿用原票</b>，可选 <b><code>900</code></b>），按巴西会计口径切换无需改代码；<br>
                 • <b>2026 IBS/CBS</b>：扩展 <code>CST + cClassTrib</code>，<code>Regime Normal</code> 必填，<code>Simples Nacional</code> 留空不计算。</td>
               </tr>
               <tr>
-                <td><b>R4. 开票金额 4 项配置</b></td>
-                <td>店铺规则配置 4 项核心参数（由用户决定金额，修改仅向后生效，已提交单锁定规则快照）：<b>① 开票比例（1%~100%）、② 扣减卖家折扣（<code>seller_discount</code>）、③ 扣减平台折扣（<code>platform_discount</code>）、④ 计入买家运费（<code>shipping_fee</code>）</b>。<br>
-                <b>精确算式</b>：商品基数 = 商品原价 -（若开）卖家折扣 -（若开）平台折扣 → 乘以店铺开票比例四舍五入至 2 位小数直接写入 <code>vUnCom/vProd</code>（<code>vDesc=0</code>）；<b>单行折算后或样品单原价为 0 时，统一兜底 <code>R$ 0,01</code> 防 SEFAZ 零元拒收</b>；若开「计入运费」则按实付运费原额写入 <code>vFrete</code>（不打折），<code>vNF = ΣvProd + vFrete</code>。</td>
+                <td><b>R4. 开票金额 4 项配置、4 位精度守恒与付款块</b></td>
+                <td>店铺规则配置 4 项参数（修改仅向后生效，已提交单锁定规则快照）：<b>① 开票比例（1%~100%）、② 扣减卖家折扣、③ 扣减平台折扣、④ 计入买家运费</b>。<br>
+                <b>多 SKU 折扣与算术守恒</b>：优先取 TikTok 行级折扣，若存在整单级优惠券按原价占比分摊并<b>末行补差</b>；单价 <code>vUnCom</code> 保留 <b>4 位小数</b>，行额 <code>vProd = round(vUnCom × qCom, 2)</code>（<code>vDesc=0</code>，单行或样品为 0 统一兜底 <b><code>R$ 0,01</code></b> 防 SEFAZ 拒收）；开「计入运费」时实付运费原额写入 <code>vFrete</code>（不打折），确保 <code>vNF = ΣvProd + vFrete</code> 严格守恒（防 <code>cStat=629/610</code>）。<br>
+                <b>付款块 <code>&lt;pag&gt;&lt;detPag&gt;</code> 口径</b>：常规销售单固定 <code>indPag=0</code>（即期）、<code>tPag=99</code>（Outros 平台代收）、<code>vPag = vNF</code>（已实测 SP SEFAZ 生产通过）；样品订单固定 <code>tPag=90</code>（Sem Pagamento）且不传 <code>vPag</code>（或 <code>0.00</code>，防 <code>cStat=866/902</code>）。</td>
               </tr>
               <tr>
-                <td><b>R5. 三态解耦、面单分离与重试</b></td>
-                <td><b>彻底拆分为 3 个独立状态与重试动作</b>：① SEFAZ 签发状态、② DANFE 生成状态、③ TikTok XML 回传状态。仅 SEFAZ 未授权的失败单允许重试开票；提交 SEFAZ 超时严禁换号重开，须锁原 <code>chNFe</code> 调 <code>NFeConsultaProtocolo4</code> 查票；已授权但 TikTok 回传失败（<code>upload_failed</code>）只允许<b>「仅重传原 XML」</b>。<br>
-                <b>发票与面单分离</b>：发票 XML/DANFE 与 TikTok 物流面单分开存储与记态，必须先传 XML 验票通过（<code>INVOICE_UPLOADED</code>）再解锁发货预报与面单打印。</td>
+                <td><b>R5. 两态解耦、终态分流、轮询兜底与仅贴面单</b></td>
+                <td><b>精简为 2 个独立状态</b>：① SEFAZ 签发态、② TikTok XML 回传态（砍掉独立 DANFE 阻塞态与自研 100×150 热敏标）。<br>
+                • <b>重试与终态分流</b>：仅 SEFAZ 未授权的失败单允许重开；SEFAZ 超时锁原 <code>chNFe</code> 调 <code>NFeConsultaProtocolo4</code> 查票；TikTok 上传失败严格区分<b>「可重试超时（仅重传原 XML）」</b>与<b>「终态拒绝（如开票途中买家取消 <code>ORDER_CANCELLED</code> → 自动转待处理异常触发 24h 作废）」</b>；<br>
+                • <b>Event 36 丢包兜底</b>：上传超 3 分钟未收到回调，XXL-Job 主动调 <code>GET /order/202309/orders</code> 核对 <code>need_upload_invoice = INVOICE_UPLOADED</code> 自动放行；<br>
+                • <b>仅贴面单出库</b>：验票通过放行预报，发货现场<b>仅贴平台物流面单（<code>SHIPPING_LABEL</code>）</b>；A4 DANFE 仅作后台财务按需查看；若个别渠道临时需简易发票标直接拉 TikTok 官方 <code>INVOICE_LABEL</code>。</td>
               </tr>
               <tr>
-                <td><b>R6. 自控连号、跳号记账与三段式取消</b></td>
-                <td>• <b>连号与跳号</b>：<code>yh-oms</code> 通过分布式锁按 <code>(主体+环境+模型+Série)</code> 递增发号（切自研启新 <code>Série=20</code> 避开 UpSeller <code>6/11</code>）；环境 <code>tpAmb</code>、容灾 <code>tpEmis</code> 由后端 Nacos 控制；偶发跳号自动落库记账告警，由后端运维接口 <code>/nfe/inutilizar</code> 报备（<code>cStat=102</code>），前台不暴露高危开关。<br>
-                • <b>三段式取消/退票边界</b>：① <code>AWAITING_SHIPMENT</code>（未安排发货）且 ≤24h 可直接调 <code>NFeRecepcaoEvento4(110111)</code> 作废（<code>cStat=135</code>）；② <code>AWAITING_COLLECTION</code>（已打单未出仓/未揽收）且 ≤24h 须弹窗<b>强制二次确认包裹仍在仓内</b>后才放行取消；③ 已出库扫描或 <code>IN_TRANSIT</code>（已交运）硬拦截取消，只允许走退货入库 NF-e（<code>tpNF=0 / finNFe=4 / 1202·2202 / refNFe</code>，不传 TK）；超 24h 未发出标待财务评估。</td>
+                <td><b>R6. 高并发连号、断号巡检与三段式实时取消/部分退票</b></td>
+                <td>• <b>高并发连号与断号池</b>：拿号前完成全量本地预检与 XSD 校验；<code>br_invoice_seq</code> <b>拿号即释放锁</b>保大促吞吐，并支持按店铺隔离独立 <code>Série</code>（如 <code>Série 20/21</code>）；偶发拒签断号自动入待报废池，由运维/财务在<b>次月 10 日前</b>通过后端接口 <code>/nfe/inutilizar</code> 报备废号（<code>cStat=102</code>）并留存 <code>procInutNFe.xml</code>；<br>
+                • <b>三段式取消（提交前实时回查）</b>：① <code>AWAITING_SHIPMENT</code> ≤24h 直接调 <code>110111</code>（弹窗内置 3 条标准葡语快捷原因，支持手改）；② <code>AWAITING_COLLECTION</code> ≤24h 弹窗强制勾选在仓确认；<b>两者提交前后端均须实时回查 TikTok 订单接口 + 本地 WMS 扫描出库态</b>，已交运直接硬拦截；③ <code>IN_TRANSIT</code> 禁用取消，超 24h 未发标待财务评估；<br>
+                • <b>部分退票（<code>Devolução</code>）</b>：弹窗默认带原正向票全量明细，允许修改各 SKU 退货数量（校验 <code>本次退货 ≤ 原票数量 - 累计已退数量</code> 防超退），不上传 TikTok。</td>
               </tr>
               <tr>
-                <td><b>R7. 双模板手工导出报表口径</b></td>
-                <td>报表金额统一取<b>实际开票票面额（BRL）</b>，按巴西时区原开票日期归属（跨日/跨月取消归回原开票日从有效移入取消，保证每天 <code>总 = 有效 + 取消</code> 恒等）。页面支持按筛选条件<b>手工即时导出两套业务模板（不做定时任务/自动发邮箱）</b>：<br>
-                • <b>模板 1 · 平台日度经营汇总（精确 9 列）</b>：<code>日期,总订单量,总销售额,有效订单量,有效销售额,取消订单量,取消订单销售额,客户数,客单价</code>（对齐 <code>56主体TK/虾皮数据</code>，汇总行客单价按重算口径）；<br>
-                • <b>模板 2 · 主体发票明细台账（精确 32 列）</b>：1:1 对齐 <code>56主体发票.xlsx</code> 全量 32 列（<code>发票账号,公司备注,CNPJ,序列号,发票号,动作,订单号,平台订单号,店铺名称,Key,类型,CFOP,客户,目的地,邮编,计税金额,Base ICMS~Vlr.Frete,状态,日期,备注</code>），44 位 Key、18 位订单号、CNPJ 与邮编强制文本格式防失真。</td>
+                <td><b>R7. 4 类法定 XML 打包与双模板手工导出报表</b></td>
+                <td><b>按月导出 XML ZIP（4 类完整法定回执）</b>：分 4 个子目录打包当月凭证交巴西会计报税（避免作废票重复计税）：<code>01_授权正向票(nfeProc)</code>、<code>02_取消回执(procEventoNFe)</code>、<code>03_退货入库票(Devolucao)</code>、<code>04_跳号废号回执(procInutNFe)</code>。<br>
+                <b>双模板页面手工导出（不做定时任务/自动发邮箱）</b>：金额统一为 <b>NF-e 票面计税额（BRL，非平台真实 GMV）</b>，按巴西时区原开票日期归属：<br>
+                • <b>模板 1 · 9 列日度经营汇总</b>（<code>日期,总订单量,总销售额,有效订单量,有效销售额,取消订单量,取消订单销售额,客户数,客单价</code>）：24h 取消与整单退票扣单量+金额并移入取消；<b>部分退票</b>仅将退票面额从有效销售额移入取消订单销售额（不扣订单量），恒等 <code>总销售额 = 有效销售额 + 取消订单销售额</code>；<br>
+                • <b>模板 2 · 32 列发票明细台账</b>（1:1 对齐 <code>56主体发票.xlsx</code>）：原正向票与每张退票各占独立行，44 位 Key、18 位订单号、CNPJ 与邮编强制文本格式防失真。</td>
+              </tr>
+              <tr>
+                <td><b>R8. OMS 现有页面联动、RBAC 分权、审计与钉钉告警</b></td>
+                <td>• <b>OMS 现有订单/包裹页 3 处联动</b>：① 展示巴西开票状态微标；② 支持按「开票异常」一键筛选跳转开票记录；③ 硬卡点：仅对 <code>need_upload_invoice = NEED_INVOICE</code> 且未达 <code>INVOICE_UPLOADED</code> 的包裹禁止「手工预报/取面单」；外部已传票（<code>INVOICE_UPLOADED</code>）或无需开票直接放行；店铺未开「样品订单」时显式标「未启用样品开票」并拦截预报提醒开启。<br>
+                • <b>两级角色权限（RBAC）</b>：<b>财务管理员</b>拥有主体、A1 证书、税模/比例、取消/退票与全量导出权限；<b>订单/客服运营</b>仅只读查看与执行「重试开票」「仅重传原 XML」，严禁改证书/税模/比例或直接作废退票。<br>
+                • <b>操作审计与 3 类钉钉告警</b>：换证、改比例/税模、取消/退票全量记入 <code>br_invoice_audit_log</code>（账号抽屉「操作日志」Tab 与详情时间线可查）；由后端独立监控任务向 Nacos 配置的财务/运营钉钉群推送 3 类告警（不在采集/开票接口层硬编码）：① A1 证书剩 30/15/7/1 天；② 10 分钟连续失败 ≥10 单或 SEFAZ 异常；③ 24h 待作废异常剩 ≤4h 未处理。</td>
               </tr>
             </tbody>
           </table>
@@ -504,16 +517,18 @@
     <!-- ==================== 4：研发取数与直连架构 ==================== -->
     <section class="pane section-anchor" id="mapping" data-pane="dev">
       <div class="alert">
-        <strong>ERP 生产库实测 + SEFAZ 直连研发架构必看（8 条红线）：</strong>
+        <strong>ERP 生产库实测 + SEFAZ 直连研发架构必看（10 条红线）：</strong>
         <ul>
-          <li><b>独立中台子模块隔离（JDK 11+ 与 SLF4J 冲突避坑）</b>：在 <code>yh-service-center</code> 新增独立子模块 <code>yh-brazil-tax-api</code>（端口 <code>7016</code>），Maven 引入 <code>com.github.wmixvideo:nfe</code>（5.1.x，Apache 2.0，自带 <code>pdfbox+zxing</code> 渲染 DANFE，已弃用 Axis2），<b>该子模块单独用 JDK 11/17 启动</b>（不干扰其余 15 个老服务）；若继承父 Boot 2.6.3 须 <code>&lt;exclusion&gt;</code> 排除 <code>slf4j-api:2.0.20</code> 冲突。</li>
-          <li><b>强制 TLS 1.2（2026-12-09 圣保罗州 SEFAZ 实测避坑）</b>：实测 SP 州 SEFAZ 端点开启 TLS 1.3 会被对端直接断开握手，<code>yh-brazil-tax-api</code> 必须显式固定 <b><code>TLSv1.2</code></b> 并配置 ICP-Brasil 信任链；建议该轻量服务独立部署在巴西圣保罗节点（延迟 10~30ms；国内直连实测 ~2.2s）。</li>
-          <li><b>严禁使用 ERP 系统包裹 ID 建开票任务</b>：统一用 <code>tiktok_order_raw_data_details.packages[].id</code>（平台包裹 ID <code>plat_package_id</code>）做 <code>biz_key</code> 与幂等主键，杜绝系统包裹作废重建导致重复开票。</li>
-          <li><b>本地预检 + XSD 双拦截 + 分布式锁连号</b>：预检通过（4 项金额规则核算且 0 元单行/样品兜底 <code>R$ 0,01</code>、CPF/CNPJ 合法、地址无 <code>*</code> 且 CEP 补齐 <code>UF + 7位 IBGE</code>、证书有效）后才向 <code>br_invoice_seq</code> 申请连号，提交超时锁定原 44 位 <code>chNFe</code> 调 <code>NFeConsultaProtocolo4</code> 查税局，严禁换号重开。</li>
-          <li><b>兼容 2026 字母数字 CNPJ &amp; 多平台扩展</b>：所有表 <code>cnpj</code> 字段用 <code>VARCHAR(18)</code>（不可用纯数字清洗函数过滤字母）；规则表与记录表均保留 <code>platform</code> 字段（一期值 <code>TIKTOK</code>，预留 <code>SHOPEE</code> 等）。</li>
-          <li><code>order_db.order_user_info</code> 在全部 5,645 笔巴西单中省/市/区/门牌 <b>100% 为空</b>，买家地址必须直接解析 <code>order_db.tiktok_order_raw_data_details.recipient_address</code>。</li>
-          <li>巴西地址顺序与欧美相反（库表实测 + 官方文档证实）：<code>address_line1</code> = 社区（<code>xBairro</code>），<code>address_line2</code> = 街道（<code>xLgr</code>），<code>address_line3</code> = 门牌号（<code>nro</code>），<code>address_line4</code> = 补充（<code>xCpl</code>）。</li>
-          <li><code>line_items</code> <b>无 quantity 字段、按件拆行</b>，组装 XML 明细必须按 <code>package_id + sku_id</code> 聚合计数；另外 4 家在运营巴西店铺 <code>shop_auth.developer_account_id</code> 联调前须核实 Event 36 Webhook 路由。</li>
+          <li><b>独立中台子模块隔离（JDK 11+ 与 SLF4J 冲突避坑）</b>：在 <code>yh-service-center</code> 新增独立子模块 <code>yh-brazil-tax-api</code>（端口 <code>7016</code>），Maven 引入 <code>com.github.wmixvideo:nfe</code>（5.1.x，Apache 2.0，已弃用 Axis2），<b>该子模块单独用 JDK 11/17 启动</b>；若继承父 Boot 2.6.3 须 <code>&lt;exclusion&gt;</code> 排除 <code>slf4j-api:2.0.20</code> 冲突；<b>不自研 100×150 热敏标</b>（A4 DANFE 仅按需辅助查看）。</li>
+          <li><b>强制 TLS 1.2 与 SP 州边界</b>：实测 SP 州 SEFAZ 端点开启 TLS 1.3 会直接断开握手，必须显式固定 <b><code>TLSv1.2</code></b> 并配 ICP-Brasil 信任链；当前实测仅覆盖 SP 州，若新增外州（如 PR/SC/MG）主体上线前须补跑该州沙箱（核实 <code>indSinc</code> / SVRS 路由 / 取消时窗）。</li>
+          <li><b>严禁使用 ERP 系统包裹 ID 建开票任务</b>：统一用 <code>packages[].id</code>（平台包裹 ID）约束最多 1 张有效正向票 + <code>order_line_item_id</code> 二次拦截；商品明细取平台原始 <code>line_items</code>，不随 ERP 换货或组合拆子件变化。</li>
+          <li><b>拿号即释放锁 + 分 Série + 断号巡检池</b>：所有预检与 XSD 校验必须在拿号前完成；<code>br_invoice_seq</code> 拿号即释放锁防大促拥堵，支持按店铺隔离 <code>Série</code>；拒签断号自动入待报废池，确保次月 10 日前通过 <code>NFeInutilizacao4</code> 消号。</li>
+          <li><b>CEP → 7 位 IBGE 城市码落地策略</b>：预置巴西 5,570 城 IBGE 基础表 + <code>br_cep_cache</code> 本地缓存表（命中直接读 → 未命中走 ViaCEP / BrasilAPI 双源降级并永久落库缓存 → 均失败才入人工异常），禁止高并发裸调第三方免费接口。</li>
+          <li><b>多实例 A1 证书热重载</b>：中台缓存 <code>KeyStore</code> 必须以 <code>(cnpj + cert_version)</code> 为键，换证时递增版本号并强校验证书 CNPJ == 主体 CNPJ，避免多节点脏缓存。</li>
+          <li><b>兼容 2026 字母数字 CNPJ &amp; 多平台扩展</b>：所有表 <code>cnpj</code> 字段用 <code>VARCHAR(18)</code>；规则表与记录表均保留 <code>platform</code> 字段（一期 <code>TIKTOK</code>）。</li>
+          <li><code>order_db.order_user_info</code> 省/市/区/门牌在 5,645 笔巴西单中 <b>100% 为空</b>，且历史表缺 <code>cpf_name</code> 与 <code>channel_entity_national_registry_id</code>，开票前须调 <code>GET /order/202309/orders</code> 实时补齐或落库。</li>
+          <li>巴西地址顺序与欧美相反：<code>address_line1</code> = 社区（<code>xBairro</code>），<code>address_line2</code> = 街道（<code>xLgr</code>），<code>address_line3</code> = 门牌号（<code>nro</code>，空填 <code>S/N</code>），<code>address_line4</code> = 补充（<code>xCpl</code>）。</li>
+          <li><code>line_items</code> <b>无 quantity 字段、按件拆行</b>，组装 XML 明细按 <code>package_id + sku_id</code> 聚合计数；另外须配置 Event 36 超时主动轮询兜底，防 Webhook 丢包卡死发货。</li>
         </ul>
       </div>
 
@@ -559,7 +574,12 @@
               <tr>
                 <td>开票单价、总额与运费</td>
                 <td><code>original_price</code> / <code>seller_discount</code> / <code>platform_discount</code> / <code>shipping_fee</code> + 店铺 4 项金额配置</td>
-                <td>按配置算商品折后基数 × 命中比例直写 <code>vUnCom/vProd</code>（单行/样品为 0 兜底 <code>R$ 0,01</code>）；开「计入运费」时实付运费原额写 <code>vFrete</code>；全量留存价格与配置快照。</td>
+                <td>优先取行级折扣、整单券按原价占比分摊并末行补差；<code>vUnCom</code> 保留 <b>4 位小数</b>、<code>vProd=round(vUnCom×qCom,2)</code>（单行/样品 0 元兜底 <code>R$ 0,01</code>）；开「计入运费」时原额写 <code>vFrete</code>（拆包全归首包）；全量留存快照。</td>
+              </tr>
+              <tr>
+                <td><code>pag/detPag</code><br>（付款方式与金额块）</td>
+                <td>按订单类型（常规转售 vs 样品订单）自动生成</td>
+                <td><b>常规销售单</b>：固定 <code>indPag=0</code>、<code>tPag=99</code>（Outros 平台代收）、<code>vPag = vNF</code>；<b>样品订单</b>：固定 <code>tPag=90</code>（Sem Pagamento）且不传 <code>vPag</code>（或 <code>0.00</code>），杜绝 <code>cStat=866/902</code> 拒签。</td>
               </tr>
             </tbody>
           </table>
@@ -577,12 +597,12 @@
             <tbody>
               <tr><td>1. 主体资质自检</td><td>中台 <code>POST /brazil-tax/nfe/check-account</code><br>→ SEFAZ <code>NFeStatusServico4</code> + <code>CadConsultaCadastro4</code></td><td>校验 A1 证书、TLS 1.2 连通（<code>cStat=107</code>）及 <code>indCredNFe=1</code>，自动反填地址/税制 <span class="tag ok">实测通过</span></td></tr>
               <tr><td>2. 订单取数</td><td><code>GET /order/202309/orders</code>（<code>yh-tiktok-api</code>）</td><td>拉取待发货 <code>NEED_INVOICE</code> 包裹、CPF、地址、<code>line_items</code> 与样品标识。</td></tr>
-              <tr><td>3. 同步直连开票</td><td>中台 <code>POST /brazil-tax/nfe/issue</code><br>→ SEFAZ <code>NFeAutorizacao4 (indSinc=1)</code></td><td>XSD 校验 + A1 签名 + TLS 1.2 提交，~2.2s 返回 <code>cStat=100</code>、15 位 <code>nProt</code>、<code>nfeProc.xml</code> 及双版 PDF <span class="tag ok">实测通过</span></td></tr>
+              <tr><td>3. 同步直连开票</td><td>中台 <code>POST /brazil-tax/nfe/issue</code><br>→ SEFAZ <code>NFeAutorizacao4 (indSinc=1)</code></td><td>XSD 校验 + A1 签名 + TLS 1.2 提交，~2.2s 返回 <code>cStat=100</code>、15 位 <code>nProt</code> 与合法 <code>nfeProc.xml</code> <span class="tag ok">实测通过</span></td></tr>
               <tr><td>4. 超时补偿查票</td><td>中台 <code>GET /brazil-tax/nfe/query?chNFe=…</code><br>→ SEFAZ <code>NFeConsultaProtocolo4</code></td><td>XXL-Job 定时按原 44 位 <code>chNFe</code> 核实税局状态，严禁换号重开 <span class="tag ok">实测通过</span></td></tr>
-              <tr><td>5. 归档 &amp; 传 TK</td><td>私有 OSS（≥5年） + <code>POST /fulfillment/202502/invoice/upload</code></td><td>归档 <code>nfeProc.xml</code>、A4/100×150 热敏 DANFE 并记 SHA256；上传 XML 至 TikTok。</td></tr>
-              <tr><td>6. 验票 &amp; 预报</td><td><code>Webhook Event 36</code> → <code>Ship Package</code> &amp; <code>GetPackageShippingDocument</code></td><td><code>SUCCESS</code> 后自动物流预报拿面单，合并 100×150mm 热敏发票标连打出库。</td></tr>
-              <tr><td>7. 24h 取消 / 退票</td><td>中台 <code>POST /brazil-tax/nfe/cancel</code> → SEFAZ <code>NFeRecepcaoEvento4(110111)</code><br>或开退货票 <code>NFeAutorizacao4 (tpNF=0, finNFe=4)</code></td><td>≤24h 未发带 <code>nProt</code> 与 ≥15 字原因作废（返回 <code>cStat=135</code> <span class="tag ok">实测通过</span>）；超 24h 开退票不传 TK。</td></tr>
-              <tr><td>8. 跳号废号申报</td><td>中台 <code>POST /brazil-tax/nfe/inutilizar</code><br>→ SEFAZ <code>NFeInutilizacao4</code></td><td>对异常断号区间向税局申报废号（返回 <code>cStat=102</code>）并落库 <code>br_invoice_inutilizacao</code>。</td></tr>
+              <tr><td>5. 归档 &amp; 传 TK</td><td>私有 OSS（≥5年） + <code>POST /fulfillment/202502/invoice/upload</code></td><td>归档 <code>nfeProc.xml</code>（记 SHA256）并上传 TikTok；若返回订单已取消终态错误，自动转待作废异常 <span class="tag ok">实测通过</span></td></tr>
+              <tr><td>6. 验票 &amp; 仅贴面单</td><td><code>Webhook Event 36</code>（+ 超时轮询兜底）→ <code>Ship Package</code> &amp; <code>GetPackageShippingDocument</code></td><td><code>INVOICE_UPLOADED</code> 后解锁预报，发货仅贴平台面单（<code>SHIPPING_LABEL</code>）；若个别渠道临时需简易发票标直接拉 TikTok 官方 <code>INVOICE_LABEL</code>，不自研热敏标。</td></tr>
+              <tr><td>7. 实时校验取消 / 部分退票</td><td>实时查 TikTok + WMS → <code>POST /brazil-tax/nfe/cancel</code>（<code>110111</code>）<br>或开退货票 <code>NFeAutorizacao4 (tpNF=0, finNFe=4)</code></td><td>≤24h 且实时核实未出库作废（<code>cStat=135</code> <span class="tag ok">实测通过</span>，存 <code>procEventoNFe.xml</code>）；已交运/超 24h 开退票（支持改 SKU 数量部分退，不传 TK）。</td></tr>
+              <tr><td>8. 断号巡检 &amp; 废号</td><td>断号巡检池 → 中台 <code>POST /brazil-tax/nfe/inutilizar</code><br>→ SEFAZ <code>NFeInutilizacao4</code></td><td>次月 10 日前自动/一键报备断号区间（返回 <code>cStat=102</code>）并落库留存 <code>procInutNFe.xml</code>。</td></tr>
             </tbody>
           </table>
         </div>
@@ -603,7 +623,8 @@
               <tr><td><code>ide/natOp</code></td><td><code>VENDA DE MERCADORIA</code></td><td><b><code>Devolucao de venda de mercadoria</code></b></td><td>交易性质改为销售退货。</td></tr>
               <tr><td><code>ide/NFref/refNFe</code></td><td>不传</td><td><b>原票 44 位 <code>chNFe</code></b></td><td>SEFAZ 强校验，必须关联原正向票 Access Key。</td></tr>
               <tr><td><code>det/prod/CFOP</code></td><td>同州 <code>5102</code> / 跨州 <code>6102</code></td><td><b>同州 <code>1202</code> / 跨州 <code>2202</code></b></td><td>销售 <code>5xxx/6xxx</code> 严格对称转为退货 <code>1xxx/2xxx</code>。</td></tr>
-              <tr><td><code>ICMS CSOSN/CST</code></td><td>原票税码（如 <code>102</code>）</td><td>默认沿用原票（待会计确认是否 <code>900</code>）</td><td>上线前与巴西会计一次性确认 Simples Nacional 退票 CSOSN 口径。</td></tr>
+              <tr><td><code>det/prod/qCom</code></td><td>原票各 SKU 数量</td><td><b>支持整退或改数量部分退</b></td><td>校验 <code>本次退货 ≤ 原票数量 - 累计已退数量</code> 防超退；单价沿用原票 4 位 <code>vUnCom</code>。</td></tr>
+              <tr><td><code>ICMS CSOSN/CST</code></td><td>原票税码（如 <code>102</code>）</td><td><b>读取主体税种可配项（默认沿用原票 / 可选 <code>900</code>）</b></td><td>会计确认后在页面切换配置即生效，无需改代码发版。</td></tr>
             </tbody>
           </table>
         </div>
@@ -644,10 +665,11 @@
             <tbody>
               <tr><td><b>主体与字母数字 CNPJ</b></td><td>输入 14 位字母+数字混合 CNPJ + 匹配 A1 证书 → 校验通过，调 <code>NFeStatusServico4(107)</code> 与 <code>CadConsultaCadastro4(111)</code> 自动反填地址/税制，凭证加密存库无明文。</td></tr>
               <tr><td><b>识州 CFOP 与 0 元样品兜底</b></td><td>① SP→SP 常规单命中 <code>5102</code>、SP→PI 自然人单命中 <code>6108</code>、跨州法人命中 <code>6102</code>；② 样品单命中 <code>CSOSN 400 / 5910·6910 / tPag=90</code>，且当样品单价或折算为 0 时自动兜底 <code>R$ 0,01</code> 返回 <code>cStat=100</code>。</td></tr>
-              <tr><td><b>金额 4 项配置与快照</b></td><td>① 订单 <code>587692319474877890</code>（原价 16.90、卖家折 7.00、平台折 0.32、运费 12.00）配 10%+扣双折+不含运费 → <code>vProd=vNF=0.96</code>；② 开启「计入运费」→ <code>vFrete=12.00</code>（不打折）；修改规则仅影响新触发任务，已提交单保留原规则快照。</td></tr>
-              <tr><td><b>三态解耦与包裹防重</b></td><td>① 模拟 TikTok <code>POST /fulfillment/202502/invoice/upload</code> 超时 → 状态为「回传失败」，点击「仅重传原 XML」复用原 <code>chNFe</code> 上传成功且无新票；② 平台换 <code>package_id</code> → 按明细行二次拦截转人工，绝不重开。</td></tr>
-              <tr><td><b>三段式取消与退票边界</b></td><td>① <code>AWAITING_SHIPMENT</code> ≤24h 直接调 <code>110111</code> 返回 <code>cStat=135</code>；② <code>AWAITING_COLLECTION</code> ≤24h 弹窗强制确认未出仓后放行；③ <code>IN_TRANSIT</code> 硬禁用取消按钮，只能走 <code>Devolução</code> 退票且不传 TikTok。</td></tr>
-              <tr><td><b>双模板报表手工导出</b></td><td>① 导出 9 列日度汇总 CSV 与 <code>56主体TK/虾皮数据</code> 一字不差，跨日取消归回原开票日且 <code>总 = 有效 + 取消</code>；② 导出 32 列发票明细台账与 <code>56主体发票.xlsx</code> 32 列表头一致，Excel 打开 44 位 Key 与 18 位订单号无科学计数法失真。</td></tr>
+              <tr><td><b>金额 4 项配置、4 位守恒与付款块</b></td><td>① 订单 <code>587692319474877890</code>（10%+扣双折+不含运费）→ <code>vProd=vNF=0.96</code>、<code>tPag=99, vPag=0.96</code>；② 3 件除不尽多 SKU 订单按 4 位 <code>vUnCom</code> 与末行补差生成无 <code>629/610</code> 拒签；③ 样品单 <code>tPag=90</code> 且不传非零 <code>vPag</code>，0 元单价兜底 <code>R$ 0,01</code>。</td></tr>
+              <tr><td><b>两态解耦、终态分流与轮询兜底</b></td><td>① TikTok 上传超时 → 标「回传失败」，点「仅重传原 XML」复用原 <code>chNFe</code> 无新票；② 开票中订单已取消导致上传终态报错 → 自动转「待处理异常」触发 24h 作废；③ 模拟丢 Event 36 → 主动轮询查到 <code>INVOICE_UPLOADED</code> 自动放行；④ 平台换 <code>package_id</code> → 明细行拦截转人工。</td></tr>
+              <tr><td><b>实时回查取消与部分退票</b></td><td>① <code>AWAITING_COLLECTION</code> 弹窗勾选在仓确认后，模拟 WMS 已扫描出库 → 后端实时回查硬拦截；② 取消弹窗点葡语快捷原因自动填入 ≥15 字并落库 <code>procEventoNFe.xml</code>；③ 退票修改各 SKU 数量做部分退，超原票剩余数量被拦且不传 TikTok。</td></tr>
+              <tr><td><b>4 类 XML ZIP 与双模板手工导出</b></td><td>① 按月导出 XML ZIP 含 4 个子目录（正向/取消回执/退票/废号回执）；② 导出 9 列汇总（整退/取消扣量+额、部分退仅扣额且 <code>总销售额 = 有效 + 取消</code>）与 32 列明细台账（44 位 Key / 18 位订单号无科学计数失真）。</td></tr>
+              <tr><td><b>OMS 联动、RBAC 分权与告警</b></td><td>① OMS 订单页仅拦截 <code>NEED_INVOICE</code> 未验票单，外部已 <code>INVOICE_UPLOADED</code> 自动放行，店铺未勾样品订单显式提示拦截；② 运营账号不可见/无权操作改证书、改比例与作废退票；③ 换证/改比例写入操作日志，证书临期与待作废 ≤4h 触发钉钉监控告警。</td></tr>
             </tbody>
           </table>
         </div>
@@ -711,6 +733,11 @@
     "vFrete": "0.00",
     "vDesc": "0.00",
     "vNF": "0.96"
+  },
+  "payment": {
+    "indPag": "0",
+    "tPag": "99",
+    "vPag": "0.96"
   },
   "items": [
     {
@@ -777,6 +804,10 @@
     "vFrete": "0.00",
     "vDesc": "0.00",
     "vNF": "0.01"
+  },
+  "payment": {
+    "tPag": "90",
+    "vPag": "0.00"
   },
   "items": [
     {
@@ -959,10 +990,10 @@
     document.getElementById('print-doc')?.addEventListener('click', () => window.print());
     document.getElementById('copy-summary')?.addEventListener('click', () => {
       const summary = [
-        '【TikTok Shop 巴西自动开票 PRD v2.3 · 自研直连 SEFAZ 4.00】',
+        '【TikTok Shop 巴西自动开票 PRD v2.4 · 自研直连 SEFAZ 4.00】',
         '- 成本：¥0/月接口费（替代 Focus NFe/UpSeller 年耗 ¥4.5万~¥9.1万）',
         '- 生产实测（2026-12-10）：订单 587692319474877890 直连 SP SEFAZ 生产获 cStat=100（nProt 135265443803040），传 TikTok 验票通过 INVOICE_UPLOADED',
-        '- 核心口径：统一 NCM、4 项金额配置、识州 4 场景 CFOP、样品 CSOSN 400 + 0.01 兜底、包裹+明细双防重、三态解耦与三段式取消、9列+32列手工导出'
+        '- 核心口径：两态解耦(SEFAZ/TK)、发货仅贴平台面单、4 项金额+vUnCom 4位+detPag、识州 CFOP+CEP缓存、样品 CSOSN 400+0.01兜底、包裹+明细双防重、实时回查取消+部分退票、4 类法定 XML ZIP、9列+32列手工导出、OMS卡点+RBAC审计+3类钉钉告警'
       ].join('\n');
       navigator.clipboard?.writeText(summary).then(() => toast('已复制 PRD 核心摘要')).catch(() => toast('复制失败，请手动复制'));
     });
