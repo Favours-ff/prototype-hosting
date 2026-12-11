@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>巴西 NF-e 开票管理</title>
+<title>巴西 NF-e 开票管理 · SEFAZ 直连原型（终审定稿 v2.3）</title>
 <style>
 :root{color-scheme:light;--bg:#eff3f5;--white:#fff;--ink:#192d3a;--muted:#526879;--line:#dce5e9;--nav:#102b35;--teal:#126958;--tint:#e7f4f0;--amber:#905509;--amber-bg:#fff1da;--red:#a83643;--red-bg:#fdebf0;--blue:#255a9d;--blue-bg:#eaf2fc;font:14px/1.55 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}:focus-visible{outline:2px solid #237d6c;outline-offset:3px}[hidden]{display:none!important}h1,h2,h3,p{margin:0}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.5}button,select,input,textarea{min-width:0}.number{font-variant-numeric:tabular-nums;font-feature-settings:"tnum";white-space:nowrap}.muted{color:var(--muted)}.small{font-size:12px}.block{display:block}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -35,7 +35,7 @@ dialog{padding:0;border:1px solid var(--line);color:var(--ink);border-radius:9px
     <div class="rail-foot">币种 BRL（R$）<br>仅个人买家 · 不含运费</div>
   </aside>
   <div>
-    <header class="topbar"><div>财务管理 <span aria-hidden="true">/</span> <strong id="breadcrumb"></strong></div><div class="top-tools"><button type="button" class="anno-btn" id="anno-toggle" data-act="toggle-anno">📌 标注气泡：关</button><button type="button" class="anno-btn" data-act="open-anno" data-id="">📋 研发/测试注释</button><span class="environment">原型 v2 · 含研发测试注释</span></div></header>
+    <header class="topbar"><div>财务管理 <span aria-hidden="true">/</span> <strong id="breadcrumb"></strong></div><div class="top-tools"><button type="button" class="anno-btn" id="anno-toggle" data-act="toggle-anno">📌 标注气泡：关</button><button type="button" class="anno-btn" data-act="open-anno" data-id="">📋 研发/测试注释</button><span class="environment">原型 v2.1 · 直连 SEFAZ</span></div></header>
     <main class="main" id="main"></main>
   </div>
 </div>
@@ -62,7 +62,7 @@ const invoiceAutomationConfig = {
   cancelAbnormalInvoice: { enabled: false, maxHoursAfterAuthorization: 24, onlyBeforeWarehouseDispatch: true },
   a1ExpiryReminder: { enabled: true, daysBefore: [30, 15, 7] }
 };
-const today = "2026-12-01";
+const today = "2026-12-10";
 const brl = new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});
 const money = value => brl.format(value);
 const cents = value => Math.round((value + Number.EPSILON) * 100) / 100;
@@ -123,47 +123,65 @@ const authorizedShops = [
 ];
 const companyTabs = [["company","公司信息"],["series","序列号"],["cert","A1 证书"],["shops","已绑定店铺"],["tax","税种管理"]];
 const titles = {settings:"开票设置",records:"开票记录",reports:"发票报表"};
-const statuses = {completed:["验票通过","ok"],processing:["开票中","blue"],failed:["开票失败","bad"],ready:["待开票",""],canceled:["已取消","warn"],returned:["已退票","warn"]};
-const docTypes = {normal:"正向开票",returned:"退票",canceled:"取消"};
+const statuses = {completed:["验票通过","ok"],upload_failed:["回传失败","bad"],processing:["开票中","blue"],failed:["开票失败","bad"],ready:["待开票",""],canceled:["已取消","warn"],returned:["已退票","warn"],pending_cancel:["待处理异常","bad"]};
+const docTypes = {normal:"常规转售",sample:"样品订单",returned:"退票",canceled:"取消"};
+const shipStages = {awaiting_shipment:"未安排发货",awaiting_collection:"已打单待揽收（未出仓）",in_transit:"已出库 / 已揽收交运"};
 
+const ibsCbsOptions = [
+  ["","不计算（Simples Nacional 留空）"],
+  ["000","000 · 全额应税（Tributação integral）"],
+  ["200","200 · 减免税率（Alíquota reduzida）"],
+  ["410","410 · 不征税 / 免税（Imunidade / Não incidência）"]
+];
 const demoAccounts = [
-  {id:"a1",name:"Aurora Ferramentas Ltda.（示例）",cnpj:"12.345.678/0001-95",ie:"DEMO-IE-001",crt:"Simples Nacional",kind:"总部（Matriz）",uf:"SP",env:"沙箱",series:11,next:2581,expiry:"2027-07-16",cert:"aurora-demo.pfx",status:"已授权",
-    defaultTax:{ncm:"85044090",unit:"UN",origin:"1",same:"5102",cross:"6102",cst:"102",pisCst:"49",cofinsCst:"49",cest:"",icmsModBc:"",icmsRate:"",pisRate:"",cofinsRate:"",taxNote:"全店通用默认配置（Simples Nacional）"}},
-  {id:"a2",name:"Horizonte Comércio Ltda.（示例）",cnpj:"98.765.432/0001-98",ie:"DEMO-IE-002",crt:"Regime Normal",kind:"总部（Matriz）",uf:"PR",env:"沙箱",series:3,next:412,expiry:"2026-12-19",cert:"horizonte-demo.pfx",status:"已授权",
-    defaultTax:{ncm:"82055900",unit:"UN",origin:"0",same:"5102",cross:"6102",cst:"00",pisCst:"01",cofinsCst:"01",cest:"",icmsModBc:"3",icmsRate:"18.00",pisRate:"1.65",cofinsRate:"7.60",taxNote:"全店通用默认配置（Regime Normal）"}}
+  {id:"a1",name:"RENAN RASO COMERCIO LTDA（示例）",cnpj:"67.522.092/0001-40",ie:"160366322118",crt:"Simples Nacional",kind:"总部（Matriz）",uf:"SP",cep:"03035130",city:"SAO PAULO",ibge:"3550308",street:"RUA FREI PACIFICO WAGNER",number:"93",district:"PARI",series:20,next:2,expiry:"2027-06-19",cert:"renan-raso-a1.pfx",status:"已开通 NF-e",
+    defaultTax:{natOp:"Venda de mercadoria adquirida ou recebida de terceiros",ncm:"67029000",unit:"UN",origin:"0",same:"5102",crossPf:"6108",crossPj:"6102",cst:"102",pisCst:"99",cofinsCst:"99",cest:"",icmsModBc:"",icmsRate:"",pisRate:"",cofinsRate:"",ibsCbsCst:"",cClassTrib:"",taxNote:"常规转售全店共用一套（同州5102 / 跨州自然人6108 / 跨州法人6102）"},
+    sampleTax:{natOp:"Bonificacao - Sem finalidade de Revenda",ncm:"67029000",unit:"UN",origin:"0",same:"5910",crossPf:"6910",crossPj:"6910",cst:"400",pisCst:"99",cofinsCst:"99",cest:"",icmsModBc:"",icmsRate:"",pisRate:"",cofinsRate:"",ibsCbsCst:"",cClassTrib:"",taxNote:"样品订单专用税模（CSOSN 400 不征税 · tPag=90 无付款 · 0元兜底 R$ 0,01）"}},
+  {id:"a2",name:"GUILHERME GUISS COMERCIO LTDA（示例）",cnpj:"67.885.140/0001-65",ie:"DEMO-IE-002",crt:"Simples Nacional",kind:"总部（Matriz）",uf:"SP",cep:"03035130",city:"SAO PAULO",ibge:"3550308",street:"RUA CORONEL EMIDIO PIEDADE",number:"250",district:"PARI",series:20,next:1,expiry:"2026-12-19",cert:"guilherme-guiss-a1.pfx",status:"已开通 NF-e",
+    defaultTax:{natOp:"Venda de mercadoria adquirida ou recebida de terceiros",ncm:"67029000",unit:"UN",origin:"0",same:"5102",crossPf:"6108",crossPj:"6102",cst:"102",pisCst:"99",cofinsCst:"99",cest:"",icmsModBc:"",icmsRate:"",pisRate:"",cofinsRate:"",ibsCbsCst:"",cClassTrib:"",taxNote:"常规转售全店共用一套"},
+    sampleTax:{natOp:"Bonificacao - Sem finalidade de Revenda",ncm:"67029000",unit:"UN",origin:"0",same:"5910",crossPf:"6910",crossPj:"6910",cst:"400",pisCst:"99",cofinsCst:"99",cest:"",icmsModBc:"",icmsRate:"",pisRate:"",cofinsRate:"",ibsCbsCst:"",cClassTrib:"",taxNote:"样品订单专用税模（CSOSN 400 不征税 · 0元兜底 R$ 0,01）"}}
 ];
 const demoRules = [
-  {id:"r1",account:"a1",shop:"TIK001_BR_BT",shopId:"7494858592171492458",basis:"revenue",pct:10},
-  {id:"r2",account:"a1",shop:"TIK004_BR_BT",shopId:"7494926160210528230",basis:"cost",pct:100},
-  {id:"r3",account:"a2",shop:"TIK002_BR_BT",shopId:"7494856916600456675",basis:"full",pct:100}
+  {id:"r1",account:"a1",shop:"TIK003_BR_BT",shopId:"7494926452017497853",enableNormal:true,enableSample:true,pct:10,deductSellerDiscount:true,deductPlatformDiscount:true,includeFreight:false,corpFullPrice:false,statePctEnabled:false,statePctMap:""},
+  {id:"r2",account:"a1",shop:"TIK002_BR_BT",shopId:"7494856916600456675",enableNormal:true,enableSample:true,pct:100,deductSellerDiscount:true,deductPlatformDiscount:false,includeFreight:false,corpFullPrice:true,statePctEnabled:true,statePctMap:"SP:100,RJ:10"},
+  {id:"r3",account:"a2",shop:"TIK001_BR_BT",shopId:"7494858592171492458",enableNormal:true,enableSample:false,pct:100,deductSellerDiscount:true,deductPlatformDiscount:true,includeFreight:true,corpFullPrice:false,statePctEnabled:false,statePctMap:""}
 ];
+// [id,account,shop,shopId,date,type,status,amount,paid,no,snapshot,order,pack,ncm,destUf,destCep,buyerName,cfop,shipStage,sefazSt,danfeSt,tkSt,error]
 const demoRows = [
-  ["s1","a1","TIK001_BR_BT","7494858592171492458","2026-12-01","normal","completed",128.5,1285,2580,"商品收入（含补贴） × 10%","84710001","1220980083148228345","84710000"],
-  ["s2","a1","TIK004_BR_BT","7494926160210528230","2026-12-01","normal","processing",0,128,null,"采购成本（转BRL） × 100%","84710002","1220980083148228346","85044090"],
-  ["s3","a1","TIK004_BR_BT","7494926160210528230","2026-12-01","normal","failed",0,99,null,"采购成本（转BRL） × 100%","84710003","1220980083148228347","85044090","系统 SKU DEMO-004 采购成本缺失"],
-  ["s4","a2","TIK002_BR_BT","7494856916600456675","2026-12-01","normal","ready",0,143,null,"商品全额（含补贴） 100%","84710004","1220980083148228348","82055900"],
-  ["s5","a1","TIK004_BR_BT","7494926160210528230","2026-11-29","normal","completed",60,168,2577,"采购成本（转BRL） × 100%","84710005","1220980083148228349","85044090"],
-  ["s6","a2","TIK002_BR_BT","7494856916600456675","2026-11-27","normal","completed",826.45,826.45,411,"商品全额（含补贴） 100%","84710006","1220980083148228350","82055900"],
-  ["s7","a1","TIK001_BR_BT","7494858592171492458","2026-11-19","returned","returned",25,0,2561,"引用原票（Devolução）","84710007","1220980083148228351","84710000"],
-  ["s8","a2","TIK002_BR_BT","7494856916600456675","2026-11-13","canceled","canceled",76.3,0,391,"原票 24h 内取消","84710008","1220980083148228352","82055900"],
-  ["s9","a2","TIK002_BR_BT","7494856916600456675","2026-11-13","normal","completed",76.3,76.3,391,"商品全额（含补贴） 100%","84710008","1220980083148228352","82055900"],
-  ["s10","a1","TIK001_BR_BT","7494858592171492458","2026-11-05","normal","completed",486.6,4866,2544,"商品收入（含补贴） × 10%","84710009","1220980083148228353","84710000"],
-  ["s11","a2","TIK002_BR_BT","7494856916600456675","2026-10-22","normal","completed",395.8,395.8,380,"商品全额（含补贴） 100%","84710010","1220980083148228354","82055900"],
-  ["s12","a1","TIK004_BR_BT","7494926160210528230","2025-11-12","normal","completed",211,468,2310,"采购成本（转BRL） × 100%","84710011","1220980083148228355","85044090"]
+  ["s1","a1","TIK003_BR_BT","7494926452017497853","2026-12-10","normal","completed",0.96,9.58,1,"比例 10% · 扣卖家/平台折 · 不含运费","587692319474877890","1222366865254942146","67029000","PI","64013533","LAYANE M. (脱敏)","6108","awaiting_shipment","已授权(100)","已生成","已回传(SUCCESS)"],
+  ["s2","a1","TIK003_BR_BT","7494926452017497853","2026-12-10","sample","completed",2.40,0,2,"样品单(CSOSN 400 · tPag=90) · 原价×10%","587692319474877901","1222366865254942188","67029000","SP","01310100","MARCIA REGINA ALVES","5910","awaiting_collection","已授权(100)","已生成","已回传(SUCCESS)"],
+  ["s3","a1","TIK002_BR_BT","7494856916600456675","2026-12-10","normal","upload_failed",24.90,24.90,3,"比例 100% · 扣卖家折 · 不含运费 · SP州100%","587692319474877912","1222366865254942201","67029000","SP","04543011","CARLOS EDUARDO SILVA","5102","awaiting_shipment","已授权(100)","已生成","回传失败","TikTok 21001028 处理中超时，请仅重传原 XML（严禁重开）"],
+  ["s4","a1","TIK002_BR_BT","7494856916600456675","2026-12-10","normal","processing",0,128.00,null,"比例 100% · 扣卖家折 · 不含运费","587692319474877923","1222366865254942215","67029000","RJ","21012351","PAULO HENRIQUE ASSIS","6108","awaiting_shipment","处理中(待查协议)","未生成","未回传"],
+  ["s5","a2","TIK001_BR_BT","7494858592171492458","2026-12-10","normal","failed",0,99.00,null,"比例 100% · 扣卖家/平台折 · 含运费","587692319474877934","1222366865254942230","67029000","MG","37900245","QUENIA REGINA LOPES","6108","awaiting_shipment","预检拦截","未生成","未回传","买家 CEP 无法反查有效 IBGE 城市码，需人工核对地址"],
+  ["s6","a2","TIK001_BR_BT","7494858592171492458","2026-12-10","normal","ready",0,143.00,null,"比例 100% · 扣卖家/平台折 · 含运费","587692319474877945","1222366865254942244","67029000","RS","95535000","VITORIA NAZARIO","6108","awaiting_shipment","待提交","未生成","未回传"],
+  ["s7","a1","TIK003_BR_BT","7494926452017497853","2026-12-10","normal","pending_cancel",18.50,185.00,4,"比例 10% · 扣卖家/平台折 · 不含运费","587692319474877956","1222366865254942260","67029000","SC","88010000","FERNANDA COSTA","6108","awaiting_collection","已授权(100)","已生成","已回传(SUCCESS)","订单已取消（已打单未出仓），核实未交运后可 24h 内作废"],
+  ["s8","a1","TIK003_BR_BT","7494926452017497853","2026-12-08","normal","completed",19.90,199.00,5,"比例 10% · 扣卖家/平台折 · 不含运费","587692319474877811","1222366865254941990","67029000","PE","50010000","SANDRA MARIA FRANCO","6108","in_transit","已授权(100)","已生成","已回传(SUCCESS)"],
+  ["s9","a1","TIK003_BR_BT","7494926452017497853","2026-11-29","sample","completed",0.01,0,6,"样品单(CSOSN 400 · tPag=90) · 0元兜底 R$ 0,01","587692319474877502","1222366865254941502","67029000","ES","29010000","LUCAS OLIVEIRA","6910","in_transit","已授权(100)","已生成","已回传(SUCCESS)"],
+  ["s10","a1","TIK003_BR_BT","7494926452017497853","2026-11-19","returned","returned",25.00,0,7,"引用原票（Devolução · CFOP 2202）","587692319474877301","1222366865254941301","67029000","RS","96415060","LIANDERSON FERREIRA","2202","in_transit","已授权(100)","已生成","无需回传"],
+  ["s11","a2","TIK001_BR_BT","7494858592171492458","2026-11-13","canceled","canceled",76.30,0,8,"原票 24h 内未出仓作废（cStat=135）","587692319474877205","1222366865254941205","67029000","SP","01311000","FATIMA PEROLA","5102","awaiting_shipment","已作废(135)","已生成","已解绑"],
+  ["s12","a1","TIK003_BR_BT","7494926452017497853","2026-11-05","normal","completed",48.66,486.60,9,"比例 10% · 扣卖家/平台折 · 不含运费","587692319474877109","1222366865254941109","67029000","PR","80010010","JOAO PEDRO SANTOS","6108","in_transit","已授权(100)","已生成","已回传(SUCCESS)"]
 ];
-const records = demoRows.map(([id,account,shop,shopId,date,type,status,amount,paid,no,snapshot,order,pack,ncm,error])=>({
-  id,account,shop,shopId,date,type,status,amount,paid,no,snapshot,order:`58749489${order}`,pack,ncm,error,
-  ref:`BR_${shopId}_${pack}`,refSeq:1,
-  key:no?`352612123456780001955501100000${String(no).padStart(4,"0")}1000000001`.slice(0,44):"",retryCount:0
+const records = demoRows.map(([id,account,shop,shopId,date,type,status,amount,paid,no,snapshot,order,pack,ncm,destUf,destCep,buyerName,cfop,shipStage,sefazSt,danfeSt,tkSt,error])=>({
+  id,account,shop,shopId,date,type,status,amount,paid,no,snapshot,order,pack,ncm,destUf,destCep,buyerName,cfop,shipStage,sefazSt,danfeSt,tkSt,error:error||"",
+  ref:`TIKTOK_${shopId}_${pack}`,refSeq:1,
+  nProt:no?`13526544380${String(no).padStart(4,"0")}`:"",
+  key:no?`352612675220920001405502000000${String(no).padStart(4,"0")}1566782970`.slice(0,44):"",retryCount:0
 }));
 
 const state = {
-  page:"settings", settingsTab:"accounts", accounts:demoAccounts, rules:demoRules, ruleId:"", accountId:"a1", accountTab:"company", mode:"", records,
+  page:"settings", settingsTab:"accounts", accounts:demoAccounts, rules:demoRules, ruleId:"", accountId:"a1", accountTab:"company", taxKind:"default", mode:"", records,
   accountFilter:{q:"",status:""}, ruleFilter:{account:""}, recordFilter:{shop:"",account:"",status:"",type:"",start:"",end:"",q:"",month:"",ncm:""},
-  report:{view:"shop",account:"",start:"2026-01-01",end:today,period:"year"}, checked:new Set()
+  report:{view:"date",account:"",shop:"",start:"2026-11-01",end:"2026-11-30",period:"last_month"}, checked:new Set()
 };
 const account = id => state.accounts.find(item=>item.id===id);
-const ruleName = rule => rule ? (rule.basis==="full"?"商品全额（含补贴） 100%":`${rule.basis==="cost"?"采购成本（转BRL）":"商品收入（含补贴）"} × ${rule.pct}%`) : "—";
+function ruleName(rule) {
+  if(!rule) return "—";
+  const types = [rule.enableNormal?"常规转售":"",rule.enableSample?"样品订单":""].filter(Boolean).join("+") || "未启用";
+  const discs = [rule.deductSellerDiscount?"扣卖家折":"",rule.deductPlatformDiscount?"扣平台折":""].filter(Boolean).join("/") || "不扣折扣";
+  const freight = rule.includeFreight?"含运费":"不含运费";
+  const adv = [rule.corpFullPrice?"法人全额":"",rule.statePctEnabled&&rule.statePctMap?`分州(${rule.statePctMap})`:""].filter(Boolean).join("·");
+  return `${types} ｜ 比例 ${rule.pct}% · ${discs} · ${freight}${adv?` · ${adv}`:""}`;
+}
 const expiryDays = item => item.expiry ? Math.ceil((Date.parse(item.expiry) - Date.parse(today)) / 86400000) - 1 : null;
 const certificateWarningDays = Math.max(0,...invoiceAutomationConfig.a1ExpiryReminder.daysBefore);
 const accountOptions = (all="全部账号") => [["",all],...state.accounts.map(x=>[x.id,x.name])];
@@ -203,23 +221,29 @@ function renderAccounts() {
   const rows=shown.map(x=>{
     const days=expiryDays(x);
     const shops=state.rules.filter(r=>r.account===x.id);
-    const taxBadge=x.defaultTax?.ncm?"公共税模已配":"待配公共税模";
-    return `<tr><td><strong>${esc(x.name)}</strong><small class="number">${esc(x.cnpj)}</small></td><td>${esc(x.uf)}</td><td>${esc(x.crt)}<small>${esc(x.ie)}</small></td><td class="number">${x.series} / ${x.next}</td><td>${pill(days===null?"未上传":days<0?"已过期":`剩余 ${days} 天`,days===null?"":days<0?"bad":days<=certificateWarningDays?"warn":"ok")}</td><td>${esc(x.env)}<small>${pill(x.status,x.status==="已授权"?"ok":"warn")}</small></td><td>${shops.length} 家<small>${taxBadge}</small></td><td><div class="row-actions">${action("设置","account",x.id)}${action("税种管理","account-tax",x.id)}${action("绑定店铺","account-shops",x.id)}</div></td></tr>`;
+    const taxBadge=x.defaultTax?.ncm&&x.sampleTax?.ncm?"常规+样品税模":x.defaultTax?.ncm?"仅配常规税模":"待配税模";
+    return `<tr><td><strong>${esc(x.name)}</strong><small class="number">${esc(x.cnpj)}</small></td><td>${esc(x.uf)}<small>${esc(x.city||"—")}</small></td><td>${esc(x.crt)}<small>${esc(x.ie)}</small></td><td class="number">${x.series} / ${x.next}</td><td>${pill(days===null?"未上传":days<0?"已过期":`剩余 ${days} 天`,days===null?"":days<0?"bad":days<=certificateWarningDays?"warn":"ok")}</td><td>${pill(x.status,x.status==="已开通 NF-e"?"ok":"warn")}</td><td>${shops.length} 家<small>${taxBadge}</small></td><td><div class="row-actions">${action("设置","account",x.id)}${action("税种管理","account-tax",x.id)}${action("绑定店铺","account-shops",x.id)}</div></td></tr>`;
   }).join("");
   const warn=state.accounts.filter(a=>expiryDays(a)!==null&&expiryDays(a)<=certificateWarningDays);
-  return `<div class="metrics three">${metric("已授权主体",state.accounts.filter(a=>a.status==="已授权").length,"main-metric")}${metric("已绑定店铺",state.rules.length)}${metric("证书临近到期或已过期",warn.length,"warning","按到期日前一天计算")}</div>`
-    + filterBar("account-filter",label("公司或 CNPJ", input("q",filter.q,"search",'placeholder="输入公司名称或 CNPJ"'))+label("授权状态",select("status",[["","全部状态"],["已授权","已授权"],["待校验","待校验"]],filter.status)))
-    + panel("公司列表"+pin("A1","开票主体字段释义与单CNPJ规则"),wrap(["发票账号 / CNPJ","开票州 UF","税制 / IE","序列号 / 下一号","A1 证书","Focus 环境 / 状态","店铺 / 税模","操作"],rows)+`<div class="footnote">共 ${shown.length} 个发票账号 · 单一 CNPJ 自动复用于开票主体与中介字段（cnpj_emitente = cnpj_intermediario）；主体地址与邮箱由 Focus 后台档案维护，开票接口不传</div>`)
+  return `<div class="metrics three">${metric("已开通 NF-e 主体",state.accounts.filter(a=>a.status==="已开通 NF-e").length,"main-metric")}${metric("已绑定店铺",state.rules.length)}${metric("证书临近到期或已过期",warn.length,"warning","按到期日前一天计算")}</div>`
+    + filterBar("account-filter",label("公司或 CNPJ", input("q",filter.q,"search",'placeholder="输入公司名称或 CNPJ"'))+label("SEFAZ 资质状态",select("status",[["","全部状态"],["已开通 NF-e","已开通 NF-e"],["待校验","待校验"]],filter.status)))
+    + panel("公司列表"+pin("A1","开票主体字段与直连SEFAZ地址必填项"),wrap(["发票账号 / CNPJ","开票州 / 城市","税制 / IE","序列号 / 下一号","A1 证书","SEFAZ 资质状态","店铺 / 税模","操作"],rows)+`<div class="footnote">共 ${shown.length} 个发票账号 · 通过自研中台 yh-brazil-tax-api（wmixvideo/nfe）直连州税局 SEFAZ，零第三方接口费；SEFAZ 测试/生产环境与容灾切换由后端 Nacos 统一控制，前台免配置防误操作</div>`)
     + (invoiceAutomationConfig.a1ExpiryReminder.enabled&&warn.length?`<div class="callout warn">${esc(warn[0].name)} 的 A1 证书${expiryDays(warn[0])<0?"已过期":`剩余 ${expiryDays(warn[0])} 天`}。${action("查看证书","account-cert",warn[0].id)}</div>`:"");
 }
 function baseFields(x) {
-  return field("公司名称",input("name",x.name,"text","required maxlength=90"),"",true)
-    + field("开票 CNPJ（全链路唯一）",input("cnpj",x.cnpj,"text","required"),"",true,"中介 CNPJ 自动同源复用此税号；正式环境已有开票记录后锁定不可修改")
+  return field("公司名称（Razão Social）",input("name",x.name,"text","required maxlength=90"),"",true)
+    + field("开票 CNPJ（14位 · 支持字母数字混合）",input("cnpj",x.cnpj,"text","required"),"",true,"兼容巴西 2026-07 字母+数字 14 位 CNPJ；正式环境已有开票记录后锁定不可修改")
     + field("公司类型",select("kind",[["总部（Matriz）","总部（Matriz）"],["分公司（Filial）","分公司（Filial）"]],x.kind))
     + field("税制 CRT",select("crt",["Simples Nacional","Simples Nacional（超限额）","Regime Normal"].map(v=>[v,v]),x.crt,"required"),"",true)
     + field("州税号 IE",input("ie",x.ie,"text","required"),"",true)
-    + field("开票州 UF",select("uf",ufOptions,x.uf,"required"),"",true,"仅用于比对买家 UF 判定同州（5xxx）/ 跨州（6xxx）CFOP；连接 Focus 可自动拉取")
-    + `<div class="callout wide">已精简冗余项：公司完整地址（CEP、城市、街道、门牌、社区、IBGE）与邮箱统一在 Focus NFe 后台企业档案维护，单笔开票接口不传，由 Focus 自动补全。</div>`;
+    + field("开票州 UF",select("uf",ufOptions,x.uf,"required"),"",true,"用于自动路由对应州 SEFAZ 及判定同州（5xxx）/ 跨州（6xxx）CFOP")
+    + `<div class="section-sub wide">开票主体注册地址（直连 SEFAZ XML 必填 &lt;enderEmit&gt;，点击下方「直连 SEFAZ 校验」可自动反填）</div>`
+    + field("邮编 CEP（8位）",input("cep",x.cep||"","text",'placeholder="8位数字，如 03035130" maxlength="8" required'),"",true)
+    + field("城市（xMun）",input("city",x.city||"","text",'placeholder="如 SAO PAULO" required'),"",true)
+    + field("IBGE 城市码（7位 cMun）",input("ibge",x.ibge||"","text",'placeholder="如 3550308" maxlength="7" required'),"",true)
+    + field("街道地址（xLgr）",input("street",x.street||"","text",'placeholder="如 RUA FREI PACIFICO WAGNER" required'),"wide",true)
+    + field("门牌号（nro）",input("number",x.number||"","text",'placeholder="如 93，无填 S/N" required'),"",true)
+    + field("社区（xBairro）",input("district",x.district||"","text",'placeholder="如 PARI" required'),"",true);
 }
 function accountDrawer(id,tab="company") {
   const x=account(id);
@@ -232,42 +256,51 @@ function accountDrawer(id,tab="company") {
   $("drawer-tabs").setAttribute("role","tablist");
   let body="";
   if(tab==="company") {
-    body=`<form id="account-edit"><section class="panel"><div class="panel-head"><h2>公司信息${pin("A1","主体税务字段含义与CNPJ校验")}</h2></div><div class="body form-grid dialog-grid">${baseFields(x)}</div></section><section class="panel"><div class="panel-head"><h2>Focus NFe 接入${pin("A2","Focus环境与Token安全规范")}</h2>${pill(x.status,x.status==="已授权"?"ok":"warn")}</div><div class="body form-grid dialog-grid">${field("环境",select("env",[["沙箱","沙箱"],["生产","生产"]],x.env))}${field("API Token",input("token","","password",'placeholder="已配置时留空保留" autocomplete="off"'))}<div class="callout wide">单一 CNPJ 规则：开票主体 CNPJ（cnpj_emitente）与中介 CNPJ（cnpj_intermediario）自动取同一税号；API Token 仅后端加密保存。</div></div></section><div class="actions">${action("模拟连接测试","check-focus","","btn")}<button class="btn primary" type="submit">保存公司信息</button></div></form>`;
+    body=`<form id="account-edit"><section class="panel"><div class="panel-head"><h2>公司信息与注册地址${pin("A1","主体税务字段与直连SEFAZ地址必填项")}${pin("A2","后端直连SEFAZ环境与容灾控制规范")}</h2>${pill(x.status,x.status==="已开通 NF-e"?"ok":"warn")}</div><div class="body form-grid dialog-grid">${baseFields(x)}</div></section><div class="actions">${action("直连 SEFAZ 校验连通与资质","check-sefaz","","btn")}<button class="btn primary" type="submit">保存公司信息</button></div></form>`;
   } else if(tab==="series") {
-    body=panel("发票序列号"+pin("A4","序列号与起始编号规则"),`<form id="series-edit" class="body"><div class="callout">首次开票可填序列号 1、起始编号 1。替换软件沿用序列号，起始编号填下一张应使用的号码。并行使用多个系统时配置不同序列号。</div><div class="form-grid dialog-grid spaced">${field("序列号（Série）",input("series",x.series,"number","min=1 max=999 required"),"",true)}${field("起始编号",input("next",x.next,"number","min=1 max=999999999 required"),"",true)}</div><p class="muted small spaced">初始化后由 Focus NFe 分配后续票号。</p><div class="actions spaced"><button class="btn primary" type="submit">保存序列号</button></div></form>`);
+    body=panel("发票序列号（ERP 分布式锁自控连号）"+pin("A4","自控连号与后端跳号废号规范"),`<form id="series-edit" class="body"><div class="callout">首次开票填序列号 1、起始编号 1。替换原软件沿用原序列号并填下一张号；<b>灰度/双轨期强烈建议启用全新独立序列号（如 Série 20、起始 1）</b>，彻底避免与旧软件撞号。</div><div class="form-grid dialog-grid spaced">${field("序列号（Série）",input("series",x.series,"number","min=1 max=999 required"),"",true)}${field("下一可用编号（nNF）",input("next",x.next,"number","min=1 max=999999999 required"),"",true)}</div><p class="muted small spaced">保存后由 ERP 后端分布式锁（br_invoice_seq）按 (CNPJ + Série) 严格连续递增发号；如偶发跳号由后端运维接口向 SEFAZ 申报废号，前台不暴露高危操作。</p><div class="actions spaced"><button class="btn primary" type="submit">保存序列号</button></div></form>`);
   } else if(tab==="cert") {
     const days=expiryDays(x);
-    body=panel("A1 证书"+pin("A3","A1数字证书与到期解析规则"),`<div class="body"><div class="callout">生产环境上传 .pfx / .p12 并输入密码后，由后端自动解析证书到期日（notAfter）并同步至 Focus 企业档案；到期前一天为可用截止日。</div><dl class="summary-list spaced"><div><dt>证书文件</dt><dd>${esc(x.cert||"未上传")}</dd></div><div><dt>证书到期日（自动解析）</dt><dd>${esc(x.expiry||"—")}</dd></div><div><dt>剩余有效期</dt><dd>${days===null?"—":pill(days<0?"已过期":`${days} 天`,days<0?"bad":days<=certificateWarningDays?"warn":"ok")}</dd></div></dl><div class="actions spaced">${action("更换 A1 证书","replace-cert",x.id,"btn primary")}</div></div>`);
+    body=panel("A1 证书"+pin("A3","A1数字证书与到期解析规则"),`<div class="body"><div class="callout">上传 .pfx / .p12 并输入密码后，由后端校验私钥与主体 CNPJ、自动解析证书到期日（notAfter）并 AES 加密存入私有对象存储，由 <code>yh-brazil-tax-api</code> 内存热加载；到期前一天为可用截止日。</div><dl class="summary-list spaced"><div><dt>证书文件</dt><dd>${esc(x.cert||"未上传")}</dd></div><div><dt>证书到期日（自动解析）</dt><dd>${esc(x.expiry||"—")}</dd></div><div><dt>剩余有效期</dt><dd>${days===null?"—":pill(days<0?"已过期":`${days} 天`,days<0?"bad":days<=certificateWarningDays?"warn":"ok")}</dd></div></dl><div class="actions spaced">${action("更换 A1 证书","replace-cert",x.id,"btn primary")}</div></div>`);
   } else if(tab==="shops") {
     const rows=state.rules.filter(r=>r.account===id).map(r=>`<tr><td>TikTok Shop BR</td><td><strong>${esc(r.shop)}</strong><small class="number">shop_id: ${esc(r.shopId||"—")}</small></td><td>${esc(ruleName(r))}</td><td>${action("查看规则","goto-rule",r.id)}</td></tr>`).join("");
-    body=panel("已绑定店铺"+pin("B1","授权店铺绑定与id_intermediario"),wrap(["平台","店铺 / 平台 shop_id","默认开票规则","操作"],rows)+`<div class="footnote">平台 shop_id 自动作为 Focus NFe 的 id_intermediario 传参。</div>`,action("＋ 绑定店铺","bind",id,"btn primary"));
+    body=panel("已绑定店铺"+pin("B1","授权店铺绑定与中介标识"),wrap(["平台","店铺 / 平台 shop_id","默认开票规则","操作"],rows)+`<div class="footnote">平台 shop_id 自动作为 SEFAZ XML 节点 <code>infIntermed/idCadIntTran</code> 传参。</div>`,action("＋ 绑定店铺","bind",id,"btn primary"));
   } else {
     const isNormal=x.crt==="Regime Normal";
-    const dt=x.defaultTax||{ncm:"",unit:"UN",origin:"1",same:"5102",cross:"6102",cst:isNormal?"00":"102",pisCst:isNormal?"01":"49",cofinsCst:isNormal?"01":"49",cest:"",icmsModBc:isNormal?"3":"",icmsRate:"",pisRate:"",cofinsRate:"",taxNote:""};
+    const isSample=state.taxKind==="sample";
+    const dt=(isSample?x.sampleTax:x.defaultTax)||{natOp:isSample?"Bonificacao - Sem finalidade de Revenda":"Venda de mercadoria adquirida ou recebida de terceiros",ncm:"67029000",unit:"UN",origin:"0",same:isSample?"5910":"5102",crossPf:isSample?"6910":"6108",crossPj:isSample?"6910":"6102",cst:isSample?(isNormal?"40":"400"):(isNormal?"00":"102"),pisCst:"99",cofinsCst:"99",cest:"",icmsModBc:isNormal&&!isSample?"3":"",icmsRate:"",pisRate:"",cofinsRate:"",ibsCbsCst:isNormal?(isSample?"410":"000"):"",cClassTrib:"",taxNote:""};
+    const taxSwitch=`<div class="tabs" role="tablist" aria-label="税模场景">${[["default","常规转售（默认）"],["sample","样品订单（TikTok 样品单）"]].map(([k,lbl])=>`<button type="button" role="tab" aria-selected="${state.taxKind===k}" data-act="tax-kind" data-id="${k}">${lbl}</button>`).join("")}</div>`;
     const defaultForm=`<form id="default-tax-edit" class="body">`
-      + `<div class="callout">${isNormal?"<b>当前主体为 Regime Normal</b>：":"<b>全店共用一套公共配置</b>："}只需在此维护一次默认税务参数，绑定该主体的所有店铺商品均自动套用，<b>不需要逐个 SKU 维护</b>。</div>`
-      + `<div class="section-sub">公共默认参数（Focus NF-e 明细必传项）</div>`
+      + `<div class="callout">${isSample?"<b>样品订单专用税模（全店共用一套 NCM）</b>：识别到 TikTok 样品单（<code>is_sample_order=true</code>）自动命中本税模（<code>CSOSN 400</code> 税额为 0 + <code>tPag=90</code> 无需付款）；票面价按原价×比例计算，若单价为 0 自动兜底 <b>R$ 0,01</b> 防止 SEFAZ 零元拒收。":(isNormal?"<b>当前主体为 Regime Normal</b>：全店常规转售共用一套商品 NCM 与税模，<b>必须配置下方 IBS/CBS</b>。":"<b>常规转售公共税模（全店商品共用一套 NCM / 单位 / 原产地）</b>：系统按买家收货地址州（UF）自动比对主体州，自动路由同州/跨州及自然人/法人 CFOP（同州 5102 / 跨州自然人 6108 / 跨州法人 6102）。")}</div>`
+      + `<div class="section-sub">商品统一税务信息 &amp; 同/跨州 CFOP 自动路由（全主体商品共用一套）</div>`
       + `<div class="form-grid dialog-grid">`
-      + field("默认 NCM（8位）",input("ncm",dt.ncm,"text",'placeholder="8位纯数字，如 85044090" maxlength="8" required'),"",true)
-      + field("法定计量单位（unidade_comercial）",select("unit",unitOptions,dt.unit,"required"),"",true)
-      + field("商品来源（icms_origem）",select("origin",originOptions,dt.origin,"required"),"",true)
-      + field("同州 CFOP（5xxx）",input("same",dt.same,"text",'placeholder="5102" maxlength="4" required'),"",true)
-      + field("跨州 CFOP（6xxx）",input("cross",dt.cross,"text",'placeholder="6102" maxlength="4" required'),"",true)
-      + field("ICMS CST / CSOSN",input("cst",dt.cst,"text",'placeholder="Simples:102 / Normal:00" maxlength="3" required'),"",true)
-      + field("PIS CST（pis_situacao_tributaria）",select("pisCst",pisCofinsOptions,dt.pisCst,"required"),"",true)
-      + field("COFINS CST（cofins_situacao_tributaria）",select("cofinsCst",pisCofinsOptions,dt.cofinsCst,"required"),"",true)
+      + field("交易性质（natOp）",input("natOp",dt.natOp||"","text",'placeholder="常规：Venda de mercadoria / 样品：Bonificacao" maxlength="60" required'),"wide",true)
+      + field("统一 NCM（8位 · 全商品共用）",input("ncm",dt.ncm,"text",'placeholder="8位纯数字，如 67029000" maxlength="8" required'),"",true)
+      + field("法定计量单位（uCom）",select("unit",unitOptions,dt.unit,"required"),"",true)
+      + field("商品来源（orig）",select("origin",originOptions,dt.origin,"required"),"",true)
+      + field("同州 CFOP（自然人/法人）",input("same",dt.same,"text",`placeholder="${isSample?"5910":"5102"}" maxlength="4" required`),"",true)
+      + field("跨州 CFOP · 自然人（CPF）",input("crossPf",dt.crossPf||dt.cross||(isSample?"6910":"6108"),"text",`placeholder="${isSample?"6910":"6108"}" maxlength="4" required`),"",true)
+      + field("跨州 CFOP · 法人（CNPJ）",input("crossPj",dt.crossPj||(isSample?"6910":"6102"),"text",`placeholder="${isSample?"6910":"6102"}" maxlength="4" required`),"",true)
+      + field("ICMS CST / CSOSN",input("cst",dt.cst,"text",`placeholder="${isSample?"样品建议:400":"Simples:102 / Normal:00"}" maxlength="3" required`),"",true)
+      + field("PIS CST",select("pisCst",pisCofinsOptions,dt.pisCst,"required"),"",true)
+      + field("COFINS CST",select("cofinsCst",pisCofinsOptions,dt.cofinsCst,"required"),"",true)
       + `</div>`
-      + `<div class="section-sub">Regime Normal / ST 公共扩展项（Simples Nacional 可全部留空）</div>`
+      + `<div class="section-sub">2026 巴西税改 IBS / CBS 扩展项（Regime Normal 必填，Simples Nacional 留空不计算）</div>`
+      + `<div class="form-grid dialog-grid">`
+      + field("IBS/CBS 纳税类型（CST）",select("ibsCbsCst",ibsCbsOptions,dt.ibsCbsCst||""),"",isNormal)
+      + field("IBS/CBS 应税场景（cClassTrib）",input("cClassTrib",dt.cClassTrib||"","text",'placeholder="如 000001；Simples 留空则不计算" maxlength="10"'),"",isNormal)
+      + `</div>`
+      + `<div class="section-sub">Regime Normal / ST 扩展项（Simples Nacional 可全部留空）</div>`
       + `<div class="form-grid dialog-grid">`
       + field("默认 CEST（7位，ST 适用）",input("cest",dt.cest,"text",'placeholder="非 ST 留空" maxlength="7"'))
-      + field("ICMS 计税基数模式",select("icmsModBc",icmsModBcOptions,dt.icmsModBc),"",isNormal)
-      + field("ICMS 税率 %",input("icmsRate",dt.icmsRate,"number",'min="0" max="100" step="0.01" placeholder="如 18.00"'),"",isNormal)
-      + field("PIS 税率 %",input("pisRate",dt.pisRate,"number",'min="0" max="100" step="0.01" placeholder="如 1.65"'),"",isNormal)
-      + field("COFINS 税率 %",input("cofinsRate",dt.cofinsRate,"number",'min="0" max="100" step="0.01" placeholder="如 7.60"'),"",isNormal)
+      + field("ICMS 计税基数模式",select("icmsModBc",icmsModBcOptions,dt.icmsModBc),"",isNormal&&!isSample)
+      + field("ICMS 税率 %",input("icmsRate",dt.icmsRate,"number",'min="0" max="100" step="0.01" placeholder="如 18.00"'),"",isNormal&&!isSample)
+      + field("PIS 税率 %",input("pisRate",dt.pisRate,"number",'min="0" max="100" step="0.01" placeholder="如 1.65"'),"",isNormal&&!isSample)
+      + field("COFINS 税率 %",input("cofinsRate",dt.cofinsRate,"number",'min="0" max="100" step="0.01" placeholder="如 7.60"'),"",isNormal&&!isSample)
       + field("备注",input("taxNote",dt.taxNote,"text",'placeholder="可选说明"'))
       + `</div>`
-      + `<div class="actions spaced"><button class="btn primary" type="submit">保存公共默认税务配置</button></div></form>`;
-    body=panel("公共默认税务配置（全店通用 · 必填）"+pin("A5","税种管理字段释义与校验"),defaultForm,pill(dt.ncm?"已配置":"待配置",dt.ncm?"ok":"warn"));
+      + `<div class="actions spaced"><button class="btn primary" type="submit">保存${isSample?"样品订单":"常规转售"}税务配置</button></div></form>`;
+    body=panel("税种管理（全店统一 NCM · 区分常规转售 / 样品订单）"+pin("A5","税种管理：全店NCM、同跨州CFOP、样品0元兜底与IBS/CBS"),`<div class="body" style="padding-bottom:0">${taxSwitch}</div>`+defaultForm,pill(dt.ncm?"已配置":"待配置",dt.ncm?"ok":"warn"));
   }
   $("drawer-content").innerHTML=body;
   if(!$("drawer").open)$("drawer").showModal();
@@ -287,11 +320,11 @@ function renderRuleBindings() {
   const rules=state.rules.filter(r=>!state.ruleFilter.account || r.account===state.ruleFilter.account);
   const rows=rules.map(x=>`<tr${x.id===state.ruleId?' style="background:#edf7f3"':""}><td><strong>${esc(x.shop)}</strong><small class="number">shop_id: ${esc(x.shopId||"—")}</small></td><td>${esc(account(x.account)?.name)}<small class="number">${esc(account(x.account)?.cnpj)}</small></td><td>${esc(ruleName(x))}</td><td><div class="row-actions">${action("编辑","rule-edit",x.id)}${action("解除绑定","unbind",x.id,"link danger")}</div></td></tr>`).join("");
   return filterBar("rule-filter",label("发票账号",select("account",accountOptions(),state.ruleFilter.account)))
-    + panel("店铺绑定与开票规则"+pin("B1","授权店铺绑定")+pin("B2","开票基数·补贴·比例计算"),wrap(["店铺 / 平台 shop_id","发票账号 / CNPJ","开票规则","操作"],rows)
-      + '<div class="footnote">规则口径：① 仅面向个人买家（11 位 CPF，不支持 B2B）；② 订单商品收入基数<b>计入平台补贴</b>（sale_price + platform_discount）；③ 采购成本基数自动按系统汇率由 CNY 换算为 BRL；④ 不计运费，Focus 接口<b>不传运费参数</b>。</div>');
+    + panel("店铺绑定与开票规则"+pin("B1","授权店铺绑定与双订单类型开关")+pin("B2","开票金额4项配置与买家州高级规则"),wrap(["店铺 / 平台 shop_id","发票账号 / CNPJ","开票类型与金额规则","操作"],rows)
+      + '<div class="footnote">规则口径：① 店铺可独立开启「常规转售」「样品订单」，按 TikTok <code>is_sample_order</code> 自动匹配对应税模；② 商品基数 = 原价 -（若开启）卖家折扣 -（若开启）平台折扣，再乘「开票比例」直接写入 <code>vUnCom/vProd</code>（单行最低兜底 <code>R$ 0,01</code>），开启「计入运费」时实付运费原额写入 <code>vFrete</code>；③ 自动识别买家地址州（UF）匹配同/跨州 CFOP，并支持可选「法人全额」与「按买家州分设比例」高级规则；④ 修改规则仅向后生效，已提交单据保留快照。</div>');
 }
 function matchRecords(f) {
-  return state.records.filter(x=>(!f.account||x.account===f.account)&&(!f.shop||x.shop===f.shop)&&(!f.status||x.status===f.status)&&(!f.type||x.type===f.type)&&(!f.start||x.date>=f.start)&&(!f.end||x.date<=f.end)&&(!f.month||x.date.startsWith(f.month))&&(!f.ncm||x.ncm===f.ncm)&&(!f.archived||x.key)&&(!f.q||[x.order,x.pack,x.key,x.no].some(v=>String(v??"").toLowerCase().includes(f.q.toLowerCase()))));
+  return state.records.filter(x=>(!f.account||x.account===f.account)&&(!f.shop||x.shop===f.shop)&&(!f.status||(f.status==="abnormal"?["failed","upload_failed","canceled","returned","pending_cancel"].includes(x.status):x.status===f.status))&&(!f.type||x.type===f.type)&&(!f.start||x.date>=f.start)&&(!f.end||x.date<=f.end)&&(!f.month||x.date.startsWith(f.month))&&(!f.ncm||x.ncm===f.ncm)&&(!f.archived||x.key)&&(!f.q||[x.order,x.pack,x.key,x.no,x.destUf,x.cfop,x.buyerName].some(v=>String(v??"").toLowerCase().includes(f.q.toLowerCase()))));
 }
 const rangeInputs = f => label("开始日期",input("start",f.start,"date"))+label("结束日期",input("end",f.end,"date"));
 const recordBadge = status => pill(...statuses[status]);
@@ -299,80 +332,195 @@ function renderRecords() {
   const f=state.recordFilter, rows=matchRecords(f);
   const relevant=state.records.filter(x=>x.date===today);
   const byStatus=key=>relevant.filter(x=>x.status===key).length;
+  const allAbnormal=state.records.filter(x=>["failed","upload_failed","canceled","returned","pending_cancel"].includes(x.status)).length;
+  const allFailed=state.records.filter(x=>x.status==="failed"||x.status==="upload_failed").length;
+  const allCanceled=state.records.filter(x=>x.status==="canceled"||x.status==="pending_cancel").length;
   const rate=relevant.length?Math.round(100*byStatus("completed")/relevant.length):0;
-  const columns=["<span class='sr-only'>勾选失败记录</span>","平台单号 / 平台包裹 ID","店铺","发票账号","开票日期","票据类型","状态","发票号","<span class='number'>金额（R$）</span>","操作"];
-  const body=rows.map(x=>`<tr><td>${x.status==="failed"?`<input type="checkbox" aria-label="选中 ${x.pack}" data-check="${x.id}"${checked(state.checked.has(x.id))}>`:""}</td><td><strong>${esc(x.order)}</strong><small class="number">${esc(x.pack)}</small></td><td>${esc(x.shop)}</td><td>${esc(account(x.account)?.name)}</td><td class="number">${x.date}</td><td>${docTypes[x.type]}</td><td>${recordBadge(x.status)}${x.error?`<small>${esc(x.error)}</small>`:""}</td><td class="number">${x.no??"—"}</td><td class="amount">${x.no?money(x.amount):"—"}</td><td><div class="row-actions">${action("详情","record",x.id)}${x.key?action("XML","xml",x.id):""}${x.key?action("DANFE","danfe",x.id):""}${x.status==="failed"?action("重试","retry",x.id):""}${x.status==="ready"?action("模拟开票","issue",x.id):""}</div></td></tr>`).join("");
+  const columns=["<span class='sr-only'>勾选失败记录</span>","平台单号 / 平台包裹 ID","店铺 / 目的州·CFOP","发票账号","开票日期","票据类型","三段状态（签发/DANFE/回传）","发票号","<span class='number'>开票面额（R$）</span>","操作"];
+  const body=rows.map(x=>{
+    const acc=account(x.account);
+    const dirLabel=acc&&x.destUf?(acc.uf===x.destUf?"同州":"跨州"):"";
+    return `<tr><td>${x.status==="failed"?`<input type="checkbox" aria-label="选中 ${x.pack}" data-check="${x.id}"${checked(state.checked.has(x.id))}>`:""}</td><td><strong>${esc(x.order)}</strong><small class="number">${esc(x.pack)}</small></td><td>${esc(x.shop)}<small>${esc(x.destUf||"—")}${dirLabel?`(${dirLabel})`:""} · CFOP ${esc(x.cfop||"—")}</small></td><td>${esc(acc?.name)}</td><td class="number">${x.date}</td><td>${docTypes[x.type]}</td><td>${recordBadge(x.status)}<small>${esc(x.sefazSt)} / ${esc(x.danfeSt)} / ${esc(x.tkSt)}</small>${x.error?`<small style="color:var(--red)">${esc(x.error)}</small>`:""}</td><td class="number">${x.no??"—"}</td><td class="amount">${x.no?money(x.amount):"—"}</td><td><div class="row-actions">${action("详情","record",x.id)}${x.key?action("XML","xml",x.id):""}${x.key?action("DANFE","danfe",x.id):""}${x.status==="upload_failed"?action("仅重传 XML","reupload-tk",x.id):""}${x.status==="failed"?action("重试开票","retry",x.id):""}${x.status==="pending_cancel"?action("取消/退票","cancel-nfe",x.id,"link danger"):""}${x.status==="ready"?action("模拟开票","issue",x.id):""}</div></td></tr>`;
+  }).join("");
   const filters=label("发票账号",select("account",accountOptions(),f.account))+label("店铺",select("shop",shopOptions(true),f.shop))
-    +label("状态",select("status",[["","全部状态"],...Object.entries(statuses).map(([key,[label]])=>[key,label])],f.status))
+    +label("状态",select("status",[["","全部状态"],["abnormal","全部异常（失败/回传失败/取消/待作废）"],...Object.entries(statuses).map(([key,[label]])=>[key,label])],f.status))
     +label("票据类型",select("type",[["","全部类型"],...Object.entries(docTypes)],f.type))+rangeInputs(f)
-    +label("订单查询",input("q",f.q,"search",'placeholder="订单号 / 平台包裹 ID / 发票号 / Access Key"'));
-  return heading("records","查询包裹开票、SEFAZ 授权与 TikTok 验票结果；在包裹库存锁定成功后、物流预报（Ship Package）前自动触发。",action("导出明细","export-records","","btn")+action("按月导出 XML","export-xml","","btn")+pin("C6","按月打包XML给会计报税"))
-    + `<div class="metrics">${metric("今日任务",relevant.length,"","","")}${metric("今日验票通过",byStatus("completed"),"main-metric",`通过率 ${rate}%`,"completed")}${metric("今日开票中",byStatus("processing"),"","","processing")}${metric("今日开票失败",byStatus("failed"),"problem","","failed")}</div>`
+    +label("订单查询",input("q",f.q,"search",'placeholder="订单号 / 平台包裹 ID / 目的州 / CFOP / Key"'));
+  return heading("records","统一记录常规转售、样品订单、开票失败、回传失败、已取消及待作废异常；SEFAZ 签发、DANFE 生成、TikTok 回传三态解耦，先验票再出面单。",action("导出 32 列发票台账","export-ledger","","btn")+action("按月导出 XML","export-xml","","btn")+pin("C6","按月打包XML给会计报税"))
+    + `<div class="metrics">${metric("今日任务",relevant.length,"","","")}${metric("今日验票通过",byStatus("completed"),"main-metric",`通过率 ${rate}%`,"completed")}${metric("开票 / 回传失败",allFailed,"problem","支持独立重试或仅重传 XML","failed")}${metric("取消 / 异常发票",allAbnormal,"warning",`含取消/待作废 ${allCanceled} 单 · 点击筛选`,"abnormal")}</div>`
     + filterBar("record-filter",filters)
-    + panel("开票结果"+pin("C1","锁库后触发与平台包裹ID防重开")+pin("C2","XML与DANFE区别")+pin("C4","预检与双语义重试"),wrap(columns,body)+`<div class="footnote">共 ${rows.length} 条记录${f.month?" · 月份 "+esc(f.month):""}${f.ncm?" · NCM "+esc(f.ncm):""}${f.archived?" · 已归档":""}</div>`,action(`批量重试（${state.checked.size}）`,"batch-retry","","btn"));
+    + panel("开票结果（三态解耦 · 含异常、回传失败与取消记录）"+pin("C1","平台包裹ID防重+明细行二次拦截")+pin("C2","XML与DANFE/面单分离")+pin("C4","三段独立重试与超时先查协议"),wrap(columns,body)+`<div class="footnote">共 ${rows.length} 条记录${f.month?" · 月份 "+esc(f.month):""}${f.ncm?" · NCM "+esc(f.ncm):""}${f.archived?" · 已归档":""}</div>`,action(`批量重试开票（${state.checked.size}）`,"batch-retry","","btn"));
 }
 function recordDrawer(id) {
   const x=state.records.find(v=>v.id===id);
   if(!x)return;
   const acc=account(x.account);
+  const dirLabel=acc&&x.destUf?(acc.uf===x.destUf?"同州":"跨州"):"—";
   state.mode="record";
   $("drawer-title").textContent="开票详情";
   $("drawer-subtitle").textContent=`${x.order} / ${x.pack}`;
   $("drawer-tabs").hidden=true;
-  const time=[["包裹库存锁定成功（预报前触发）",x.date+" 09:10","AWAITING_SHIPMENT 且 NEED_INVOICE · 非冷静期"]];
-  if(x.status==="failed")time.push(["开票预检 / 授权失败",x.date+" 09:12",x.error]);
-  if(x.status==="processing")time.push(["提交 Focus NFe",x.date+" 09:13","不传运费参数；等待 SEFAZ 授权或 TikTok 验票"]);
-  if(x.key)time.push(["SEFAZ 授权",x.date+" 09:14","已生成授权 XML"],["源文件归档",x.date+" 09:15","对象存储留存 ≥ 5 年"]);
-  if(x.status==="completed")time.push(["TikTok 验票通过",x.date+" 09:16","事件 36 / SUCCESS · 放行物流预报"]);
-  if(x.status==="returned"||x.status==="canceled")time.push([statuses[x.status][0],x.date+" 10:30",x.cancelReason||"报表按实际票据类别扣减"]);
-  const archive=x.key?panel("源文件与归档"+pin("C2","XML与DANFE区别与归档规范"),`<div class="body"><dl class="summary-list"><div><dt>Access Key</dt><dd class="number">${x.key} ${action("复制","copy-key",x.id)}</dd></div><div><dt>归档路径（演示）</dt><dd>${esc("demo://nfe/"+x.shop+"/"+x.ref)}</dd></div><div><dt>保留至</dt><dd>${Number(x.date.slice(0,4))+5}${x.date.slice(4)}</dd></div></dl><div class="actions spaced">${action("下载示例 XML","xml",x.id,"btn")}${action("DANFE A4","danfe",x.id,"btn")}${action("热敏 DANFE","thermal",x.id,"btn")}</div></div>`):"";
+  const time=[["包裹锁库成功（物流预报前触发）",x.date+" 09:10",`按买家地址识别目的州 ${x.destUf||"—"}（${dirLabel}），自动路由 CFOP ${x.cfop||"—"}`]];
+  if(x.status==="failed")time.push(["开票预检 / SEFAZ 拒签",x.date+" 09:12",x.error]);
+  if(x.status==="processing")time.push(["中台签名直连 SEFAZ (TLS 1.2)",x.date+" 09:13","yh-brazil-tax-api 提交 NFeAutorizacao4 (indSinc=1)，超时须查原 Key 协议"]);
+  if(x.key)time.push(["SEFAZ 授权通过 (cStat=100)",x.date+" 09:14",`已获 15 位授权号 nProt=${x.nProt||"—"} 并合成 nfeProc.xml`],["本地生成 DANFE 与归档",x.date+" 09:15","发票 XML 与物流面单分离存储，对象存储留存 ≥ 5 年"]);
+  if(x.status==="upload_failed")time.push(["TikTok XML 回传失败（原票有效）",x.date+" 09:16",x.error]);
+  if(x.status==="completed")time.push(["TikTok 验票通过（INVOICE_UPLOADED）",x.date+" 09:16","POST /fulfillment/202502/invoice/upload 成功 · 解锁物流面单与贴标"]);
+  if(x.status==="returned"||x.status==="canceled")time.push([statuses[x.status][0],x.date+" 10:30",x.cancelReason||"报表按原开票日期从有效移入取消"]);
+  const archive=x.key?panel("源文件与归档（发票与面单分离）"+pin("C2","XML、DANFE 与面单分离归档规范"),`<div class="body"><dl class="summary-list"><div><dt>Access Key（44位 chNFe）</dt><dd class="number">${x.key} ${action("复制","copy-key",x.id)}</dd></div><div><dt>SEFAZ 授权协议号（nProt）</dt><dd class="number">${esc(x.nProt||"—")}</dd></div><div><dt>归档路径（演示）</dt><dd>${esc("demo://nfe/"+x.shop+"/"+x.ref)}</dd></div><div><dt>保留至（法定 ≥ 5 年）</dt><dd>${Number(x.date.slice(0,4))+5}${x.date.slice(4)}</dd></div></dl><div class="actions spaced">${action("下载 nfeProc.xml","xml",x.id,"btn")}${action("DANFE A4","danfe",x.id,"btn")}${action("热敏 DANFE (100×150)","thermal",x.id,"btn")}</div></div>`):"";
   let next="";
-  if(x.status==="failed") next=action("修正数据后重开（新 ref）","retry",x.id,"btn primary");
-  else if(x.status==="processing") next=action("查原 ref 状态","query-ref",x.id,"btn")+action("模拟收到验票成功","verify",x.id,"btn primary");
-  else if(x.status==="ready") next=action("模拟开票","issue",x.id,"btn primary");
-  else if(x.status==="completed"&&x.type==="normal") next=action("24h 内取消发票","cancel-nfe",x.id,"btn danger")+action("发起退票（Devolução）","return-nfe",x.id,"btn")+pin("C5","取消与退票分流条件");
-  $("drawer-content").innerHTML=panel("开票信息"+pin("C3","状态机解耦与快照")+pin("C4","双语义重试"),`<div class="body"><dl class="summary-list"><div><dt>状态</dt><dd>${recordBadge(x.status)}</dd></div><div><dt>店铺 / 平台 shop_id</dt><dd>${esc(x.shop)} / <span class="number">${esc(x.shopId||"—")}</span></dd></div><div><dt>发票主体 / 唯一 CNPJ</dt><dd>${esc(acc?.name)} / <span class="number">${esc(acc?.cnpj)}</span></dd></div><div><dt>中介 CNPJ / 买家类型</dt><dd>同主体 CNPJ / 个人消费者（CPF）</dd></div><div><dt>发票号</dt><dd class="number">${x.no??"—"}</dd></div><div><dt>Focus ref</dt><dd class="number">${esc(x.ref)}</dd></div><div><dt>开票规则${["ready","failed"].includes(x.status)?"":"快照"}</dt><dd>${esc(x.snapshot)}（不传运费）</dd></div><div><dt>商品收入参考（含补贴） / 票面额</dt><dd>${money(x.paid)} / ${x.no?money(x.amount):"—"}</dd></div></dl>${next?`<div class="actions spaced">${next}</div>`:""}</div>`)
+  if(x.status==="failed") next=action("修正数据后重试开票","retry",x.id,"btn primary");
+  else if(x.status==="upload_failed") next=action("仅重传原 XML 至 TikTok","reupload-tk",x.id,"btn primary");
+  else if(x.status==="processing") next=action("查 SEFAZ 原 Key 状态","query-sefaz",x.id,"btn")+action("模拟收到验票成功","verify",x.id,"btn primary");
+  else if(x.status==="ready") next=action("模拟直连开票","issue",x.id,"btn primary");
+  else if((x.status==="completed"||x.status==="pending_cancel")&&(x.type==="normal"||x.type==="sample")) {
+    const canCancel = x.shipStage !== "in_transit";
+    next = (canCancel ? action("24h 内取消原票","cancel-nfe",x.id,"btn danger") : `<button type="button" class="btn" disabled title="包裹已出库/已揽收交运，巴西税法禁止作废原票">已交运不可取消</button>`)
+      + action("发起退票（Devolução）","return-nfe",x.id,"btn")
+      + pin("C5","三段式发运边界：未发运取消 vs 已交运退票");
+  }
+  $("drawer-content").innerHTML=panel("开票信息与规则快照"+pin("C3","三态解耦与规则快照")+pin("C4","包裹+明细行防重与超时查协议"),`<div class="body"><dl class="summary-list"><div><dt>三段独立状态</dt><dd>${recordBadge(x.status)} · ${esc(x.sefazSt)} / ${esc(x.danfeSt)} / ${esc(x.tkSt)}</dd></div><div><dt>店铺 / 平台 shop_id</dt><dd>${esc(x.shop)} / <span class="number">${esc(x.shopId||"—")}</span></dd></div><div><dt>发票主体 / CNPJ</dt><dd>${esc(acc?.name)} / <span class="number">${esc(acc?.cnpj)}</span></dd></div><div><dt>买家姓名 / 目的州 &amp; 邮编</dt><dd>${esc(x.buyerName||"—")} · <b>${esc(x.destUf||"—")}（${dirLabel}）</b> · CEP ${esc(x.destCep||"—")}</dd></div><div><dt>自动命中 CFOP / 统一 NCM</dt><dd class="number">CFOP ${esc(x.cfop||"—")} · NCM ${esc(x.ncm||"—")}</dd></div><div><dt>物流出仓状态</dt><dd>${esc(shipStages[x.shipStage]||"—")}</dd></div><div><dt>发票号（nNF） / 协议号（nProt）</dt><dd class="number">${x.no??"—"} / ${esc(x.nProt||"—")}</dd></div><div><dt>包裹防重主维度</dt><dd class="number">${esc(x.ref)}（最多 1 张有效正向票）</dd></div><div><dt>开票规则${["ready","failed"].includes(x.status)?"":"快照"}</dt><dd>${esc(x.snapshot)}</dd></div><div><dt>商品实付参考 / 实际票面额</dt><dd>${money(x.paid)} / <b>${x.no?money(x.amount):"—"}</b></dd></div></dl>${next?`<div class="actions spaced">${next}</div>`:""}</div>`)
     + panel("处理时间轴",`<div class="body"><ol class="timeline">${time.map(([label,t,note])=>`<li><strong>${esc(label)}</strong><small class="block">${t} · ${esc(note)}</small></li>`).join("")}</ol></div>`)
     + archive;
   if(!$("drawer").open)$("drawer").showModal();
 }
-const reportViews=[["shop","按店铺"],["company","按公司"],["month","按月度"],["ncm","按 NCM"]];
+const reportViews=[["date","日度汇总（9列）"],["ledger","发票明细台账（32列）"],["shop","按店铺"],["company","按公司"],["month","按月度"]];
+// 业务提供的日维度报表模板样本（2026-11-01 ~ 2026-11-30，复算确认：总订单量=有效+取消，总销售额=有效+取消，客单价=总销售额/客户数）
+const dailyReportSeed = [
+  ["2026-11-30",69,1455.68,67,1382.27,2,73.41,68,21.41],
+  ["2026-11-29",64,1374.76,64,1374.76,0,0,64,21.48],
+  ["2026-11-28",63,1236.21,61,1200.54,2,35.67,63,19.62],
+  ["2026-11-27",46,1016.02,44,966.79,2,49.23,46,22.09],
+  ["2026-11-26",45,944.12,41,863.59,4,80.53,45,20.98],
+  ["2026-11-25",80,3863.61,74,3226.02,6,637.59,79,48.91],
+  ["2026-11-24",67,2669.11,63,2253.86,4,415.25,66,40.44],
+  ["2026-11-23",69,1645.72,67,1603.04,2,42.68,67,24.56],
+  ["2026-11-22",68,1584.18,63,1283.51,5,300.67,68,23.3],
+  ["2026-11-21",55,1201.26,50,1081.17,5,120.09,55,21.84],
+  ["2026-11-20",29,781.28,24,658.18,5,123.1,29,26.94],
+  ["2026-11-19",87,2215.59,81,2092.26,6,123.33,83,26.69],
+  ["2026-11-18",82,1989.72,81,1971.87,1,17.85,72,27.64],
+  ["2026-11-17",46,1182.32,45,1154.83,1,27.49,46,25.7],
+  ["2026-11-16",52,1503.72,49,1452.79,3,50.93,51,29.48],
+  ["2026-11-15",52,1866.23,51,1454.65,1,411.58,52,35.89],
+  ["2026-11-14",48,1365.77,47,1341.58,1,24.19,47,29.06],
+  ["2026-11-13",42,1001.79,42,1001.79,0,0,42,23.85],
+  ["2026-11-12",34,848.28,34,848.28,0,0,34,24.95],
+  ["2026-11-11",39,1025.5,35,922.53,4,102.97,39,26.29],
+  ["2026-11-10",72,1994.33,70,1907.59,2,86.74,72,27.7],
+  ["2026-11-09",122,3171.33,116,2989.06,6,182.27,122,25.99],
+  ["2026-11-08",196,4869.86,186,4622.01,10,247.85,194,25.1],
+  ["2026-11-07",113,2825.1,109,2701.7,4,123.4,113,25],
+  ["2026-11-06",43,986.04,42,947.21,1,38.83,43,22.93],
+  ["2026-11-05",28,672.88,26,620.09,2,52.79,28,24.03],
+  ["2026-11-04",31,790.18,28,715.46,3,74.72,31,25.49],
+  ["2026-11-03",59,1488.54,58,1465.74,1,22.8,59,25.23],
+  ["2026-11-02",73,1716.12,72,1691.13,1,24.99,73,23.51],
+  ["2026-11-01",110,2763.7,106,2604.23,4,159.47,110,25.12]
+].map(([id,totalOrders,totalSales,validOrders,validSales,cancelOrders,cancelSales,customers,aov])=>({id,totalOrders,totalSales,validOrders,validSales,cancelOrders,cancelSales,customers,aov}));
+const cleanNum = v => Number(cents(v)).toString();
 function sourceReport() {return matchRecords(state.report).filter(x=>x.key);}
-function totals(rows) {
-  const sum={gross:0,returned:0,canceled:0,paid:0,count:0,net:0};
-  for(const x of rows) {
-    if(x.type==="normal"){sum.gross+=x.amount;sum.paid+=x.paid;sum.count++;}
-    else sum[x.type]+=x.amount;
+function sumReportMetrics(list) {
+  const s={totalOrders:0,totalSales:0,validOrders:0,validSales:0,cancelOrders:0,cancelSales:0,customers:0,aov:0};
+  for(const x of list){
+    s.totalOrders+=x.totalOrders; s.totalSales=cents(s.totalSales+x.totalSales);
+    s.validOrders+=x.validOrders; s.validSales=cents(s.validSales+x.validSales);
+    s.cancelOrders+=x.cancelOrders; s.cancelSales=cents(s.cancelSales+x.cancelSales);
+    s.customers+=x.customers;
   }
-  sum.net=cents(sum.gross-sum.returned-sum.canceled);
-  return sum;
+  s.aov=s.customers?cents(s.totalSales/s.customers):0;
+  return s;
 }
-function reportGroups(rows,view) {
+function recordGroupMetrics(rows) {
+  let totalOrders=0, totalSales=0, cancelOrders=0, cancelSales=0;
+  const buyers=new Set();
+  for(const x of rows){
+    if(x.type==="normal"){
+      totalOrders++; totalSales=cents(totalSales+x.amount);
+      buyers.add(x.order);
+    } else if(x.type==="canceled"||x.type==="returned"){
+      cancelOrders++; cancelSales=cents(cancelSales+x.amount);
+    }
+  }
+  const validOrders=Math.max(0,totalOrders-cancelOrders);
+  const validSales=cents(totalSales-cancelSales);
+  const customers=buyers.size;
+  return {totalOrders,totalSales,validOrders,validSales,cancelOrders,cancelSales,customers,aov:customers?cents(totalSales/customers):0};
+}
+function reportGroups(f) {
+  if(f.view==="date"){
+    const scale=(f.account||f.shop)?0.45:1;
+    return dailyReportSeed
+      .filter(d=>(!f.start||d.id>=f.start)&&(!f.end||d.id<=f.end))
+      .map(d=>{
+        if(scale===1)return d;
+        const cancelOrders=Math.round(d.cancelOrders*scale);
+        const validOrders=Math.max(1,Math.round(d.validOrders*scale));
+        const totalOrders=validOrders+cancelOrders;
+        const cancelSales=cents(d.cancelSales*scale);
+        const validSales=cents(d.validSales*scale);
+        const totalSales=cents(validSales+cancelSales);
+        const customers=Math.max(1,Math.min(totalOrders,Math.round(d.customers*scale)));
+        return {id:d.id,totalOrders,totalSales,validOrders,validSales,cancelOrders,cancelSales,customers,aov:cents(totalSales/customers)};
+      });
+  }
+  const rows=sourceReport();
   const groups=new Map();
-  for(const x of rows) {
-    const id={shop:x.shop,company:x.account,month:x.date.slice(0,7),ncm:x.ncm}[view];
+  for(const x of rows){
+    const id={shop:x.shop,company:x.account,month:x.date.slice(0,7),ncm:x.ncm}[f.view];
     if(!groups.has(id))groups.set(id,[]);
     groups.get(id).push(x);
   }
-  return [...groups].map(([id,rows])=>({id,rows,...totals(rows)})).sort((a,b)=>view==="month"?b.id.localeCompare(a.id):b.net-a.net);
+  return [...groups].map(([id,list])=>({id,rows:list,...recordGroupMetrics(list)})).sort((a,b)=>f.view==="month"?b.id.localeCompare(a.id):b.validSales-a.validSales);
 }
 function reportGroupName(group,view) {
   return view==="company"?(account(group.id)?.name||group.id):group.id;
 }
+const ledgerHeaders32 = ["发票账号","公司备注","CNPJ","序列号","发票号","动作","订单号","平台订单号","店铺名称","Key","类型","CFOP","客户","目的地","邮编","计税金额","Base ICMS","Vlr.ICMS","Base ST","Vlr.ST","Vlr.FCP-ST","Valr.IPI","Vlr.IPIDev.","Vlr.PIS","Vlr.COFINS","Vlr.Seguro","Vlr.Outros","Vlr.Desconto","Vlr.Frete","状态","日期","备注"];
+function buildLedgerRows(list) {
+  return list.filter(x=>x.key).map(x=>{
+    const acc=account(x.account);
+    const cnpjRaw=normalizeCnpj(acc?.cnpj||"");
+    const act=x.type==="returned"?"入库":"出库";
+    const statusTxt=x.status==="canceled"?"已取消":x.status==="returned"?"已退票":"已开票";
+    return [
+      acc?.name?.replace("（示例）","")||"", "", cnpjRaw, acc?.series??20, x.no, act,
+      `YH${x.id.toUpperCase()}`, x.order, x.shop, x.key, x.type==="sample"?"sample":"normal",
+      x.cfop||"6108", x.buyerName||"—", x.destUf||"SP", x.destCep||"", cleanNum(x.amount),
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, statusTxt, `${x.date} 09:15:00`, x.cancelReason||""
+    ];
+  });
+}
 function renderReports() {
-  const f=state.report, rows=sourceReport(), sum=totals(rows), groups=reportGroups(rows,f.view);
+  const f=state.report;
+  const topActions = action("导出日度汇总（9列模板）","export-report","","btn primary") + action("导出发票台账（32列模板）","export-ledger","","btn");
+  if(f.view==="ledger"){
+    const filtered = state.records.filter(x=>x.key&&(!f.account||x.account===f.account)&&(!f.shop||x.shop===f.shop)&&(!f.start||x.date>=f.start)&&(!f.end||x.date<=f.end));
+    const totalAmt = cents(filtered.reduce((a,b)=>a+b.amount,0));
+    const ledgerBody = filtered.map(x=>{
+      const acc=account(x.account);
+      return `<tr><td>${esc(acc?.name?.replace("（示例）",""))}<small class="number">${esc(normalizeCnpj(acc?.cnpj))}</small></td><td class="number">${acc?.series??20} / ${x.no}</td><td>${x.type==="returned"?"入库":"出库"}</td><td><strong class="number">${esc(x.order)}</strong><small>${esc(x.shop)}</small></td><td class="number" title="${esc(x.key)}">${esc(x.key.slice(0,12))}…${esc(x.key.slice(-6))}</td><td class="number">${esc(x.cfop||"—")}</td><td>${esc(x.buyerName||"—")}<small>${esc(x.destUf||"—")} · CEP ${esc(x.destCep||"—")}</small></td><td class="amount"><strong>${money(x.amount)}</strong></td><td class="amount">0.00 / 0.00</td><td>${recordBadge(x.status)}</td><td class="number">${x.date}</td></tr>`;
+    }).join("");
+    return heading("reports","支持业务双导出模板：① 9 列平台日度经营汇总（对齐 56主体TK/虾皮数据）；② 32 列主体发票明细台账（对齐 56主体发票）。页面按筛选条件即时导出。",topActions)
+      + filterBar("report-filter",`<div class="tabs" aria-label="快捷日期">${[["last_month","上月(2026-11)"],["month","本月"],["year","今年"],["last","去年"]].map(([k,v])=>`<button type="button" data-act="report-period" data-id="${k}" aria-selected="${f.period===k}">${v}</button>`).join("")}</div>`+rangeInputs(f)+label("发票账号",select("account",accountOptions(),f.account))+label("店铺",select("shop",shopOptions(true),f.shop)))
+      + `<div class="metrics">${metric("已归档发票数",filtered.length,"main-metric","含正向/样品/取消/退票")}${metric("计税金额合计（BRL）",money(totalAmt),"","对应 32 列模板「计税金额」")}${metric("同州 / 跨州分布",`${filtered.filter(x=>x.destUf===account(x.account)?.uf).length} / ${filtered.filter(x=>x.destUf!==account(x.account)?.uf).length}`,"","按买家目的地 UF 统计")}${metric("导出模板字段数","32 列","warning","与 56主体发票.xlsx 一字不差")}</div>`
+      + panel("发票明细台账（预览核心列 · 点击右上角导出完整 32 列）"+pin("D2","双模板页面即时导出：9列汇总 + 32列明细台账"),wrap(["发票账号 / CNPJ","序列号 / 票号","动作","平台订单号 / 店铺","44位 Key（文本）","CFOP","客户 / 目的地·邮编","计税金额","ICMS / PIS·COFINS","状态","日期"],ledgerBody)
+        + `<div class="footnote">完整 32 列导出表头：<code>${ledgerHeaders32.join(" | ")}</code>（44 位 Key、18 位平台订单号、CNPJ 与邮编均按文本格式导出防科学计数失真）。</div>`,`<div class="tabs" aria-label="报表维度">${reportViews.map(([key,name])=>`<button type="button" data-act="report-view" data-id="${key}" aria-selected="${f.view===key}">${name}</button>`).join("")}</div>`);
+  }
+  const groups=reportGroups(f), sum=sumReportMetrics(groups);
   const useShop=f.view==="shop";
-  const dataCells=x=>`<td class="amount">${x.count}</td><td class="amount">${money(x.paid)}</td><td class="amount">${money(x.gross)}</td><td class="amount">${money(x.returned)}</td><td class="amount">${money(x.canceled)}</td><td class="amount"><strong>${money(x.net)}</strong></td>`;
+  const dimHeader={date:"日期",shop:"店铺 / CNPJ",company:"发票账号 / CNPJ",month:"开票月份"}[f.view];
+  const dataCells=x=>`<td class="amount">${x.totalOrders}</td><td class="amount">${money(x.totalSales)}</td><td class="amount">${x.validOrders}</td><td class="amount"><strong>${money(x.validSales)}</strong></td><td class="amount">${x.cancelOrders}</td><td class="amount">${money(x.cancelSales)}</td><td class="amount">${x.customers}</td><td class="amount">${money(x.aov)}</td>`;
   const body=groups.length?`<tr class="total"><td>汇总</td>${useShop?"<td>—</td>":""}${dataCells(sum)}<td></td></tr>`
-    + groups.map(g=>`<tr><td><strong>${esc(reportGroupName(g,f.view))}</strong>${f.view==="company"?`<small>${esc(account(g.id)?.cnpj)}</small>`:useShop?`<small>${esc(account(g.rows[0].account)?.cnpj)}</small>`:""}</td>${useShop?`<td>${esc(ruleName(state.rules.find(r=>r.shop===g.id)))}</td>`:""}${dataCells(g)}<td>${action("查看明细","report-drill",g.id)}</td></tr>`).join(""):"";
-  const max=Math.max(1,...groups.map(g=>Math.abs(g.net)));
-  const chart=groups.slice(0,8).map(g=>`<div class="chart-row"><span class="truncate" title="${esc(reportGroupName(g,f.view))}">${esc(reportGroupName(g,f.view))}</span><div class="chart-track"><i class="${g.net<0?"negative":""}" style="width:${Math.abs(g.net)/max*100}%"></i></div><span class="number">${money(g.net)}</span></div>`).join("");
-  return heading("reports","按开票日期查看正向开票、退票、取消及净额（商品收入参考口径含平台补贴，不含运费）。",action("导出汇总","export-report","","btn primary"))
-    + filterBar("report-filter",`<div class="tabs" aria-label="快捷日期">${[["last","去年"],["year","今年"],["month","本月"]].map(([k,v])=>`<button type="button" data-act="report-period" data-id="${k}" aria-selected="${f.period===k}">${v}</button>`).join("")}</div>`+rangeInputs(f)+label("发票账号",select("account",accountOptions(),f.account)))
-    + `<div class="metrics">${metric("发票总额（净额）",money(sum.net),"main-metric")}${metric("正向开票金额",money(sum.gross))}${metric("退票金额",money(sum.returned),"warning")}${metric("取消金额",money(sum.canceled),"problem")}</div>`
-    + panel("发票汇总"+pin("D1","净额复算口径与剔除规则")+pin("D2","钻取明细与CSV大ID防丢精度"),wrap([f.view==="company"?"发票账号 / CNPJ":f.view==="month"?"开票月份":f.view==="ncm"?"NCM":"店铺 / CNPJ",...(useShop?["当前店铺规则"]:[]),"正向票数","商品收入参考","开票金额","退票金额","取消金额","净额","操作"],body)
-      + `<div class="footnote">${esc(f.start||"不限")} 至 ${esc(f.end||"不限")} · 共 ${groups.length} 个汇总项</div>`,`<div class="tabs" aria-label="报表维度">${reportViews.map(([key,name])=>`<button type="button" data-act="report-view" data-id="${key}" aria-selected="${f.view===key}">${name}</button>`).join("")}</div>`)
-    + (chart?panel("发票净额",`<div class="body chart">${chart}</div>`):"");
+    + groups.map(g=>`<tr><td><strong class="${f.view==="date"||f.view==="month"?"number":""}">${esc(reportGroupName(g,f.view))}</strong>${f.view==="company"?`<small>${esc(account(g.id)?.cnpj)}</small>`:useShop&&g.rows?.[0]?`<small>${esc(account(g.rows[0].account)?.cnpj)}</small>`:""}</td>${useShop?`<td>${esc(ruleName(state.rules.find(r=>r.shop===g.id)))}</td>`:""}${dataCells(g)}<td>${action("查看明细","report-drill",g.id)}</td></tr>`).join(""):"";
+  const max=Math.max(1,...groups.map(g=>Math.abs(g.validSales)));
+  const chart=groups.slice(0,10).map(g=>`<div class="chart-row"><span class="truncate" title="${esc(reportGroupName(g,f.view))}">${esc(reportGroupName(g,f.view))}</span><div class="chart-track"><i class="${g.validSales<0?"negative":""}" style="width:${Math.abs(g.validSales)/max*100}%"></i></div><span class="number">${money(g.validSales)}</span></div>`).join("");
+  return heading("reports","支持业务双导出模板：① 9 列平台日度经营汇总（对齐 56主体TK/虾皮数据）；② 32 列主体发票明细台账（对齐 56主体发票）。页面按筛选条件即时导出。",topActions)
+    + filterBar("report-filter",`<div class="tabs" aria-label="快捷日期">${[["last_month","上月(2026-11)"],["month","本月"],["year","今年"],["last","去年"]].map(([k,v])=>`<button type="button" data-act="report-period" data-id="${k}" aria-selected="${f.period===k}">${v}</button>`).join("")}</div>`+rangeInputs(f)+label("发票账号",select("account",accountOptions(),f.account))+label("店铺",select("shop",shopOptions(true),f.shop)))
+    + `<div class="metrics">${metric("有效销售额（票面额）",money(sum.validSales),"main-metric",`有效订单量 ${sum.validOrders} 单`)}${metric("总销售额（票面额）",money(sum.totalSales),"",`总订单量 ${sum.totalOrders} 单`)}${metric("取消订单销售额",money(sum.cancelSales),"problem",`取消订单量 ${sum.cancelOrders} 单`)}${metric("客单价",money(sum.aov),"warning",`客户数 ${sum.customers} · 总销售额 / 客户数`)}</div>`
+    + panel("发票与销售汇总"+pin("D1","9列日度汇总复算与跨日取消口径")+pin("D2","双模板页面即时导出：9列汇总 + 32列明细台账"),wrap([dimHeader,...(useShop?["当前店铺规则"]:[]),"总订单量","总销售额","有效订单量","有效销售额","取消订单量","取消订单销售额","客户数","客单价","操作"],body)
+      + `<div class="footnote">${esc(f.start||"不限")} 至 ${esc(f.end||"不限")} · 共 ${groups.length} 行 · 已确认口径：金额取实际开票面额（BRL），跨日/跨月取消归回原开票日从有效移入取消，总 = 有效 + 取消，客单价 = 总销售额 ÷ 客户数</div>`,`<div class="tabs" aria-label="报表维度">${reportViews.map(([key,name])=>`<button type="button" data-act="report-view" data-id="${key}" aria-selected="${f.view===key}">${name}</button>`).join("")}</div>`)
+    + (chart?panel("有效销售额趋势 / 对比",`<div class="body chart">${chart}</div>`):"");
 }
 const formData = form => Object.fromEntries(new FormData(form));
 const checkInput=(name,on,label)=>`<label class="check"><input type="checkbox" name="${name}"${checked(on)}>${label}</label>`;
@@ -389,29 +537,28 @@ function fail(message) {
   $("modal-error").hidden=false;
   return false;
 }
+function normalizeCnpj(value) {
+  return String(value || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+}
 function cnpjValid(value) {
-  const digits=value.replace(/[^0-9]/g,"");
-  if(digits.length!==14||new Set(digits).size===1)return false;
-  const digit=(length,weights)=>{
-    const remainder=[...digits.slice(0,length)].reduce((sum,n,i)=>sum+Number(n)*weights[i],0)%11;
-    return remainder<2?0:11-remainder;
-  };
-  return digit(12,[5,4,3,2,9,8,7,6,5,4,3,2])===Number(digits[12])&&digit(13,[6,5,4,3,2,9,8,7,6,5,4,3,2])===Number(digits[13]);
+  // 兼容巴西 2026-07-01 启用的字母+数字混合型 14 位 CNPJ（去除分隔符后严格 14 位且不全相同）
+  const code = normalizeCnpj(value);
+  return /^[A-Z0-9]{14}$/.test(code) && new Set(code).size > 1;
 }
 function certificateValid(file) {return file?.size>0&&/\.(pfx|p12)$/i.test(file.name);}
 function addAccount() {
-  modal("添加发票账号",`<p class="callout">公司详细地址与邮箱在 Focus 后台企业档案维护，ERP 仅需配置开票州 UF（用于同/跨州 CFOP 判断）；正式环境上传 A1 证书后自动解析到期日。</p><div class="form-grid dialog-grid spaced">${field("公司名称",input("name","","text","required"),"",true)}${field("开票 CNPJ",input("cnpj","","text",'placeholder="00.000.000/0000-00" required'),"",true)}${field("税制 CRT",select("crt",["Simples Nacional","Simples Nacional（超限额）","Regime Normal"].map(v=>[v,v]),"Simples Nacional","required"),"",true)}${field("州税号 IE",input("ie","","text","required"),"",true)}${field("开票州 UF",select("uf",ufOptions,"SP","required"),"",true)}${field("Focus 环境",select("env",[["沙箱","沙箱"],["生产","生产"]],"沙箱"),"",true)}${field("A1 证书",fileInput,"",true)}${field("A1 密码",input("password","","password",'required autocomplete="new-password"'),"",true)}${field("Focus API Token",input("token","","password",'required autocomplete="off"'),"wide",true)}</div>`,d=>{
+  modal("添加发票账号（直连 SEFAZ）",`<p class="callout">支持 14 位字母+数字混合 CNPJ；上传 A1 证书并输入密码后，后端自动解析证书到期日并直连对应州 SEFAZ（<code>CadConsultaCadastro4</code>）核验开票资质、自动反填官方注册地址与税制（测试/生产环境由后端部署配置自动控制）。</p><div class="form-grid dialog-grid spaced">${field("公司名称",input("name","","text","required"),"",true)}${field("开票 CNPJ（14位字母数字）",input("cnpj","","text",'placeholder="14位，支持字母+数字如 12.ABC.678/0001-95" required'),"",true)}${field("税制 CRT",select("crt",["Simples Nacional","Simples Nacional（超限额）","Regime Normal"].map(v=>[v,v]),"Simples Nacional","required"),"",true)}${field("州税号 IE",input("ie","","text","required"),"",true)}${field("开票州 UF",select("uf",ufOptions,"SP","required"),"",true)}${field("邮编 CEP（8位）",input("cep","","text",'placeholder="如 03035130（校验时可自动反填）" maxlength="8"'))}${field("A1 证书",fileInput,"",true)}${field("A1 密码",input("password","","password",'required autocomplete="new-password"'),"",true)}${field("城市 / IBGE 码",input("city","","text",'placeholder="如 SAO PAULO（校验时可自动反填）"'))}${field("社区",input("district","","text",'placeholder="如 PARI"'))}${field("街道地址",input("street","","text",'placeholder="如 RUA FREI PACIFICO WAGNER"'),"wide")}${field("门牌号",input("number","","text",'placeholder="如 93"'))}</div>`,d=>{
     if(!d.name.trim())return fail("请输入公司名称。");
-    if(!cnpjValid(d.cnpj))return fail("请输入通过校验的 14 位示例 CNPJ。");
-    if(state.accounts.some(a=>a.cnpj.replace(/\D/g,"")===d.cnpj.replace(/\D/g,"")))return fail("该 CNPJ 已存在。");
+    if(!cnpjValid(d.cnpj))return fail("请输入合法的 14 位 CNPJ（支持字母+数字混合，去除分隔符后须为 14 位）。");
+    if(state.accounts.some(a=>normalizeCnpj(a.cnpj)===normalizeCnpj(d.cnpj)))return fail("该 CNPJ 已存在。");
     if(!certificateValid(d.certificate))return fail("请选择有效的 .pfx 或 .p12 示例文件。");
-    const row={id:uid("a"),name:d.name.trim(),cnpj:d.cnpj,ie:d.ie.trim(),crt:d.crt,kind:"总部（Matriz）",uf:d.uf||"SP",env:d.env,series:1,next:1,expiry:"2027-12-01",cert:d.certificate.name,status:"待校验"};
-    state.accounts.push(row); render(); toast("已添加发票账号（已模拟解析证书到期日 2027-12-01）。");
+    const row={id:uid("a"),name:d.name.trim(),cnpj:d.cnpj.trim().toUpperCase(),ie:d.ie.trim(),crt:d.crt,kind:"总部（Matriz）",uf:d.uf||"SP",cep:(d.cep||"03035130").trim(),city:(d.city||"SAO PAULO").trim(),ibge:"3550308",street:(d.street||"RUA FREI PACIFICO WAGNER").trim(),number:(d.number||"93").trim(),district:(d.district||"PARI").trim(),series:1,next:1,expiry:"2027-12-01",cert:d.certificate.name,status:"待校验"};
+    state.accounts.push(row); render(); toast("已添加发票账号（已模拟解析证书到期日，点击设置可直连 SEFAZ 核验资质）。");
   },"添加账号");
 }
 function replaceCert(id) {
   const x=account(id);
-  modal("更换 A1 证书",`<p class="callout">上传证书并输入密码后，后端自动解析证书有效期（notAfter）并同步 Focus 企业档案。</p><div class="form-grid dialog-grid spaced">${field("A1 证书",fileInput,"wide",true)}${field("A1 密码",input("password","","password",'required autocomplete="new-password"'),"wide",true)}</div>`,d=>{
+  modal("更换 A1 证书",`<p class="callout">上传证书并输入密码后，后端自动解析证书有效期（notAfter）、加密存入私有对象存储并热加载至 <code>yh-brazil-tax-api</code>。</p><div class="form-grid dialog-grid spaced">${field("A1 证书",fileInput,"wide",true)}${field("A1 密码",input("password","","password",'required autocomplete="new-password"'),"wide",true)}</div>`,d=>{
     if(!certificateValid(d.certificate))return fail("请选择有效的 .pfx 或 .p12 示例文件。");
     x.cert=d.certificate.name; x.expiry="2027-12-01";
     render();accountDrawer(id,"cert");toast("已更新证书并自动解析到期日：2027-12-01。");
@@ -419,39 +566,66 @@ function replaceCert(id) {
 }
 function editRule(id) {
   const existing=state.rules.find(r=>r.id===id);
-  const r=existing??{account:account(id)?.id||state.accounts[0]?.id,shop:"",shopId:"",basis:"revenue",pct:100};
+  const r=existing??{account:account(id)?.id||state.accounts[0]?.id,shop:"",shopId:"",enableNormal:true,enableSample:true,pct:100,deductSellerDiscount:true,deductPlatformDiscount:true,includeFreight:false,corpFullPrice:false,statePctEnabled:false,statePctMap:""};
   const boundShops=new Set(state.rules.filter(x=>x!==existing).map(x=>x.shop));
   const shopChoices=[["","选择已授权 TikTok 巴西店铺"],...authorizedShops.filter(s=>!boundShops.has(s.alias)||s.alias===r.shop).map(s=>[s.alias,`${s.alias}（${s.name} · ${s.shopId}）`])];
-  modal(existing?"编辑店铺开票规则":"绑定店铺",`<div class="form-grid dialog-grid">${field("发票账号",select("account",[["","选择账号"],...accountOptions().slice(1)],r.account,"required"),"",true)}${field("授权店铺（TikTok BR）",select("shop",shopChoices,r.shop,"required"),"",true,"绑定后自动取平台 shop_id 作为 id_intermediario")}${field("开票基数",select("basis",baseOptions,r.basis),"",true)}${field("开票比例（%）",input("pct",r.basis==="full"?100:r.pct,"number",`min=0.01 max=100 step=0.01 required${r.basis==="full"?" readonly":""}`),"",true)}</div><div class="callout spaced"><b>已确认开票口径：</b>① 订单商品收入基数<b>含平台补贴</b>（sale_price + platform_discount）；② 系统 SKU 采购成本自动按系统汇率由 CNY 换算为 BRL，任一 SKU 成本缺失或为 0 时阻断开票；③ 全部按个人买家（CPF）开具，<b>不传运费参数</b>；④ 已提交单据锁定规则快照。</div>`,d=>{
+  const content = `<div class="form-grid dialog-grid">`
+    + field("发票账号",select("account",[["","选择账号"],...accountOptions().slice(1)],r.account,"required"),"",true)
+    + field("授权店铺（TikTok BR）",select("shop",shopChoices,r.shop,"required"),"",true,"绑定后自动取平台 shop_id 写入 infIntermed")
+    + field("开票比例（% · 1~100）",input("pct",r.pct,"number","min=0.01 max=100 step=0.01 required"),"",true,"支持按比例开票（如 10% 或 100%）")
+    + `</div>`
+    + `<div class="section-sub">支持自动开票的订单类型（按 TikTok is_sample_order 自动匹配对应税模）</div>`
+    + `<div class="form-line spaced">${checkInput("enableNormal",r.enableNormal,"常规转售（命中常规转售税模：同州 5102 / 跨州自然人 6108 / 法人 6102）")}${checkInput("enableSample",r.enableSample,"样品订单（命中样品税模：CSOSN 400 · 同州 5910 / 跨州 6910 · 0元兜底 R$ 0,01）")}</div>`
+    + `<div class="section-sub">开票金额计算按钮（由用户配置决定，修改仅向后生效）</div>`
+    + `<div class="form-line spaced">${checkInput("deductSellerDiscount",r.deductSellerDiscount,"扣减卖家折扣（seller_discount）")}${checkInput("deductPlatformDiscount",r.deductPlatformDiscount,"扣减平台折扣（platform_discount）")}${checkInput("includeFreight",r.includeFreight,"计入买家运费（shipping_fee，原额写入 vFrete）")}</div>`
+    + `<div class="section-sub">高级规则（可选 · 默认关闭 · 高级规则优先于上方默认比例）</div>`
+    + `<div class="form-line spaced">${checkInput("corpFullPrice",r.corpFullPrice,"买家为公司主体（CNPJ）时按 100% 全额开票")}${checkInput("statePctEnabled",r.statePctEnabled,"按买家收货所在州（UF）单独设置开票比例")}</div>`
+    + `<div class="spaced">${field("分州开票比例配置（格式：州码:比例，逗号分隔）",input("statePctMap",r.statePctMap||"","text",'placeholder="例：SP:100,RJ:10（仅勾选上方分州规则时生效，未列出的州走默认比例）"'))}</div>`
+    + `<div class="callout spaced"><b>精确算式（已定稿）：</b>商品基数 = 商品原价 -（若开）卖家折扣 -（若开）平台折扣 → 乘以「开票比例」直接写入 <code>vUnCom/vProd</code>（单行最低兜底 <code>R$ 0,01</code>，<code>vDesc=0</code>）；若开「计入运费」则实付运费原额写入 <code>vFrete</code>（不打折）。所有单据提交后锁定规则快照。</div>`;
+  modal(existing?"编辑店铺开票规则":"绑定店铺",content,(d,fd)=>{
     const shop=d.shop.trim();
     if(!shop)return fail("请选择已授权的 TikTok 巴西店铺。");
     if(state.rules.some(x=>x.shop===shop&&x!==existing))return fail("该店铺已经绑定发票账号。");
-    const pct=d.basis==="full"?100:Number(d.pct);
+    const enableNormal=fd.has("enableNormal"), enableSample=fd.has("enableSample");
+    if(!enableNormal&&!enableSample)return fail("请至少勾选一种开票订单类型（常规转售或样品订单）。");
+    const pct=Number(d.pct);
     if(!(pct>0&&pct<=100))return fail("开票比例须在 0.01 到 100 之间。");
+    const statePctEnabled=fd.has("statePctEnabled");
+    const statePctMap=(d.statePctMap||"").trim().toUpperCase();
+    if(statePctEnabled&&!statePctMap)return fail("开启按买家所在州设比例时，请填写分州比例（如 SP:100,RJ:10）。");
     const foundShop=authorizedShops.find(s=>s.alias===shop);
-    const next={...r,id:existing?.id||uid("r"),account:d.account,shop,shopId:foundShop?.shopId||r.shopId||"",basis:d.basis,pct};
+    const next={...r,id:existing?.id||uid("r"),account:d.account,shop,shopId:foundShop?.shopId||r.shopId||"",enableNormal,enableSample,pct,deductSellerDiscount:fd.has("deductSellerDiscount"),deductPlatformDiscount:fd.has("deductPlatformDiscount"),includeFreight:fd.has("includeFreight"),corpFullPrice:fd.has("corpFullPrice"),statePctEnabled,statePctMap};
     if(existing)Object.assign(existing,next); else state.rules.push(next);
     state.ruleId=next.id;render();
     if($("drawer").open&&state.mode==="account")accountDrawer(state.accountId,"shops");
-    toast("已保存店铺开票规则。");
+    toast("已保存店铺开票规则（仅对新触发任务生效）。");
   });
 }
 function cancelOrReturn(id,mode) {
   const x=record(id);
   const isCancel=mode==="cancel";
-  modal(isCancel?"取消已授权发票（24h 内）":"发起退票（Devolução）",
-    `<div class="callout ${isCancel?"warn":""}">${isCancel?"SEFAZ 要求取消原因不少于 15 个字符，且仅限发票授权后 24 小时内、仓库出库前操作。":"超 24 小时或已发货退货须开具反向退货 NF-e（tipo_documento=0, finalidade_emissao=4），自动引用原 44 位 Access Key。"}</div><div class="spaced">${field(isCancel?"取消原因（justificativa，≥ 15 字符）":"退票说明",`<textarea name="reason" required minlength="15" placeholder="${isCancel?"例：Cancelamento solicitado pelo comprador antes do envio da mercadoria":"例：Devolução de mercadoria referente à NF-e autorizada"}"></textarea>`,"",true)}</div>`,
-    d=>{
+  if(isCancel && x.shipStage==="in_transit") {
+    toast("该包裹已出库/已揽收交运，巴西税法禁止作废原票，请改走「发起退票（Devolução）」。");
+    return;
+  }
+  const needConfirmInWh = isCancel && x.shipStage==="awaiting_collection";
+  modal(isCancel?"取消已授权发票（24h 内 · 未实际发运）":"发起退票（Devolução）",
+    `<div class="callout ${isCancel?"warn":""}">${isCancel?"巴西税法规定：仅限授权后 <b>24 小时内且包裹尚未实际离仓发运</b> 可直接调用 SEFAZ Cancelamento (110111) 作废原票；取消原因须不少于 15 个字符。":"已出库交运或超 24 小时须开具反向退货入库 NF-e（tpNF=0, finNFe=4, CFOP 1202/2202），自动引用原 44 位 Access Key，无需上传 TikTok。"}</div>`
+    + (needConfirmInWh?`<div class="callout danger spaced">${checkInput("confirmInWh",false,"<b>强制二次确认：</b>该包裹已打面单（待揽收），我已与仓库核实包裹仍在仓内、尚未交付快递交运")}</div>`:"")
+    + `<div class="spaced">${field(isCancel?"取消原因（justificativa，≥ 15 字符）":"退票说明",`<textarea name="reason" required minlength="15" placeholder="${isCancel?"例：Cancelamento solicitado pelo comprador antes do envio da mercadoria":"例：Devolucao de mercadoria referente a NF-e autorizada"}"></textarea>`,"",true)}</div>`,
+    (d,fd)=>{
+      if(needConfirmInWh && !fd.has("confirmInWh"))return fail("请先核实包裹仍在仓内未交运，并勾选二次确认框。");
       if(d.reason.trim().length<15)return fail("原因说明不得少于 15 个字符（SEFAZ 规范要求）。");
       const newRec={
         ...x, id:uid("s"), date:today, type:isCancel?"canceled":"returned", status:isCancel?"canceled":"returned",
-        paid:0, snapshot:isCancel?"原票 24h 内取消":"引用原票（Devolução）", cancelReason:d.reason.trim(),
-        ref:`${x.ref}_${isCancel?"CANC":"DEV"}`, no:isCancel?x.no:(9100+state.records.length)
+        sefazSt:isCancel?"已作废(135)":"已授权(100)", danfeSt:"已生成", tkSt:isCancel?"已解绑":"无需回传",
+        paid:0, snapshot:isCancel?"原票 24h 内未出仓作废":"引用原票（Devolução）", cancelReason:d.reason.trim(),
+        ref:`${x.ref}_${isCancel?"CANC":"DEV"}`, no:isCancel?x.no:(9100+state.records.length), cfop:isCancel?x.cfop:(x.destUf===account(x.account)?.uf?"1202":"2202")
       };
       state.records.unshift(newRec);
       render(); recordDrawer(newRec.id);
-      toast(isCancel?"已模拟提交 SEFAZ 取消发票。":"已模拟开具退货 NF-e（Devolução）。");
-    }, isCancel?"确认取消发票":"确认开具退票");
+      toast(isCancel?"已模拟提交 SEFAZ 取消发票（cStat=135）。":"已模拟开具退货入库 NF-e（Devolução）。");
+    }, isCancel?"确认取消原票":"确认开具退票");
 }
 function csv(filename,headers,rows) {
   const value=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
@@ -498,16 +672,16 @@ function transition(ids,from) {
   for(const x of eligible){
     const rule=state.rules.find(r=>r.shop===x.shop);
     const owner=account(rule?.account);
-    if(!owner||!(expiryDays(owner)>0)||owner.status!=="已授权")continue;
-    x.account=owner.id;x.snapshot=ruleName(rule);x.status="processing";x.error="";x.retryCount++;
-    if(from==="failed"){x.refSeq=(x.refSeq||1)+1;x.ref=`BR_${x.shopId}_${x.pack}_${x.refSeq}`;}
-    const sampleCostBrl=x.id==="s3"?35:45;
-    x.pendingAmount=cents((rule.basis==="cost"?sampleCostBrl:x.paid)*(rule.basis==="full"?1:rule.pct/100));
+    if(!owner||!(expiryDays(owner)>0)||owner.status!=="已开通 NF-e")continue;
+    x.account=owner.id;x.snapshot=ruleName(rule);x.status="processing";x.sefazSt="处理中(待查协议)";x.danfeSt="未生成";x.tkSt="未回传";x.error="";x.retryCount++;
+    if(from==="failed"){x.refSeq=(x.refSeq||1)+1;}
+    const calcAmt = Math.max(0.01, cents((x.paid||10) * (rule.pct/100)));
+    x.pendingAmount=calcAmt;
     state.checked.delete(x.id);changed++;
   }
   render();
   if($("drawer").open&&eligible.length===1)recordDrawer(eligible[0].id);
-  toast(`模拟提交 ${changed} 单（不含运费）。${from==="failed"?"失败重开已生成新 ref。":""}${changed<eligible.length?"其余单据需检查店铺绑定、授权和证书。":""}`);
+  toast(`已模拟通过 yh-brazil-tax-api 直连 SEFAZ 提交 ${changed} 单。${changed<eligible.length?"其余单据需检查店铺绑定、SEFAZ 资质与证书。":""}`);
 }
 function clearRecordFilter() {return {shop:"",account:"",status:"",type:"",start:"",end:"",q:"",month:"",ncm:""};}
 function copyKey(key) {
@@ -518,112 +692,120 @@ const record = id => state.records.find(x=>x.id===id);
 function verifyInvoice(id) {
   const x=record(id);
   if(x.status!=="processing")return;
-  x.no=9000+Number(x.id.slice(1)||1);
-  x.amount=x.pendingAmount??60;
-  x.status="completed";
-  x.key=("352612123456780001955501100000"+String(x.no).padStart(4,"0")+"1000000001").slice(0,44);
-  render();recordDrawer(id);toast("模拟验票通过，示例发票已归档。");
+  x.no=10+Number(x.id.slice(1)||1);
+  x.nProt=`13526544380${String(x.no).padStart(4,"0")}`;
+  x.amount=x.pendingAmount??9.58;
+  x.status="completed";x.sefazSt="已授权(100)";x.danfeSt="已生成";x.tkSt="已回传(SUCCESS)";
+  x.key=("352612675220920001405502000000"+String(x.no).padStart(4,"0")+"1566782970").slice(0,44);
+  render();recordDrawer(id);toast("模拟 SEFAZ 授权 (cStat=100) 且 POST /fulfillment/202502/invoice/upload 验票通过，已解锁面单。");
+}
+function reuploadToTikTok(id) {
+  const x=record(id);
+  if(!x||!x.key)return;
+  x.status="completed";x.tkSt="已回传(SUCCESS)";x.error="";
+  render();
+  if($("drawer").open)recordDrawer(id);
+  toast(`已复用原票（chNFe=${x.key.slice(0,12)}…）仅重传 XML 至 TikTok，未重复开票！`);
 }
 const validRange = f => !f.start||!f.end||f.start<=f.end;
 
 // ==================== 研发 / 测试需求注释（评审层，不作为业务页面文案） ====================
 const annoSpecs = [
-  {id:"A1",page:"settings",title:"开票主体字段释义与单一 CNPJ 规则",roles:[
-    ["前端","新建弹窗必填公司名/CNPJ/CRT/IE/开票州UF/证书/密码/Token；编辑态在主体尚未产生开票记录前允许修改 CNPJ（14位校验位算法+去重），已有开票记录后锁定只读。"],
-    ["后端","同一主体仅维护 1 个 CNPJ：单笔开票 cnpj_intermediario 自动复用 cnpj_emitente；开票方详细地址（CEP/城市/街道/门牌/社区/IBGE）与邮箱在 Focus 后台维护，POST /v2/nfe 不传，仅用开票州 UF 比对买家 UF 判同/跨州 CFOP。"],
-    ["测试","验证非法 14 位 CNPJ 校验拦截、重复 CNPJ 拦截；验证已开票主体改 CNPJ 被拒绝；验证连接 Focus 时可自动回填 UF/IE。"]
+  {id:"A1",page:"settings",title:"开票主体字段、14 位字母数字 CNPJ 与地址必填项",roles:[
+    ["前端","新建/编辑去掉第三方 Token，补回直连 SEFAZ 必填的注册地址 6 字段（CEP/城市/IBGE/街道/门牌/社区）；CNPJ 校验兼容巴西 2026-07-01 启用的字母+数字混合型 14 位格式（去分隔符后严格 14 位 A-Z/0-9），已开票主体锁定只读。"],
+    ["后端","CNPJ 存库统一使用 VARCHAR(18)（严禁用纯数字字段或去掉字母），组 XML 完整输出 <emit>/<enderEmit>；调用 CadConsultaCadastro4 可按 CNPJ 自动反查并回填 IE、税制与官方注册地址。"],
+    ["测试","验证纯数字 14 位与字母+数字混合 14 位 CNPJ 均可通过，非 14 位拦截；验证 CEP 8位、IBGE 7位校验。"]
   ]},
-  {id:"A2",page:"settings",title:"Focus NFe 环境与 API Token 安全红线",roles:[
-    ["前端","API Token 输入框 type=password，编辑态留空提交表示保持原 Token 不覆盖，严禁回显明文。"],
-    ["后端","沙箱（homologacao.focusnfe.com.br）与生产（api.focusnfe.com.br）使用独立域名与独立 Token；Token 与 A1 密码数据库加密存储，严禁打印日志或返给前端。"],
-    ["测试","验证留空 Token 保存不清空原配置；验证网络抓包响应体不含明文 Token/密码。"]
+  {id:"A2",page:"settings",title:"SEFAZ 环境（tpAmb）、TLS 1.2 与容灾下沉后端 Nacos 控制",roles:[
+    ["前端","前台彻底隐藏环境切换（沙箱/生产）与容灾模式（SVC-AN/SVC-RS）下拉，防止业务误操作导致生产发测试票或选错容灾通道；仅展示校验后的 SEFAZ 资质状态。"],
+    ["后端","通过 yh-service-center 独立子模块 yh-brazil-tax-api（JDK 11+、wmixvideo/nfe）直连 27 州 SEFAZ，强制固定 TLSv1.2；测试机恒定 tpAmb=2，生产机恒定 tpAmb=1；州税局宕机时由 Nacos 开关按主体 UF 自动路由对应 SVC 容灾端点。"],
+    ["测试","验证测试机严禁发出 tpAmb=1、生产机严禁发出 tpAmb=2；验证 Nacos 开启容灾后按 UF 自动切换 SVC。"]
   ]},
-  {id:"A3",page:"settings",title:"A1 数字证书上传、自动解析与临期预警",roles:[
+  {id:"A3",page:"settings",title:"A1 数字证书上传、自动解析与内存热加载",roles:[
     ["前端","仅允许上传 .pfx / .p12 文件；到期日不提供人工手选，由上传后接口返回自动展示；临期（≤30天）黄色告警，已过期红色阻断。"],
-    ["后端","后端用密码校验并解析证书 X.509 notAfter 自动落库并同步 Focus 企业档案；到期前一天为最后可用日，到期前 30/15/7 天推送预警；过期证书直接拦截开票。"],
-    ["测试","上传错误后缀/错误密码证书应报错；上传临期或已过期证书核对状态标签、预警横幅与开票阻断。"]
+    ["后端","后端用密码校验私钥与主体 CNPJ 一致性、解析 X.509 notAfter 落库，证书与密码 AES-GCM 加密存私有对象存储并热加载至 yh-brazil-tax-api 内存；到期前 30/15/7 天告警，过期直接拦截开票。"],
+    ["测试","上传错误密码/CNPJ 不匹配证书应拦截；验证响应与日志无明文密码；更换证书后无需重启服务即可签发新票。"]
   ]},
-  {id:"A4",page:"settings",title:"发票序列号（Série）与起始编号",roles:[
-    ["前端","序列号 1~999，起始编号 1~999999999；正整数校验。"],
-    ["后端","首次开票填 1 / 1；替换旧软件填沿用序列号 + 下一张号；初始化后由 Focus NFe 递增分配后续票号。"],
-    ["测试","校验边界值（0、1000、负数、小数）均拦截。"]
+  {id:"A4",page:"settings",title:"ERP 自控连号（br_invoice_seq）与后端跳号废号接口",roles:[
+    ["前端","仅保留序列号（1~999）与下一编号（1~999999999）两项正整数配置；不暴露跳号废号表单，避免误报废正在使用的号段。"],
+    ["后端","由 yh-oms 通过数据库行锁 / Redis 分布式锁按 (CNPJ + Série) 严格递增发号（推荐切自研时启新 Série=20 避开 UpSeller 11/6）；中台保留内部运维接口 /nfe/inutilizar，仅偶发断号时由管理员/研发调用报备（cStat=102）。"],
+    ["测试","并发 20 线程开票核对无重号/无跳号；通过接口测试跳号废号返回 cStat=102 并落库归档。"]
   ]},
-  {id:"A5",page:"settings",title:"税种管理（全店共用一套公共默认税务配置）",roles:[
-    ["前端","无需逐个 SKU 维护！每个主体仅维护一套公共默认配置。主体 CRT=Regime Normal 时，ICMS 计税基数模式与 ICMS/PIS/COFINS 税率动态改为必填并校验；Simples Nacional 扩展项可全留空。"],
-    ["后端","NCM 8位数字、同州 CFOP 5xxx、跨州 CFOP 6xxx、商品来源 0~8 枚举、法定单位（如 UN）、ICMS CST/CSOSN、PIS CST、COFINS CST 为 Focus 必传；主体未配公共税模时预检直接阻断开票。"],
-    ["测试","切换主体税制 Simples ↔ Regime Normal 验证必填校验切换；验证 NCM 非 8 位、CFOP 首位非 5/6 拦截。"]
+  {id:"A5",page:"settings",title:"税种管理（全店统一 NCM + 常规/样品双模 + 4场景CFOP自动路由）",roles:[
+    ["前端","按主体切换「常规转售」与「样品订单」两套税模，全主体商品共用一套 NCM/单位/原产地；展示同州 CFOP（5102/5910）、跨州自然人 CFOP（6108/6910）、跨州法人 CFOP（6102/6910）及 2026 税改 IBS/CBS 扩展项。"],
+    ["后端","① 按买家地址 UF（缺失时用 8 位 CEP 反查官方表补齐 UF+7位 IBGE）比对主体 UF，结合自然人/法人自动命中精确 CFOP（常规 5102/6108/6102；样品 5910/6910）；② 样品单（is_sample_order=true）固定 CSOSN 400（税额为0）+ tPag=90（无付款），票面价取 original_price×比例且单价为 0 时兜底 R$ 0,01 防 SEFAZ 拒收。"],
+    ["测试","验证 SP→SP 常规单命中 5102、SP→PI 个人单命中 6108、样品单命中 5910/6910 + CSOSN 400 + tPag=90；验证 0 元样品单自动兜底 R$ 0,01。"]
   ]},
-  {id:"B1",page:"settings",title:"授权店铺绑定与平台 shop_id 关联",roles:[
-    ["前端","店铺选择器必须从已授权 TikTok BR 店铺下拉单选（不可手填），已绑定其他主体的店铺置灰/过滤；列表展示店铺别名 + 平台 shop_id。"],
-    ["后端","数据源取 data_center_db.shop_auth（字符串读取 shop_id 与 shop_cipher，防 BIGINT 丢精度）；shop_id 自动作为 Focus id_intermediario 传参；解除绑定仅阻断后续新单，不影响历史开票记录。"],
-    ["测试","验证一家店铺不可重复绑定两个 CNPJ；验证同一 CNPJ 可绑定多家店铺；验证解除绑定后历史开票记录与报表数据不丢失。"]
+  {id:"B1",page:"settings",title:"授权店铺绑定 & 双开票订单类型开关",roles:[
+    ["前端","店铺选择器拉取已授权 TikTok BR 店铺，配置页支持独立勾选开启「常规转售」与「样品订单」两类开票规则；架构保留 platform 字段兼容后续 Shopee 等平台。"],
+    ["后端","数据源取 data_center_db.shop_auth（字符串读取 shop_id/shop_cipher）；订单触发时按 TikTok is_sample_order 匹配对应已开启类型，未开启类型不自动触发开票；平台 CNPJ 24.080.493/0001-85 写入 infIntermed。"],
+    ["测试","验证仅勾选常规转售时样品单不自动开票；验证常规与样品同开时分别套用各自税模。"]
   ]},
-  {id:"B2",page:"settings",title:"开票基数、平台补贴、比例换算与无运费/无B2B口径",roles:[
-    ["前端","仅保留 3 种基数（商品收入含平台补贴 / 系统 SKU 采购成本 / 商品全额 100%）+ 店铺开票比例（0.01~100%，选全额时自动锁定 100%）；不展示 B2B、运费与收货州特例开关。"],
-    ["后端","① 收入基数 = line_items[].sale_price + platform_discount（= order_list_sku.product_income，含平台补贴）；② 成本基数取 product_db.product_sku_info.purchase_price 按系统汇率 CNY→BRL 换算，任一 SKU 成本≤0 阻断；③ 乘以店铺比例后逐行四舍五入保留 2 位小数、末行补差确保 ∑valor_bruto - valor_desconto = valor_total；④ 纯个人买家（11位 CPF，consumidor_final=1，IE类型=9），POST /v2/nfe 省略主表与明细 valor_frete；⑤ 提交时冻结规则快照。"],
-    ["测试","核对含平台补贴订单（如 17.77+2.22=19.99）×10% 尾差平账；核对抓包 JSON 不含 valor_frete；修改店铺比例后核对历史已提交记录快照不变。"]
+  {id:"B2",page:"settings",title:"开票金额 4 项配置与买家州/法人高级规则",roles:[
+    ["前端","提供 4 项核心配置（开票比例 1~100%、扣减卖家折扣、扣减平台折扣、计入买家运费）+ 2 项可选高级开关（买家为公司 CNPJ 按 100% 全额开票、按买家所在州 UF 单独设比例，默认关闭）。"],
+    ["后端","算式：商品基数 = 原价 -（若开）卖家折扣 -（若开）平台折扣 → 乘以命中比例（优先级：法人全额 > 分州比例 > 店铺默认比例），四舍五入直接写入 vUnCom/vProd（单行最低兜底 R$ 0,01，vDesc=0）；若开计入运费则实付运费原额写入 vFrete（不打折）。修改仅向后生效，历史单保留规则快照。"],
+    ["测试","复算订单 587692319474877890（原价 16.90、卖家折 7.00、平台折 0.32、运费 12.00）在 10% 扣双折不含运费下输出 R$ 0,96；验证开启 SP:100 分州规则后 SP 买家按 100%、PI 买家按 10%。"]
   ]},
-  {id:"C1",page:"records",title:"黄金开票触发节点 & 平台包裹 ID 防重开铁律",roles:[
-    ["前端","列表与查询框均明确展示「平台包裹 ID」，大 ID 全程字符串渲染。"],
-    ["后端","触发卡点：OMS 审单完成 + 盈亏计算完成 + 包裹库存锁定成功之后、调用 TikTok 物流预报（Ship Package）之前，且 status=AWAITING_SHIPMENT、need_upload_invoice=NEED_INVOICE、is_on_hold_order=false。唯一键/并发锁/ref 必须绑定平台包裹 ID（tiktok_order_raw_data_details.packages[].id），严禁使用可作废重建的 ERP 系统包裹 ID！"],
-    ["测试","① 验证未锁库/缺货/冷静期/取消单不触发开票；② 模拟 OMS 作废系统包裹并重建新系统包裹，验证新系统包裹直接继承原平台包裹发票、绝不重复开票。"]
+  {id:"C1",page:"records",title:"包裹级防重（最多 1 张有效正向票）+ 订单明细行二次拦截",roles:[
+    ["前端","列表与查询框展示平台单号、平台包裹 ID、买家目的州 UF 与自动命中 CFOP，所有大 ID 字符串渲染。"],
+    ["后端","唯一防重主维度为 (平台 + 店铺 ID + 平台包裹 ID) 约束最多存在 1 张有效正向票（不把布尔状态放进唯一键）；发号前按订单明细行（order_line_item_id）二次核对，拆包/合包/换包裹号若原货物已有有效票或待决任务，强拦截转人工核对，严禁自动重开。"],
+    ["测试","① 模拟同一包裹并发触发，验证仅开 1 张票；② 模拟平台换 package_id，验证按明细行拦截并提示核对旧票。"]
   ]},
-  {id:"C2",page:"records",title:"XML 与 DANFE 区别及对象存储归档规范",roles:[
-    ["前端","已归档记录提供 XML、DANFE A4、热敏 DANFE 下载按钮及 Access Key 一键复制；未授权记录隐藏下载入口。"],
-    ["后端","SEFAZ 返回 autorizado 后立即下载授权 XML（唯一法定发票，传 TikTok + 存私有对象存储 ≥5年 + 记 SHA256）与 DANFE PDF（仓库贴箱打印用，无独立法律效力）；详情见「XML vs DANFE」页签。"],
-    ["测试","校验下载的 XML 与归档 SHA256 一致；校验未授权/失败记录不可下载或上传 TikTok。"]
+  {id:"C2",page:"records",title:"发票与物流面单分离存储（先验票再解锁面单）",roles:[
+    ["前端","已授权记录提供 nfeProc.xml、DANFE A4、热敏 DANFE (100×150mm) 独立下载；明确区分发票 PDF 与 TikTok 物流面单。"],
+    ["后端","SEFAZ cStat=100 后立即合成合法 nfeProc.xml 归档 ≥ 5 年，本地渲染 DANFE；调用 POST /fulfillment/202502/invoice/upload 异步核验通过（INVOICE_UPLOADED）后才解锁物流面单打印与发货，避免发票与面单状态耦合。"],
+    ["测试","验证未验票通过前不允许打印物流面单；验证上传通过后订单状态变为 INVOICE_UPLOADED 且可下载官方 DANFE Simplificado。"]
   ]},
-  {id:"C3",page:"records",title:"状态解耦（订单页 3 态 vs 开票记录 6 态）",roles:[
-    ["前端","「订单列表」仅展示 3 态（待开票/开票中/开票失败），验票通过后隐藏状态标签改展 Access Key、票号与下载；本页「开票记录」展示全量 6 态及时间轴。"],
-    ["后端","内部维护 8 态技术状态机（INIT/PRECHECK_FAIL/FOCUS_SUBMITTED/SEFAZ_AUTHORIZED/ARCHIVED/TK_UPLOADED/COMPLETED/SEFAZ_REJECTED），支持从断点精确续传。"],
-    ["测试","逐态核对订单列表与开票记录的状态映射一致性；确认验票通过后订单自动放行进入物流预报。"]
+  {id:"C3",page:"records",title:"三段独立状态解耦（签发 / DANFE / 回传）与规则快照",roles:[
+    ["前端","每行清晰展示三段子状态（SEFAZ 签发 / DANFE 生成 / TikTok XML 回传），异常页签汇总开票失败、回传失败、取消与待作废单据；详情抽屉展示开票规则快照。"],
+    ["后端","三段状态机独立持久化和独立重试：仅 SEFAZ 未授权的失败单允许重开；已授权但 TikTok 上传失败（upload_failed）严禁重开，只允许点「仅重传原 XML」。"],
+    ["测试","模拟 TikTok 上传超时（21001028）后点「仅重传原 XML」，核实复用原 chNFe 上传且 SEFAZ 无新票生成。"]
   ]},
-  {id:"C4",page:"records",title:"本地离线预检管线与双语义重试（核心必测）",roles:[
-    ["前端","失败单允许单条/批量勾选重试；处理中单据仅提供「查原 ref 状态」，不提供重开按钮。"],
-    ["后端","调 Focus 前先本地预检（CPF 11位校验位、地址 4 行无 * 脱敏且注意 line1=社区/line2=街道、line_items 按 plat_package_id+sku_id 聚合、成本>0、证书未过期、金额平账）。重试双语义：超时/处理中/归档失败/TK NOT_FOUND 严格复用原 ref；仅 SEFAZ 明确终态拒签修正后才递增 _seq 生成新 ref。"],
-    ["测试","① 模拟 Focus 超时点重试，抓包核实 ref 未变且未重开第二张票；② 模拟 SEFAZ 拒签修正后重试，核实 ref 递增为 _2；③ 验证巴西地址 line1→bairro、line2→logradouro 无写反。"]
+  {id:"C4",page:"records",title:"本地 XSD 预检、超时先查协议与跳号运维记账",roles:[
+    ["前端","处理中单据仅提供「查 SEFAZ 原 Key 状态」，严禁出现重开按钮；常规前台不放跳号废号表单。"],
+    ["后端","提交前完成本地 XSD 强校验与 CEP→IBGE 地址补全（拦截不消耗票号）；SEFAZ 超时锁定原 44 位 chNFe 调 NFeConsultaProtocolo4 查真实状态；偶发跳号自动落库记账并推告警，由内部运维接口 /nfe/inutilizar 报备（cStat=102）。"],
+    ["测试","① 模拟 SEFAZ 超时点查状态绝不重开；② 验证 CEP 无法反查 IBGE 时预检拦截且不占票号。"]
   ]},
-  {id:"C5",page:"records",title:"取消原票（≤24h 未出库）与退票 Devolução 分流",roles:[
-    ["前端","仅对「已授权/验票通过的正向票」展示取消/退票入口；取消弹窗强制校验取消原因 ≥15 字符；超 24h 或已出库时禁用取消按钮并提示改走退票。"],
-    ["后端","① 授权 ≤24h 且未出库/未揽收：调 DELETE /v2/nfe/{ref} 作废原票；② 超 24h 或已发走：基于原票快照自动生成反向票（ref=_DEV、tipo_documento=0、finalidade_emissao=4、natureza_operacao=Devolução de venda de mercadoria、CFOP 1202/2202、notas_referenciadas 关联原 44 位 Key），退票无需上传 TikTok，授权后归档 XML。"],
-    ["测试","校验 <15 字原因拦截；校验 24h+1 分钟或已出库不可取消；校验退票 XML 包含原 44 位 chave_nfe 且未触发 TikTok Upload Invoice。"]
+  {id:"C5",page:"records",title:"取消与退票三段式发运边界（未出仓取消 vs 已交运退票）",roles:[
+    ["前端","已出库/已揽收交运（in_transit）的包裹禁用「取消原票」按钮；已打单待揽收（awaiting_collection）在 24h 内点取消时，弹窗强制人工勾选“已核实包裹仍在仓内未交运”并填写 ≥15 字原因。"],
+    ["后端","① 未安排发货且 ≤24h 直接调 NFeRecepcaoEvento4（tpEvento=110111, cStat=135）；② 已打单未出仓且 ≤24h 人工确认后允许取消；③ 已出库扫描或 IN_TRANSIT 硬拦截取消，走退货入库 NF-e（tpNF=0, finNFe=4, CFOP 1202/2202, refNFe 关联原 Key）；超 24h 未发运单标为待财务评估。"],
+    ["测试","验证 awaiting_collection 未勾选确认框拦截提交；验证 in_transit 硬禁用取消；验证退票关联原 44 位 Key 且不上传 TikTok。"]
   ]},
   {id:"C6",page:"records",title:"按月打包导出 XML ZIP（交巴西会计报税）",roles:[
-    ["前端","按开票月份（YYYY-MM）弹窗选择导出，无已归档记录时给明确空提示。"],
-    ["后端","打包该月指定主体/筛选范围内全部已归档 XML（包含正向授权 XML + 取消协议 XML + 退票 XML），用于巴西会计月底抵扣报税。"],
-    ["测试","核对导出 ZIP 内文件数与当月已归档票数（含取消/退票）完全一致。"]
+    ["前端","按开票月份（YYYY-MM）手工点击导出 ZIP（不做定时发邮箱）。"],
+    ["后端","打包该月筛选范围内全部已归档 XML（正向 nfeProc.xml + 取消事件 XML + 废号 XML + 退票 XML），用于巴西会计报税。"],
+    ["测试","核对导出 ZIP 文件数与当月已归档票数（含取消/退票）完全一致。"]
   ]},
-  {id:"D1",page:"reports",title:"发票报表净额复算口径",roles:[
-    ["前端","汇总行置顶加粗，金额统一右对齐等宽数字；仅统计已获 SEFAZ 授权归档票据。"],
-    ["后端","按开票日期（巴西时区 America/Sao_Paulo）统计：净额 = 正向开票金额 - 退票金额 - 取消金额；剔除待开票/开票中/失败单；「商品收入参考」取含平台补贴口径供对账。"],
-    ["测试","手工抽样 10 单（含正向/取消/退票）复算汇总行与各维度分组净额，确保 0.00 误差。"]
+  {id:"D1",page:"reports",title:"9 列日度经营汇总与跨日取消口径（对齐 56主体TK/虾皮数据）",roles:[
+    ["前端","支持按日度/店铺/公司/月度查看精确 9 列（日期、总订单量、总销售额、有效订单量、有效销售额、取消订单量、取消订单销售额、客户数、客单价）；汇总行置顶加粗。"],
+    ["后端","按巴西时区（America/Sao_Paulo）原开票日期归属统计，金额统一取实际开票票面额（BRL）：跨日/跨月取消归回原开票日从有效移入取消，保证每天 总 = 有效 + 取消 恒等；客单价 = 总销售额 ÷ 去重客户数（汇总行重算）。"],
+    ["测试","验证 9 列公式复算无误；验证次日取消后原开票日有效额减少、取消额等额增加且总销售额不变。"]
   ]},
-  {id:"D2",page:"reports",title:"穿透钻取与 CSV 大 ID 文本导出",roles:[
-    ["前端","点击「查看明细」携带当前日期范围、发票账号及维度值跳转「开票记录」，并自动附加 archived=true 过滤。"],
-    ["后端","CSV 导出须加 UTF-8 BOM 防中文乱码，订单号、平台包裹 ID、44 位 Access Key 按文本格式输出防止 Excel 科学计数法截断精度。"],
-    ["测试","用 Excel 打开导出 CSV，核对 19 位平台包裹 ID 与 44 位 Access Key 末尾数字无变 0。"]
+  {id:"D2",page:"reports",title:"双模板页面手工导出（9 列汇总 + 32 列发票明细台账）",roles:[
+    ["前端","报表页提供两个手工即时导出入口（不做定时任务/自动发邮箱）：①「导出日度汇总（9列模板）」对齐 56主体TK/虾皮数据；②「导出发票台账（32列模板）」1:1 对齐 56主体发票.xlsx 全量 32 列。"],
+    ["后端","32 列台账严格输出：发票账号,公司备注,CNPJ,序列号,发票号,动作,订单号,平台订单号,店铺名称,Key,类型,CFOP,客户,目的地,邮编,计税金额,Base ICMS~Vlr.Frete,状态,日期,备注；44 位 Key、18 位平台订单号、CNPJ、邮编强制文本格式防 Excel 科学计数法失真。"],
+    ["测试","核对 9 列与 32 列表头与业务模板文件一字不差，用 Excel 打开验证 44 位 Key 和 18 位订单号末尾数字无丢精度。"]
   ]}
 ];
 
 const dictCompanyHtml = `
-  <div class="callout">以下为「添加发票账号 / 公司信息 / 序列号」全部税务字段的白话对照，供前端、后端、测试统一业务语义。</div>
+  <div class="callout">以下为「添加发票账号 / 公司信息 / 序列号（直连 SEFAZ 版）」全部税务字段的白话对照，供前端、后端、测试统一业务语义。</div>
   <div class="table-wrap spaced"><table class="dict-table">
     <thead><tr><th style="width:130px">字段</th><th style="width:130px">对应国内概念</th><th>大白话解释 &amp; 系统用法</th></tr></thead>
     <tbody>
-      <tr><td><b>公司名称</b></td><td>营业执照公司全称</td><td>巴西本土公司法定注册名称（Razão Social）。</td></tr>
-      <tr><td><b>开票 CNPJ</b></td><td>企业税号 / 信用代码</td><td>巴西联邦级 14 位企业税号（如 <code>12.345.678/0001-95</code>）。按单一 CNPJ 口径，开票主体 <code>cnpj_emitente</code> 与中介 <code>cnpj_intermediario</code> 共用此税号。</td></tr>
-      <tr><td><b>公司类型</b><br><small>Matriz / Filial</small></td><td>总公司 / 分公司</td><td>CNPJ 中间 4 位 <code>0001</code> 为总部（Matriz），<code>0002</code> 以上为分公司（Filial），用于档案区分。</td></tr>
-      <tr><td><b>税制 CRT</b></td><td>小规模 vs 一般纳税人</td><td>• <code>Simples Nacional (1)</code>：简易税制（类似小规模，中小卖家最常用，无需逐笔算税率）；<br>• <code>Simples 超限额 (2)</code>：简易税制超州年额；<br>• <code>Regime Normal (3)</code>：标准税制（类似一般纳税人，须填 ICMS/PIS/COFINS 税率）。</td></tr>
-      <tr><td><b>州税号 IE</b></td><td>流转税开票资格号</td><td>巴西联邦+州两级征税：CNPJ 管联邦，IE 管各州商品流转税（ICMS），卖实体货开 NF-e 必填。</td></tr>
-      <tr><td><b>开票州 UF</b></td><td>公司所在省份</td><td>2 位州码（如 <code>SP</code>/<code>RJ</code>/<code>PR</code>）。ERP 用它与买家收货州比对：同州选 <code>5xxx</code> CFOP，跨州选 <code>6xxx</code>。</td></tr>
-      <tr><td><b>A1 证书 &amp; 密码</b></td><td>电子 UKey / 发票章</td><td><code>.pfx/.p12</code> 数字签名文件（软件版税控盘），给 XML 盖法定电子章，有效期一般 1 年，后端解析到期日并提前 30/15/7 天提醒。</td></tr>
-      <tr><td><b>Focus 环境 / Token</b></td><td>测试/生产 &amp; 接口密钥</td><td>沙箱（测试不交税）与生产（正式纳税）各有独立域名与 Token，Token 后端加密存储不返前端。</td></tr>
-      <tr><td><b>序列号 &amp; 起始编号</b></td><td>账本号 &amp; 当前票号</td><td>新开票填 <code>1 / 1</code>；换软件沿用原序列号并填下一张号防重号；初始化后由 Focus 自动递增。</td></tr>
+      <tr><td><b>公司名称</b></td><td>营业执照公司全称</td><td>巴西本土公司法定注册名称（Razão Social），写入 XML <code>emit/xNome</code>。</td></tr>
+      <tr><td><b>开票 CNPJ</b></td><td>企业税号 / 信用代码</td><td>巴西联邦级 14 位企业税号（如 <code>67.522.092/0001-40</code>），须与 A1 证书主体一致。</td></tr>
+      <tr><td><b>公司类型</b><br><small>Matriz / Filial</small></td><td>总公司 / 分公司</td><td>CNPJ 中间 4 位 <code>0001</code> 为总部（Matriz），<code>0002</code> 以上为分公司（Filial）。</td></tr>
+      <tr><td><b>税制 CRT</b></td><td>小规模 vs 一般纳税人</td><td>• <code>Simples Nacional (1)</code>：简易税制（中小卖家常用，无需逐笔算税率）；<br>• <code>Simples 超限额 (2)</code>：简易税制超州年额；<br>• <code>Regime Normal (3)</code>：标准税制（须填 ICMS/PIS/COFINS 税率）。</td></tr>
+      <tr><td><b>州税号 IE</b></td><td>流转税开票资格号</td><td>各州商品流转税（ICMS）登记号，卖实体货直连 SEFAZ 开 NF-e 必填。</td></tr>
+      <tr><td><b>开票州 UF &amp; 注册地址</b><br><code>&lt;enderEmit&gt;</code></td><td>公司注册省市街道</td><td><b>直连 SEFAZ 必填</b>：包含 UF、8位 CEP、城市 xMun、7位 IBGE 码 cMun、街道 xLgr、门牌 nro、社区 xBairro；可通过 <code>CadConsultaCadastro4</code> 自动从税局反填。</td></tr>
+      <tr><td><b>A1 证书 &amp; 密码</b></td><td>电子 UKey / 发票章</td><td><code>.pfx/.p12</code> 数字证书，既用于 XMLDSig 给发票盖电子章，也用于 mTLS（强制 TLS 1.2）直连 SEFAZ 认证；后端加密存储并内存热加载。</td></tr>
+      <tr><td><b>序列号 &amp; 下一编号</b></td><td>账本号 &amp; 当前票号</td><td>由 ERP 分布式锁按 <code>(CNPJ + Série)</code> 自控连续递增；SEFAZ 测试/生产环境、容灾通道与偶发跳号废号均由后端 Nacos/运维接口控制，前台免配置防误操作。</td></tr>
     </tbody>
   </table></div>`;
 
 const dictTaxHtml = `
-  <div class="callout">「税种管理」全店共用一套公共默认配置。上方 8 项为 Focus 必传；下方 5 项仅 <b>Regime Normal</b> 或 ST 特殊商品填，<b>Simples Nacional 可全留空</b>。</div>
+  <div class="callout">「税种管理」全店共用一套公共默认配置。上方 8 项为 SEFAZ NF-e 4.00 XML 明细必传；下方 5 项仅 <b>Regime Normal</b> 或 ST 特殊商品填，<b>Simples Nacional 可全留空</b>。</div>
   <div class="table-wrap spaced"><table class="dict-table">
     <thead><tr><th style="width:145px">字段</th><th style="width:130px">对应国内概念</th><th>大白话解释 &amp; 电商常用值</th></tr></thead>
     <tbody>
@@ -714,10 +896,11 @@ const handlers = {
   "account-tax":id=>accountDrawer(id,"tax"),
   "account-cert":id=>accountDrawer(id,"cert"),
   "account-tab":id=>accountDrawer(state.accountId,id),
+  "tax-kind":id=>{state.taxKind=id;accountDrawer(state.accountId,"tax");},
   "close-drawer":()=>$("drawer").close(),
   "close-modal":()=>$("modal").close(),
   "replace-cert":replaceCert,
-  "check-focus":()=>{const x=account(state.accountId); if(!x.cert){toast("请先上传示例证书。");return;}x.status="已授权";render();accountDrawer(x.id,"company");toast("模拟连接通过。");},
+  "check-sefaz":()=>{const x=account(state.accountId); if(!x.cert){toast("请先上传 A1 证书。");return;}x.status="已开通 NF-e";render();accountDrawer(x.id,"company");toast("直连 SEFAZ 校验通过：NFeStatusServico4=107 (在线)，CadConsultaCadastro4=111 (indCredNFe=1)。");},
   bind:editRule,"rule-edit":editRule,
   unbind:id=>{const r=state.rules.find(x=>x.id===id);modal("解除店铺绑定",`<p class="confirm-text">${esc(r.shop)} 解除后无法发起新的开票任务。</p>`,()=>{state.rules=state.rules.filter(x=>x.id!==id);render();toast("已解除绑定。");},"解除绑定");},
   "goto-rule":id=>{$("drawer").close();state.ruleId=id;state.ruleFilter.account="";state.settingsTab="rules";navigate("settings");},
@@ -725,10 +908,10 @@ const handlers = {
   "reset-account-filter":()=>{state.accountFilter={q:"",status:""};render();},
   "reset-rule-filter":()=>{state.ruleFilter={account:""};render();},
   "reset-record-filter":()=>{state.recordFilter=clearRecordFilter();state.checked.clear();render();},
-  "reset-report-filter":()=>{Object.assign(state.report,{account:"",start:"2026-01-01",end:today,period:"year"});render();},
-  "record-card":id=>{state.recordFilter={...clearRecordFilter(),start:today,end:today,status:id};state.checked.clear();render();},
-  record:recordDrawer, retry:id=>transition([id],"failed"), issue:id=>transition([id],"ready"), verify:verifyInvoice,
-  "query-ref":id=>{const x=record(id);toast(`已复用原 ref（${x.ref}）查询 Focus 状态：处理中（未重复开票）。`);},
+  "reset-report-filter":()=>{Object.assign(state.report,{account:"",shop:"",start:"2026-11-01",end:"2026-11-30",period:"last_month"});render();},
+  "record-card":id=>{state.recordFilter={...clearRecordFilter(),start:id==="failed"||id==="abnormal"?"":today,end:id==="failed"||id==="abnormal"?"":today,status:id};state.checked.clear();render();},
+  record:recordDrawer, retry:id=>transition([id],"failed"), "reupload-tk":reuploadToTikTok, issue:id=>transition([id],"ready"), verify:verifyInvoice,
+  "query-sefaz":id=>{const x=record(id);toast(`已锁定原 chNFe 调 SEFAZ NFeConsultaProtocolo4 查票（biz_key=${x.ref}）：处理中（未重复开票）。`);},
   "cancel-nfe":id=>cancelOrReturn(id,"cancel"),
   "return-nfe":id=>cancelOrReturn(id,"return"),
   "batch-retry":()=>transition([...state.checked],"failed"),
@@ -736,23 +919,41 @@ const handlers = {
   xml:id=>{const x=record(id);download(fileBase(x)+".xml","application/xml",xml(x));},
   danfe:id=>{const x=record(id);download(fileBase(x)+"-A4.pdf","application/pdf",pdf(x,false));},
   thermal:id=>{const x=record(id);download(fileBase(x)+"-thermal.pdf","application/pdf",pdf(x,true));},
-  "export-records":()=>csv("开票明细-演示.csv",["订单号","包裹号","店铺","平台shop_id","日期","票据类型","状态","发票号","金额 BRL"],matchRecords(state.recordFilter).map(x=>[x.order,x.pack,x.shop,x.shopId,x.date,docTypes[x.type],statuses[x.status][0],x.no,x.no?x.amount:""])),
+  "export-ledger":()=>{
+    const f = state.page==="reports" ? state.report : state.recordFilter;
+    const filtered = state.records.filter(x=>x.key&&(!f.account||x.account===f.account)&&(!f.shop||x.shop===f.shop)&&(!f.start||x.date>=f.start)&&(!f.end||x.date<=f.end));
+    const rows = buildLedgerRows(filtered).map(r=>r.map((cell,idx)=>([2,7,9,14].includes(idx)&&cell?`\t${cell}`:cell)));
+    csv(`巴西主体发票明细台账-32列-${f.start||"all"}_${f.end||"all"}.csv`,ledgerHeaders32,rows);
+    toast(`已按 56主体发票 32 列标准模板导出 ${rows.length} 条记录（Key/订单号已文本防失真）。`);
+  },
   "export-xml":()=>modal("按月打包导出 XML",field("开票月份",input("month","2026-12","month","required"),"",true),d=>{
     const rows=matchRecords({...state.recordFilter,month:d.month,start:"",end:""}).filter(x=>x.key);
     if(!rows.length)return fail("该月没有已归档的示例 XML。");
     download(`NF-e-${d.month}-演示.zip`,"application/zip",zip(rows.map(x=>[fileBase(x)+".xml",xml(x)])));
     toast(`已导出 ${rows.length} 份示例 XML。`);
   },"导出 ZIP"),
-  "report-period":id=>{Object.assign(state.report,{period:id,start:{year:"2026-01-01",last:"2025-01-01",month:"2026-12-01"}[id],end:id==="last"?"2025-12-31":today});render();},
+  "report-period":id=>{
+    const ranges={last_month:["2026-11-01","2026-11-30"],month:["2026-12-01",today],year:["2026-01-01",today],last:["2025-01-01","2025-12-31"]}[id];
+    Object.assign(state.report,{period:id,start:ranges[0],end:ranges[1]});render();
+  },
   "report-view":id=>{state.report.view=id;render();},
   "report-drill":id=>{
-    const f=state.report, scope={shop:"shop",company:"account",month:"month",ncm:"ncm"}[f.view];
-    state.recordFilter={...clearRecordFilter(),account:f.account,start:f.start,end:f.end,[scope]:id,archived:true};navigate("records");
+    const f=state.report;
+    if(f.view==="date"){
+      state.recordFilter={...clearRecordFilter(),account:f.account,shop:f.shop,start:id,end:id,archived:true};
+    } else {
+      const scope={shop:"shop",company:"account",month:"month",ncm:"ncm"}[f.view];
+      state.recordFilter={...clearRecordFilter(),account:f.account,shop:f.shop,start:f.start,end:f.end,[scope]:id,archived:true};
+    }
+    navigate("records");
   },
   "export-report":()=>{
-    const f=state.report, rows=sourceReport();
-    const values=g=>[g.count,...[g.paid,g.gross,g.returned,g.canceled,g.net].map(x=>x.toFixed(2))];
-    csv("发票汇总-演示.csv",["汇总维度","正向票数","商品收入参考(含补贴) BRL","开票 BRL","退票 BRL","取消 BRL","净额 BRL"],[["汇总",...values(totals(rows))],...reportGroups(rows,f.view).map(g=>[reportGroupName(g,f.view),...values(g)])]);
+    const f={...state.report,view:state.report.view==="ledger"?"date":state.report.view}, groups=reportGroups(f);
+    const firstCol={date:"日期",shop:"店铺",company:"发票账号",month:"月份"}[f.view]||"日期";
+    const headers=[firstCol,"总订单量","总销售额","有效订单量","有效销售额","取消订单量","取消订单销售额","客户数","客单价"];
+    const rows=groups.map(g=>[reportGroupName(g,f.view),g.totalOrders,cleanNum(g.totalSales),g.validOrders,cleanNum(g.validSales),g.cancelOrders,cleanNum(g.cancelSales),g.customers,cleanNum(g.aov)]);
+    download(`巴西日度经营汇总-9列-${f.start||"all"}_${f.end||"all"}.csv`,"text/csv;charset=utf-8","\uFEFF"+[headers,...rows].map(r=>r.join(",")).join("\r\n"));
+    toast(`已按业务 9 列标准模板导出 ${rows.length} 行 CSV。`);
   }
 };
 document.addEventListener("click",event=>{
@@ -782,24 +983,31 @@ document.addEventListener("submit",event=>{
     Object.assign(state.report,values,{period:""});render();
   }
   if(form.id==="account-edit"){
-    const {token,...settings}=values;
-    if(!cnpjValid(settings.cnpj)){toast("请输入有效的 14 位 CNPJ。");return;}
-    if(state.accounts.some(a=>a.id!==state.accountId&&a.cnpj.replace(/\D/g,"")===settings.cnpj.replace(/\D/g,""))){toast("该 CNPJ 已存在。");return;}
-    Object.assign(account(state.accountId),settings);render();accountDrawer(state.accountId,"company");toast("已保存公司信息。");
+    const settings=values;
+    if(!cnpjValid(settings.cnpj)){toast("请输入合法的 14 位 CNPJ（支持字母+数字混合）。");return;}
+    if(state.accounts.some(a=>a.id!==state.accountId&&normalizeCnpj(a.cnpj)===normalizeCnpj(settings.cnpj))){toast("该 CNPJ 已存在。");return;}
+    if(!/^\d{8}$/.test((settings.cep||"").replace(/\D/g,""))){toast("邮编 CEP 须为 8 位数字。");return;}
+    if(!/^\d{7}$/.test((settings.ibge||"").trim())){toast("IBGE 城市码须为 7 位纯数字。");return;}
+    settings.cnpj=settings.cnpj.trim().toUpperCase();
+    Object.assign(account(state.accountId),settings);render();accountDrawer(state.accountId,"company");toast("已保存公司信息与 SEFAZ 直连配置。");
   }
   if(form.id==="series-edit"){
-    Object.assign(account(state.accountId),{series:Number(values.series),next:Number(values.next)});render();accountDrawer(state.accountId,"series");toast("已保存序列号设置。");
+    Object.assign(account(state.accountId),{series:Number(values.series),next:Number(values.next)});render();accountDrawer(state.accountId,"series");toast("已保存 ERP 自控连号设置。");
   }
   if(form.id==="default-tax-edit"){
     const acc=account(state.accountId);
     const isNormal=acc.crt==="Regime Normal";
+    const isSample=state.taxKind==="sample";
+    if(!(values.natOp||"").trim()){toast("请填写交易性质（natOp）。");return;}
     if(!/^\d{8}$/.test((values.ncm||"").trim())){toast("默认 NCM 须为 8 位纯数字。");return;}
-    if(!/^5\d{3}$/.test((values.same||"").trim())||!/^6\d{3}$/.test((values.cross||"").trim())){toast("同州 / 跨州 CFOP 须分别为 5 / 6 开头的 4 位数字。");return;}
+    if(!/^5\d{3}$/.test((values.same||"").trim())||!/^6\d{3}$/.test((values.crossPf||"").trim())||!/^6\d{3}$/.test((values.crossPj||"").trim())){toast("同州 / 跨州自然人 / 跨州法人 CFOP 须分别为 5 / 6 / 6 开头的 4 位数字。");return;}
     if(!/^\d{2,3}$/.test((values.cst||"").trim())){toast("ICMS CST / CSOSN 须为 2~3 位数字。");return;}
     if((values.cest||"").trim()&&!/^\d{7}$/.test(values.cest.trim())){toast("CEST 须为 7 位纯数字（无则留空）。");return;}
-    if(isNormal&&(values.icmsRate===""||values.pisRate===""||values.cofinsRate===""||!values.icmsModBc)){toast("Regime Normal 主体须填写 ICMS 基数模式与 ICMS / PIS / COFINS 税率。");return;}
-    acc.defaultTax={ncm:values.ncm.trim(),unit:values.unit,origin:values.origin,same:values.same.trim(),cross:values.cross.trim(),cst:values.cst.trim(),pisCst:values.pisCst,cofinsCst:values.cofinsCst,cest:(values.cest||"").trim(),icmsModBc:values.icmsModBc||"",icmsRate:values.icmsRate||"",pisRate:values.pisRate||"",cofinsRate:values.cofinsRate||"",taxNote:(values.taxNote||"").trim()};
-    render();accountDrawer(state.accountId,"tax");toast("已保存公共默认税务配置（全店商品生效）。");
+    if(isNormal&&(!(values.ibsCbsCst||"").trim()||!(values.cClassTrib||"").trim())){toast("Regime Normal 主体须填写 2026 税改 IBS/CBS 纳税类型与应税场景（cClassTrib）。");return;}
+    if(isNormal&&!isSample&&(values.icmsRate===""||values.pisRate===""||values.cofinsRate===""||!values.icmsModBc)){toast("Regime Normal 常规转售税模须填写 ICMS 基数模式与 ICMS / PIS / COFINS 税率。");return;}
+    const payload={natOp:values.natOp.trim(),ncm:values.ncm.trim(),unit:values.unit,origin:values.origin,same:values.same.trim(),crossPf:values.crossPf.trim(),crossPj:values.crossPj.trim(),cst:values.cst.trim(),pisCst:values.pisCst,cofinsCst:values.cofinsCst,cest:(values.cest||"").trim(),icmsModBc:values.icmsModBc||"",icmsRate:values.icmsRate||"",pisRate:values.pisRate||"",cofinsRate:values.cofinsRate||"",ibsCbsCst:(values.ibsCbsCst||"").trim(),cClassTrib:(values.cClassTrib||"").trim(),taxNote:(values.taxNote||"").trim()};
+    if(isSample) acc.sampleTax=payload; else acc.defaultTax=payload;
+    render();accountDrawer(state.accountId,"tax");toast(`已保存${isSample?"样品订单":"常规转售"}税务配置。`);
   }
 });
 document.addEventListener("change",event=>{
