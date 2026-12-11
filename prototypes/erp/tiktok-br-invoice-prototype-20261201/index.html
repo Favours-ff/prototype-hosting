@@ -387,15 +387,15 @@ const demoAccounts = [
     sampleTax:{natOp:"Bonificacao - Sem finalidade de Revenda",ncm:"67029000",unit:"UN",origin:"0",same:"5910",crossPf:"6910",crossPj:"6910",cst:"400",pisCst:"99",cofinsCst:"99",cest:"",icmsModBc:"",icmsRate:"",pisRate:"",cofinsRate:"",ibsCbsCst:"",cClassTrib:"",taxNote:"样品订单专用税模（CSOSN 400 不征税 · 0元兜底 R$ 0,01）"}}
 ];
 const demoRules = [
-  {id:"r1",account:"a1",shop:"TIK003_BR_BT",shopId:"7494926452017497853",enableNormal:true,enableSample:true,pct:10,deductSellerDiscount:true,deductPlatformDiscount:true,includeFreight:false,corpFullPrice:false,statePctEnabled:false,statePctMap:""},
-  {id:"r2",account:"a1",shop:"TIK002_BR_BT",shopId:"7494856916600456675",enableNormal:true,enableSample:true,pct:100,deductSellerDiscount:true,deductPlatformDiscount:false,includeFreight:false,corpFullPrice:true,statePctEnabled:true,statePctMap:"SP:100,RJ:10"},
-  {id:"r3",account:"a2",shop:"TIK001_BR_BT",shopId:"7494858592171492458",enableNormal:true,enableSample:false,pct:100,deductSellerDiscount:true,deductPlatformDiscount:true,includeFreight:true,corpFullPrice:false,statePctEnabled:false,statePctMap:""}
+  {id:"r1",account:"a1",shop:"TIK003_BR_BT",shopId:"7494926452017497853",enableNormal:true,enableSample:true,pct:10,deductSellerDiscount:true,deductPlatformDiscount:true,includeFreight:false},
+  {id:"r2",account:"a1",shop:"TIK002_BR_BT",shopId:"7494856916600456675",enableNormal:true,enableSample:true,pct:100,deductSellerDiscount:true,deductPlatformDiscount:false,includeFreight:false},
+  {id:"r3",account:"a2",shop:"TIK001_BR_BT",shopId:"7494858592171492458",enableNormal:true,enableSample:false,pct:100,deductSellerDiscount:true,deductPlatformDiscount:true,includeFreight:true}
 ];
 // [id,account,shop,shopId,date,type,status,amount,paid,no,snapshot,order,pack,ncm,destUf,destCep,buyerName,cfop,shipStage,sefazSt,danfeSt,tkSt,error]
 const demoRows = [
   ["s1","a1","TIK003_BR_BT","7494926452017497853","2026-12-10","normal","completed",0.96,9.58,1,"比例 10% · 扣卖家/平台折 · 不含运费","587692319474877890","1222366865254942146","67029000","PI","64013533","LAYANE M. (脱敏)","6108","awaiting_shipment","已授权(100)","已生成","已回传(SUCCESS)"],
   ["s2","a1","TIK003_BR_BT","7494926452017497853","2026-12-10","sample","completed",2.40,0,2,"样品单(CSOSN 400 · tPag=90) · 原价×10%","587692319474877901","1222366865254942188","67029000","SP","01310100","MARCIA REGINA ALVES","5910","awaiting_collection","已授权(100)","已生成","已回传(SUCCESS)"],
-  ["s3","a1","TIK002_BR_BT","7494856916600456675","2026-12-10","normal","upload_failed",24.90,24.90,3,"比例 100% · 扣卖家折 · 不含运费 · SP州100%","587692319474877912","1222366865254942201","67029000","SP","04543011","CARLOS EDUARDO SILVA","5102","awaiting_shipment","已授权(100)","已生成","回传失败","TikTok 21001028 处理中超时，请仅重传原 XML（严禁重开）"],
+  ["s3","a1","TIK002_BR_BT","7494856916600456675","2026-12-10","normal","upload_failed",24.90,24.90,3,"比例 100% · 扣卖家折 · 不含运费","587692319474877912","1222366865254942201","67029000","SP","04543011","CARLOS EDUARDO SILVA","5102","awaiting_shipment","已授权(100)","已生成","回传失败","TikTok 21001028 处理中超时，请仅重传原 XML（严禁重开）"],
   ["s4","a1","TIK002_BR_BT","7494856916600456675","2026-12-10","normal","processing",0,128.00,null,"比例 100% · 扣卖家折 · 不含运费","587692319474877923","1222366865254942215","67029000","RJ","21012351","PAULO HENRIQUE ASSIS","6108","awaiting_shipment","处理中(待查协议)","未生成","未回传"],
   ["s5","a2","TIK001_BR_BT","7494858592171492458","2026-12-10","normal","failed",0,99.00,null,"比例 100% · 扣卖家/平台折 · 含运费","587692319474877934","1222366865254942230","67029000","MG","37900245","QUENIA REGINA LOPES","6108","awaiting_shipment","预检拦截","未生成","未回传","买家 CEP 无法反查有效 IBGE 城市码，需人工核对地址"],
   ["s6","a2","TIK001_BR_BT","7494858592171492458","2026-12-10","normal","ready",0,143.00,null,"比例 100% · 扣卖家/平台折 · 含运费","587692319474877945","1222366865254942244","67029000","RS","95535000","VITORIA NAZARIO","6108","awaiting_shipment","待提交","未生成","未回传"],
@@ -424,8 +424,7 @@ function ruleName(rule) {
   const types = [rule.enableNormal?"常规转售":"",rule.enableSample?"样品订单":""].filter(Boolean).join("+") || "未启用";
   const discs = [rule.deductSellerDiscount?"扣卖家折":"",rule.deductPlatformDiscount?"扣平台折":""].filter(Boolean).join("/") || "不扣折扣";
   const freight = rule.includeFreight?"含运费":"不含运费";
-  const adv = [rule.corpFullPrice?"法人全额":"",rule.statePctEnabled&&rule.statePctMap?`分州(${rule.statePctMap})`:""].filter(Boolean).join("·");
-  return `${types} ｜ 比例 ${rule.pct}% · ${discs} · ${freight}${adv?` · ${adv}`:""}`;
+  return `${types} ｜ 比例 ${rule.pct}% · ${discs} · ${freight}`;
 }
 const expiryDays = item => item.expiry ? Math.ceil((Date.parse(item.expiry) - Date.parse(today)) / 86400000) - 1 : null;
 const certificateWarningDays = Math.max(0,...invoiceAutomationConfig.a1ExpiryReminder.daysBefore);
@@ -565,8 +564,8 @@ function renderRuleBindings() {
   const rules=state.rules.filter(r=>!state.ruleFilter.account || r.account===state.ruleFilter.account);
   const rows=rules.map(x=>`<tr${x.id===state.ruleId?' style="background:#edf7f3"':""}><td><strong>${esc(x.shop)}</strong><small class="number">shop_id: ${esc(x.shopId||"—")}</small></td><td>${esc(account(x.account)?.name)}<small class="number">${esc(account(x.account)?.cnpj)}</small></td><td>${esc(ruleName(x))}</td><td><div class="row-actions">${action("编辑","rule-edit",x.id)}${action("解除绑定","unbind",x.id,"link danger")}</div></td></tr>`).join("");
   return filterBar("rule-filter",label("发票账号",select("account",accountOptions(),state.ruleFilter.account)))
-    + panel("店铺绑定与开票规则"+pin("B1","授权店铺绑定与双订单类型开关")+pin("B2","开票金额4项配置与买家州高级规则"),wrap(["店铺 / 平台 shop_id","发票账号 / CNPJ","开票类型与金额规则","操作"],rows)
-      + '<div class="footnote">规则口径：① 店铺可独立开启「常规转售」「样品订单」，按 TikTok <code>is_sample_order</code> 自动匹配对应税模；② 商品基数 = 原价 -（若开启）卖家折扣 -（若开启）平台折扣，再乘「开票比例」直接写入 <code>vUnCom/vProd</code>（单行最低兜底 <code>R$ 0,01</code>），开启「计入运费」时实付运费原额写入 <code>vFrete</code>；③ 自动识别买家地址州（UF）匹配同/跨州 CFOP，并支持可选「法人全额」与「按买家州分设比例」高级规则；④ 修改规则仅向后生效，已提交单据保留快照。</div>');
+    + panel("店铺绑定与开票规则"+pin("B1","授权店铺绑定与双订单类型开关")+pin("B2","开票金额4项配置"),wrap(["店铺 / 平台 shop_id","发票账号 / CNPJ","开票类型与金额规则","操作"],rows)
+      + '<div class="footnote">规则口径：① 店铺可独立开启「常规转售」「样品订单」，按 TikTok <code>is_sample_order</code> 自动匹配对应税模；② 商品基数 = 原价 -（若开启）卖家折扣 -（若开启）平台折扣，再乘「开票比例」直接写入 <code>vUnCom/vProd</code>（单行最低兜底 <code>R$ 0,01</code>），开启「计入运费」时实付运费原额写入 <code>vFrete</code>；③ 自动识别买家地址州（UF）匹配同/跨州 CFOP；④ 修改规则仅向后生效，已提交单据保留快照。</div>');
 }
 function matchRecords(f) {
   return state.records.filter(x=>(!f.account||x.account===f.account)&&(!f.shop||x.shop===f.shop)&&(!f.status||(f.status==="abnormal"?["failed","upload_failed","canceled","returned","pending_cancel"].includes(x.status):x.status===f.status))&&(!f.type||x.type===f.type)&&(!f.start||x.date>=f.start)&&(!f.end||x.date<=f.end)&&(!f.month||x.date.startsWith(f.month))&&(!f.ncm||x.ncm===f.ncm)&&(!f.archived||x.key)&&(!f.q||[x.order,x.pack,x.key,x.no,x.destUf,x.cfop,x.buyerName].some(v=>String(v??"").toLowerCase().includes(f.q.toLowerCase()))));
@@ -811,7 +810,7 @@ function replaceCert(id) {
 }
 function editRule(id) {
   const existing=state.rules.find(r=>r.id===id);
-  const r=existing??{account:account(id)?.id||state.accounts[0]?.id,shop:"",shopId:"",enableNormal:true,enableSample:true,pct:100,deductSellerDiscount:true,deductPlatformDiscount:true,includeFreight:false,corpFullPrice:false,statePctEnabled:false,statePctMap:""};
+  const r=existing??{account:account(id)?.id||state.accounts[0]?.id,shop:"",shopId:"",enableNormal:true,enableSample:true,pct:100,deductSellerDiscount:true,deductPlatformDiscount:true,includeFreight:false};
   const boundShops=new Set(state.rules.filter(x=>x!==existing).map(x=>x.shop));
   const shopChoices=[["","选择已授权 TikTok 巴西店铺"],...authorizedShops.filter(s=>!boundShops.has(s.alias)||s.alias===r.shop).map(s=>[s.alias,`${s.alias}（${s.name} · ${s.shopId}）`])];
   const content = `<div class="form-grid dialog-grid">`
@@ -823,9 +822,6 @@ function editRule(id) {
     + `<div class="form-line spaced">${checkInput("enableNormal",r.enableNormal,"常规转售（命中常规转售税模：同州 5102 / 跨州自然人 6108 / 法人 6102）")}${checkInput("enableSample",r.enableSample,"样品订单（命中样品税模：CSOSN 400 · 同州 5910 / 跨州 6910 · 0元兜底 R$ 0,01）")}</div>`
     + `<div class="section-sub">开票金额计算按钮（由用户配置决定，修改仅向后生效）</div>`
     + `<div class="form-line spaced">${checkInput("deductSellerDiscount",r.deductSellerDiscount,"扣减卖家折扣（seller_discount）")}${checkInput("deductPlatformDiscount",r.deductPlatformDiscount,"扣减平台折扣（platform_discount）")}${checkInput("includeFreight",r.includeFreight,"计入买家运费（shipping_fee，原额写入 vFrete）")}</div>`
-    + `<div class="section-sub">高级规则（可选 · 默认关闭 · 高级规则优先于上方默认比例）</div>`
-    + `<div class="form-line spaced">${checkInput("corpFullPrice",r.corpFullPrice,"买家为公司主体（CNPJ）时按 100% 全额开票")}${checkInput("statePctEnabled",r.statePctEnabled,"按买家收货所在州（UF）单独设置开票比例")}</div>`
-    + `<div class="spaced">${field("分州开票比例配置（格式：州码:比例，逗号分隔）",input("statePctMap",r.statePctMap||"","text",'placeholder="例：SP:100,RJ:10（仅勾选上方分州规则时生效，未列出的州走默认比例）"'))}</div>`
     + `<div class="callout spaced"><b>精确算式（已定稿）：</b>商品基数 = 商品原价 -（若开）卖家折扣 -（若开）平台折扣 → 乘以「开票比例」直接写入 <code>vUnCom/vProd</code>（单行最低兜底 <code>R$ 0,01</code>，<code>vDesc=0</code>）；若开「计入运费」则实付运费原额写入 <code>vFrete</code>（不打折）。所有单据提交后锁定规则快照。</div>`;
   modal(existing?"编辑店铺开票规则":"绑定店铺",content,(d,fd)=>{
     const shop=d.shop.trim();
@@ -835,11 +831,8 @@ function editRule(id) {
     if(!enableNormal&&!enableSample)return fail("请至少勾选一种开票订单类型（常规转售或样品订单）。");
     const pct=Number(d.pct);
     if(!(pct>0&&pct<=100))return fail("开票比例须在 0.01 到 100 之间。");
-    const statePctEnabled=fd.has("statePctEnabled");
-    const statePctMap=(d.statePctMap||"").trim().toUpperCase();
-    if(statePctEnabled&&!statePctMap)return fail("开启按买家所在州设比例时，请填写分州比例（如 SP:100,RJ:10）。");
     const foundShop=authorizedShops.find(s=>s.alias===shop);
-    const next={...r,id:existing?.id||uid("r"),account:d.account,shop,shopId:foundShop?.shopId||r.shopId||"",enableNormal,enableSample,pct,deductSellerDiscount:fd.has("deductSellerDiscount"),deductPlatformDiscount:fd.has("deductPlatformDiscount"),includeFreight:fd.has("includeFreight"),corpFullPrice:fd.has("corpFullPrice"),statePctEnabled,statePctMap};
+    const next={...r,id:existing?.id||uid("r"),account:d.account,shop,shopId:foundShop?.shopId||r.shopId||"",enableNormal,enableSample,pct,deductSellerDiscount:fd.has("deductSellerDiscount"),deductPlatformDiscount:fd.has("deductPlatformDiscount"),includeFreight:fd.has("includeFreight")};
     if(existing)Object.assign(existing,next); else state.rules.push(next);
     state.ruleId=next.id;render();
     if($("drawer").open&&state.mode==="account")accountDrawer(state.accountId,"shops");
@@ -986,10 +979,10 @@ const annoSpecs = [
     ["后端","数据源取 data_center_db.shop_auth（字符串读取 shop_id/shop_cipher）；订单触发时按 TikTok is_sample_order 匹配对应已开启类型，未开启类型不自动触发开票；平台 CNPJ 24.080.493/0001-85 写入 infIntermed。"],
     ["测试","验证仅勾选常规转售时样品单不自动开票；验证常规与样品同开时分别套用各自税模。"]
   ]},
-  {id:"B2",page:"settings",title:"开票金额 4 项配置与买家州/法人高级规则",roles:[
-    ["前端","提供 4 项核心配置（开票比例 1~100%、扣减卖家折扣、扣减平台折扣、计入买家运费）+ 2 项可选高级开关（买家为公司 CNPJ 按 100% 全额开票、按买家所在州 UF 单独设比例，默认关闭）。"],
-    ["后端","算式：商品基数 = 原价 -（若开）卖家折扣 -（若开）平台折扣 → 乘以命中比例（优先级：法人全额 > 分州比例 > 店铺默认比例），四舍五入直接写入 vUnCom/vProd（单行最低兜底 R$ 0,01，vDesc=0）；若开计入运费则实付运费原额写入 vFrete（不打折）。修改仅向后生效，历史单保留规则快照。"],
-    ["测试","复算订单 587692319474877890（原价 16.90、卖家折 7.00、平台折 0.32、运费 12.00）在 10% 扣双折不含运费下输出 R$ 0,96；验证开启 SP:100 分州规则后 SP 买家按 100%、PI 买家按 10%。"]
+  {id:"B2",page:"settings",title:"开票金额 4 项配置",roles:[
+    ["前端","提供 4 项核心配置：开票比例（1%~100%）、扣减卖家折扣、扣减平台折扣、计入买家运费。"],
+    ["后端","算式：商品基数 = 原价 -（若开）卖家折扣 -（若开）平台折扣 → 乘以店铺开票比例，四舍五入直接写入 vUnCom/vProd（单行或样品原价为 0 时最低兜底 R$ 0,01，vDesc=0）；若开计入运费则实付运费原额写入 vFrete（不打折）。修改仅向后生效，历史单保留规则快照。"],
+    ["测试","复算订单 587692319474877890（原价 16.90、卖家折 7.00、平台折 0.32、运费 12.00）在 10% 扣双折不含运费下输出 R$ 0,96；开启计入运费后验证 vFrete=12.00（不打折）。"]
   ]},
   {id:"C1",page:"records",title:"包裹级防重（最多 1 张有效正向票）+ 订单明细行二次拦截",roles:[
     ["前端","列表与查询框展示平台单号、平台包裹 ID、买家目的州 UF 与自动命中 CFOP，所有大 ID 字符串渲染。"],

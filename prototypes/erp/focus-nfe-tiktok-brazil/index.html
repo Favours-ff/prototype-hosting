@@ -264,7 +264,7 @@
             <ul>
               <li><b>主体与统一 NCM</b>：兼容 14 位字母+数字 CNPJ、主体注册地址 <code>&lt;enderEmit&gt;</code>、全主体商品共用页面配置的一套 <b>NCM / 单位 / 原产地 <code>orig</code></b>；环境/容灾/偶发跳号报备下沉后端 Nacos 与运维接口，前台免配置防误操作。</li>
               <li><b>常规/样品双模 &amp; 买家州自动识别</b>：店铺规则支持独立勾选「常规转售」「样品订单」（按 <code>is_sample_order</code> 区分）；系统自动识别买家地址州 <code>UF</code>（缺 <code>UF/IBGE</code> 先用 8 位 <code>CEP</code> 反查），命中 4 场景 CFOP（常规：同州 <code>5102</code>、跨州自然人 <code>6108</code>、跨州法人 <code>6102</code>；样品：同州 <code>5910</code>、跨州 <code>6910</code>，<code>CSOSN 400</code> 税额为 0 + <code>tPag=90</code>，0 元单价兜底 <code>R$ 0,01</code>）。</li>
-              <li><b>可配置开票金额 + 高级规则</b>：店铺规则提供 <b>开票比例（1%~100%）、扣减卖家折扣、扣减平台折扣、计入买家运费</b> 4 项配置，外加可选高级开关「买家为公司 CNPJ 按 100% 全额开票」「按买家所在州单独设比例」（默认关闭）。</li>
+              <li><b>可配置开票金额（4 项开关）</b>：店铺规则提供 <b>开票比例（1%~100%）、扣减卖家折扣、扣减平台折扣、计入买家运费</b> 4 项配置，由用户决定开票金额，修改仅向后生效并锁定规则快照。</li>
               <li><b>防重、三态解耦与三段式取消</b>：按 <code>平台+店铺+平台包裹ID</code> 约束最多 1 张有效正向票 + 订单明细行二次强拦截；拆分「SEFAZ 签发 / DANFE 生成 / TikTok 回传」三态独立重试（回传失败仅重传原 XML），发票与面单分离；按「未安排发货 / 已打单未出仓 / 已出库交运」三段式严控 24h 取消与退票。</li>
               <li><b>双模板页面手工导出</b>：发票报表页面支持手工即时导出 <b>9 列平台日度汇总</b>（对齐 <code>56主体TK/虾皮数据</code>）与 <b>32 列主体发票明细台账</b>（1:1 对齐 <code>56主体发票.xlsx</code>，Key/订单号文本防失真）及按月导出 XML ZIP。</li>
             </ul>
@@ -416,7 +416,7 @@
               <ul>
                 <li><b>主体与注册地址</b>：按绑定店铺关联发票账号（支持 14 位字母+数字 CNPJ），完整读取 <code>&lt;enderEmit&gt;</code>（UF/CEP/城市/7位 IBGE/街道/门牌/社区）；<code>infIntermed/idCadIntTran</code> 填平台 <code>shop_id</code>。</li>
                 <li><b>常规 vs 样品双税模与识州 CFOP</b>：按 TikTok <code>is_sample_order</code> 匹配店铺勾选的开票类型，并根据买家收货地址州 <code>UF</code>（缺省先用 8 位 <code>CEP</code> 补齐标准 <code>UF + 7位 IBGE</code>）+ 自然人(CPF)/法人(CNPJ) 自动命中 CFOP：<b>常规转售</b>（同州 <code>5102</code> / 跨州个人 <code>6108</code> / 跨州法人 <code>6102</code> · <code>CSOSN 102</code> · PIS/COFINS <code>99</code>）；<b>样品订单</b>（<code>Bonificação</code> · <code>5910/6910</code> · <code>CSOSN 400</code> 税额为 0 · <code>tPag=90</code>）；<code>Regime Normal</code> 同步输出 2026 <code>IBS/CBS (CST + cClassTrib)</code>。</li>
-                <li><b>买家地址、统一 NCM 与 4 项金额算式</b>：实时读取 <code>cpf/cnpj + cpf_name</code> 与收货地址（空门牌兜底 <code>S/N</code>，街道 ≤60 字符截断）；全主体商品共用页面统一 NCM/单位/原产地；<code>line_items</code> 按 <code>plat_package_id + sku_id</code> 聚合后，按店铺「比例 + 卖家折 + 平台折 + 买家运费（原额写 <code>vFrete</code>）」及可选「法人 100% / 分州比例」算出票面价，<b>单行或样品为 0 兜底 <code>R$ 0,01</code></b>。</li>
+                <li><b>买家地址、统一 NCM 与 4 项金额算式</b>：实时读取 <code>cpf/cnpj + cpf_name</code> 与收货地址（空门牌兜底 <code>S/N</code>，街道 ≤60 字符截断）；全主体商品共用页面统一 NCM/单位/原产地；<code>line_items</code> 按 <code>plat_package_id + sku_id</code> 聚合后，按店铺「比例 + 卖家折 + 平台折 + 买家运费（原额写 <code>vFrete</code>）」算出票面价，<b>单行或样品为 0 兜底 <code>R$ 0,01</code></b>。</li>
                 <li><b>严格连号锁</b>：预检通过后由 <code>br_invoice_seq</code> 分布式锁按 <code>(CNPJ + Série)</code> 分配唯一递增票号 <code>nNF</code> 并计算 44 位 <code>chNFe</code>，同时冻结规则快照。</li>
               </ul>
             </li>
@@ -474,10 +474,9 @@
                 • <b>2026 IBS/CBS</b>：扩展 <code>CST + cClassTrib</code>，<code>Regime Normal</code> 必填，<code>Simples Nacional</code> 留空不计算。</td>
               </tr>
               <tr>
-                <td><b>R4. 开票金额 4 项配置与高级规则</b></td>
+                <td><b>R4. 开票金额 4 项配置</b></td>
                 <td>店铺规则配置 4 项核心参数（由用户决定金额，修改仅向后生效，已提交单锁定规则快照）：<b>① 开票比例（1%~100%）、② 扣减卖家折扣（<code>seller_discount</code>）、③ 扣减平台折扣（<code>platform_discount</code>）、④ 计入买家运费（<code>shipping_fee</code>）</b>。<br>
-                <b>精确算式</b>：商品基数 = 商品原价 -（若开）卖家折扣 -（若开）平台折扣 → 乘以命中比例四舍五入至 2 位小数直接写入 <code>vUnCom/vProd</code>（<code>vDesc=0</code>）；<b>单行折算后或样品单原价为 0 时，统一兜底 <code>R$ 0,01</code> 防 SEFAZ 零元拒收</b>；若开「计入运费」则按实付运费原额写入 <code>vFrete</code>（不打折），<code>vNF = ΣvProd + vFrete</code>。<br>
-                <b>可选高级规则（默认关闭，优先于默认比例）</b>：① 买家为公司主体（CNPJ）时按 100% 全额开票；② 按买家收货所在州（<code>UF</code>）单独配置开票比例。</td>
+                <b>精确算式</b>：商品基数 = 商品原价 -（若开）卖家折扣 -（若开）平台折扣 → 乘以店铺开票比例四舍五入至 2 位小数直接写入 <code>vUnCom/vProd</code>（<code>vDesc=0</code>）；<b>单行折算后或样品单原价为 0 时，统一兜底 <code>R$ 0,01</code> 防 SEFAZ 零元拒收</b>；若开「计入运费」则按实付运费原额写入 <code>vFrete</code>（不打折），<code>vNF = ΣvProd + vFrete</code>。</td>
               </tr>
               <tr>
                 <td><b>R5. 三态解耦、面单分离与重试</b></td>
@@ -559,7 +558,7 @@
               </tr>
               <tr>
                 <td>开票单价、总额与运费</td>
-                <td><code>original_price</code> / <code>seller_discount</code> / <code>platform_discount</code> / <code>shipping_fee</code> + 店铺 4 项规则与分州/法人高级开关</td>
+                <td><code>original_price</code> / <code>seller_discount</code> / <code>platform_discount</code> / <code>shipping_fee</code> + 店铺 4 项金额配置</td>
                 <td>按配置算商品折后基数 × 命中比例直写 <code>vUnCom/vProd</code>（单行/样品为 0 兜底 <code>R$ 0,01</code>）；开「计入运费」时实付运费原额写 <code>vFrete</code>；全量留存价格与配置快照。</td>
               </tr>
             </tbody>
@@ -645,7 +644,7 @@
             <tbody>
               <tr><td><b>主体与字母数字 CNPJ</b></td><td>输入 14 位字母+数字混合 CNPJ + 匹配 A1 证书 → 校验通过，调 <code>NFeStatusServico4(107)</code> 与 <code>CadConsultaCadastro4(111)</code> 自动反填地址/税制，凭证加密存库无明文。</td></tr>
               <tr><td><b>识州 CFOP 与 0 元样品兜底</b></td><td>① SP→SP 常规单命中 <code>5102</code>、SP→PI 自然人单命中 <code>6108</code>、跨州法人命中 <code>6102</code>；② 样品单命中 <code>CSOSN 400 / 5910·6910 / tPag=90</code>，且当样品单价或折算为 0 时自动兜底 <code>R$ 0,01</code> 返回 <code>cStat=100</code>。</td></tr>
-              <tr><td><b>金额 4 项配置与高级规则</b></td><td>① 订单 <code>587692319474877890</code>（原价 16.90、卖家折 7.00、平台折 0.32、运费 12.00）配 10%+扣双折+不含运费 → <code>vProd=vNF=0.96</code>；开启「计入运费」→ <code>vFrete=12.00</code>（不打折）；② 开启 SP:100 分州规则 → SP 买家按 100%、PI 买家按 10%。</td></tr>
+              <tr><td><b>金额 4 项配置与快照</b></td><td>① 订单 <code>587692319474877890</code>（原价 16.90、卖家折 7.00、平台折 0.32、运费 12.00）配 10%+扣双折+不含运费 → <code>vProd=vNF=0.96</code>；② 开启「计入运费」→ <code>vFrete=12.00</code>（不打折）；修改规则仅影响新触发任务，已提交单保留原规则快照。</td></tr>
               <tr><td><b>三态解耦与包裹防重</b></td><td>① 模拟 TikTok <code>POST /fulfillment/202502/invoice/upload</code> 超时 → 状态为「回传失败」，点击「仅重传原 XML」复用原 <code>chNFe</code> 上传成功且无新票；② 平台换 <code>package_id</code> → 按明细行二次拦截转人工，绝不重开。</td></tr>
               <tr><td><b>三段式取消与退票边界</b></td><td>① <code>AWAITING_SHIPMENT</code> ≤24h 直接调 <code>110111</code> 返回 <code>cStat=135</code>；② <code>AWAITING_COLLECTION</code> ≤24h 弹窗强制确认未出仓后放行；③ <code>IN_TRANSIT</code> 硬禁用取消按钮，只能走 <code>Devolução</code> 退票且不传 TikTok。</td></tr>
               <tr><td><b>双模板报表手工导出</b></td><td>① 导出 9 列日度汇总 CSV 与 <code>56主体TK/虾皮数据</code> 一字不差，跨日取消归回原开票日且 <code>总 = 有效 + 取消</code>；② 导出 32 列发票明细台账与 <code>56主体发票.xlsx</code> 32 列表头一致，Excel 打开 44 位 Key 与 18 位订单号无科学计数法失真。</td></tr>
@@ -963,7 +962,7 @@
         '【TikTok Shop 巴西自动开票 PRD v2.3 · 自研直连 SEFAZ 4.00】',
         '- 成本：¥0/月接口费（替代 Focus NFe/UpSeller 年耗 ¥4.5万~¥9.1万）',
         '- 生产实测（2026-12-10）：订单 587692319474877890 直连 SP SEFAZ 生产获 cStat=100（nProt 135265443803040），传 TikTok 验票通过 INVOICE_UPLOADED',
-        '- 核心口径：统一 NCM、4 项金额配置+法人/分州高级开关、识州 4 场景 CFOP、样品 CSOSN 400 + 0.01 兜底、包裹+明细双防重、三态解耦与三段式取消、9列+32列手工导出'
+        '- 核心口径：统一 NCM、4 项金额配置、识州 4 场景 CFOP、样品 CSOSN 400 + 0.01 兜底、包裹+明细双防重、三态解耦与三段式取消、9列+32列手工导出'
       ].join('\n');
       navigator.clipboard?.writeText(summary).then(() => toast('已复制 PRD 核心摘要')).catch(() => toast('复制失败，请手动复制'));
     });
