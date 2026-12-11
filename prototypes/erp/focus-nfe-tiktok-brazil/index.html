@@ -168,32 +168,70 @@
       .rev-arrow { transform:rotate(90deg); }
       .rev-branch { grid-template-columns:1fr; }
     }
+    /* v2.4 document shell — Ant Design Pro v6 × Shadcn */
+    :root{--bg:#f5f7fa;--card:#fff;--ink:#1f2937;--muted:#667085;--line:#e5e7eb;--line-soft:#f0f0f0;--brand:#1677ff;--brand-hover:#0958d9;--brand-bg:#e6f4ff;--blue:#1677ff;--blue-bg:#e6f4ff;--success:#52c41a;--success-bg:#f6ffed;--warn:#ad6800;--warn-bg:#fffbe6;--red:#cf1322;--red-bg:#fff2f0;--shadow:0 1px 2px rgba(16,24,40,.04)}
+    html{scroll-behavior:smooth;scroll-padding-top:24px}
+    body{background:var(--bg);color:var(--ink);font:14px/1.68 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei UI",sans-serif}
+    button,a{font:inherit}.doc-shell{width:min(1720px,100%);margin:auto;padding:20px 24px 64px;display:grid;grid-template-columns:252px minmax(0,1fr);gap:20px;align-items:start}
+    .doc-sidebar{position:sticky;top:20px;height:calc(100vh - 40px);background:#fff;border:1px solid var(--line-soft);border-radius:8px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden}
+    .toc-brand{display:flex;align-items:center;gap:10px;padding:18px 18px 14px;border-bottom:1px solid var(--line-soft);font-size:15px;font-weight:700;color:#101828}
+    .brand-mark{width:24px;height:24px;display:grid;place-items:center;border-radius:6px;background:var(--brand-bg);color:var(--brand)}
+    .toc-scroll{padding:10px 8px;overflow:auto;flex:1}.toc-label{padding:6px 12px;color:#98a2b3;font-size:11px;font-weight:600}
+    .toc-link{position:relative;display:block;padding:8px 12px;border-radius:6px;color:#475467;text-decoration:none;font-size:12.5px;line-height:1.45;transition:background .15s,color .15s}
+    .toc-link.sub{padding-left:28px;color:#667085;font-size:12px}.toc-link:hover{background:#f5f7fa;color:#101828}.toc-link.active{background:var(--brand-bg);color:var(--brand);font-weight:600}
+    .toc-link.active:before{content:"";position:absolute;left:-1px;top:7px;bottom:7px;width:3px;border-radius:0 3px 3px 0;background:var(--brand)}
+    .toc-foot{padding:12px;border-top:1px solid var(--line-soft)}.toc-cta{display:flex;align-items:center;justify-content:center;height:36px;border:1px solid #91caff;border-radius:6px;color:var(--brand);font-weight:600;text-decoration:none;background:#fff}.toc-cta:hover{border-color:var(--brand);background:var(--brand-bg)}
+    .doc-main{min-width:0}.wrap{max-width:none;margin:0;padding:0}.hero{position:relative;background:#fff;border:1px solid var(--line-soft);border-radius:8px;padding:26px 28px 20px;margin-bottom:16px;box-shadow:var(--shadow);overflow:hidden}.hero:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--brand)}
+    .hero-top{display:flex;justify-content:space-between;gap:24px;align-items:flex-start}.hero-copy{min-width:0}.hero h1{margin:0;color:#101828;font-size:28px;line-height:1.28;letter-spacing:-.5px}.hero .sub{max-width:980px;margin:8px 0 0;color:#667085;font-size:14px}.top-actions{display:flex;gap:8px;flex-shrink:0}.btn{height:36px;border-radius:6px;border:1px solid #d0d5dd;background:#fff;color:#344054;padding:0 14px;box-shadow:0 1px 2px rgba(16,24,40,.04);font-size:13px}.btn:hover{border-color:var(--brand);color:var(--brand)}.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}.btn.primary:hover{background:var(--brand-hover);border-color:var(--brand-hover)}
+    .hero-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.tag{border-radius:5px;padding:2px 8px;font-size:11.5px}.tag.ok{background:var(--success-bg);color:#389e0d}.tag.blue{background:var(--brand-bg);color:var(--brand)}.tag.warn{background:var(--warn-bg);color:var(--warn)}.tag.red{background:var(--red-bg);color:var(--red)}
+    .meta-grid{display:grid;grid-template-columns:1.3fr 1.2fr 1.4fr .8fr;margin-top:18px;border-top:1px solid var(--line-soft);padding-top:16px}.meta-item{padding:0 18px;border-right:1px solid var(--line-soft)}.meta-item:first-child{padding-left:0}.meta-item:last-child{border:0}.meta-item span{display:block;color:#98a2b3;font-size:11px;margin-bottom:3px}.meta-item strong{display:block;color:#344054;font-size:12px;line-height:1.55}
+    .mobile-toc{display:none}.pane{display:block!important}.card{background:#fff;border:1px solid var(--line-soft);border-radius:8px;padding:24px 26px;margin-bottom:16px;box-shadow:var(--shadow)}.card-head{align-items:center;margin-bottom:16px}.card-head h2,.inner-heading{color:#101828;font-size:18px;line-height:1.45}.inner-heading{margin:24px 0 12px;padding-top:20px;border-top:1px solid var(--line-soft)}.hint{color:#98a2b3}
+    .bg-box{border:1px solid #bae0ff;border-left:4px solid var(--brand);border-radius:8px;padding:14px 16px;background:#f7fbff;color:#344054}.proof-bar{gap:12px}.proof-item{border:1px solid var(--line);border-radius:8px;background:#fff;padding:15px}.proof-item.win{border-color:#91caff;background:#f0f7ff}.proof-item.win strong{color:var(--brand)}.proof-item strong{font-size:19px;font-variant-numeric:tabular-nums}.scope{gap:12px}.scope-box{border-radius:8px;background:#fafafa}.scope-box:first-child{border-top:3px solid var(--brand)}.scope-box:last-child{border-top:3px solid #98a2b3}
+    .flow-board{gap:12px}.lane{border-radius:8px;background:#fff;padding:18px}.lane.main{background:#f7fbff;border-color:#bae0ff}.lane.err{background:#fafafa;border-color:var(--line)}.lane.rev{background:#fffdf5;border-color:#ffe58f}.lane-num{border-radius:5px;background:var(--brand)}.lane.err .lane-num{background:#475467}.lane.rev .lane-num{background:#faad14}.h-flow{gap:22px}.f-node{border-color:#d6e4ff;border-radius:8px;box-shadow:none}.f-node:not(:last-child)::after{color:var(--brand)}.f-node .n-step{color:var(--brand);background:var(--brand-bg)}.f-node.key{border-color:var(--brand);background:#e6f4ff;box-shadow:0 0 0 2px rgba(22,119,255,.08)}.f-node.done{background:var(--brand);border-color:var(--brand-hover);box-shadow:none}.f-node.done p{color:#e6f4ff}.f-node code{overflow-wrap:anywhere;word-break:break-word}.f-node.done code{background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.28)}.err-card,.rev-box,.rev-decision,.rev-branch,.rev-end,.step-detail,.detail-item{border-radius:8px;box-shadow:none}.err-card.red{border-left-color:#ff4d4f}.err-card.blue{border-left-color:var(--brand)}.err-card.blue .err-head strong{color:var(--brand)}.rev-branch.yes{border-left-color:var(--success)}.rev-branch.yes .b-cond{background:var(--success-bg);color:#389e0d}.rev-end{border-color:#b7eb8f;background:var(--success-bg)}.detail-idx{background:var(--brand)}
+    .table-wrap{border-radius:8px;border-color:var(--line);scrollbar-color:#d0d5dd transparent}table{font-size:12.5px}th{background:#fafafa;color:#344054;font-size:12px}th,td{padding:10px 12px;border-bottom-color:var(--line-soft)}tbody tr:hover td{background:#fafcff}code{background:#f2f4f7;color:#175cd3;border:1px solid #eaecf0}
+    .alert{border-radius:8px;border-color:#ffe58f;background:#fffbe6;color:#874d00}.alert strong{color:#613400}.code-bar{align-items:flex-start}.seg{background:#f2f4f7;border-radius:7px}.seg button{border-radius:5px}.seg button.active{color:var(--brand);box-shadow:0 1px 2px rgba(16,24,40,.06)}pre{border-radius:8px;background:#111827;color:#dbeafe;border:1px solid #27354a;max-height:680px}.toast{background:#101828;border-radius:6px;box-shadow:0 8px 24px rgba(16,24,40,.2)}
+    .section-anchor{scroll-margin-top:20px}.tabs{display:none}.pane[hidden]{display:block!important}.pane.show-all{display:block!important}
+    :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+    @media(max-width:1180px){.doc-shell{grid-template-columns:220px minmax(0,1fr);padding:16px;gap:16px}.hero-top{display:block}.top-actions{margin-top:16px}.meta-grid{grid-template-columns:1fr 1fr;gap:16px}.meta-item{padding:0;border:0}.h-flow{grid-template-columns:repeat(3,1fr);gap:12px}.f-node:after{display:none}}
+    @media(max-width:820px){html{scroll-padding-top:74px}.doc-shell{display:block;padding:12px}.doc-sidebar{display:none}.mobile-toc{position:sticky;z-index:50;top:8px;display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 12px;margin-bottom:12px;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:8px}.mobile-toc select{max-width:70%;border:1px solid #d0d5dd;border-radius:6px;padding:6px 8px;background:#fff;color:#344054}.hero{padding:22px 20px}.hero h1{font-size:23px}.meta-grid{grid-template-columns:1fr}.meta-item{padding-bottom:10px;border-bottom:1px solid var(--line-soft)}.card{padding:20px 16px}.scope,.err-grid,.proof-bar{grid-template-columns:1fr}.h-flow{grid-template-columns:1fr}.rev-flow{grid-template-columns:1fr;gap:8px}.rev-arrow{transform:rotate(90deg)}.rev-branch{grid-template-columns:1fr}.code-bar{display:block}.seg{display:flex;margin-bottom:10px}.seg button{flex:1}.table-wrap{margin-inline:-8px}.top-actions{flex-wrap:wrap}}
+    @media print{body{background:#fff}.doc-shell{display:block;padding:0}.doc-sidebar,.mobile-toc,.top-actions,.code-bar .btn{display:none}.card,.hero{break-inside:avoid;box-shadow:none}.pane{display:block!important}pre{max-height:none;white-space:pre-wrap}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header class="top">
-      <div>
-        <h1>TikTok Shop 巴西自动开票 PRD（v2.3 终审定稿）</h1>
-        <p class="sub">自研中台直连 SEFAZ 4.00（<code>yh-brazil-tax-api</code> + <code>wmixvideo/nfe</code> · 0 第三方接口费）· 2026-12-11 生产全链路实测通过 &amp; 终审定稿</p>
-      </div>
-      <div class="top-actions">
-        <a class="btn primary" href="../tiktok-br-invoice-prototype-20261201/">打开交互原型 ↗</a>
-        <button class="btn" type="button" id="toggle-all">展开全部内容</button>
-      </div>
-    </header>
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="文档目录">
+      <div class="toc-brand"><span class="brand-mark"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 3h10l4 4v14H5V3Z" stroke="currentColor" stroke-width="1.8"/><path d="M14 3v5h5M8 12h8M8 16h8" stroke="currentColor" stroke-width="1.8"/></svg></span>文档目录 <span style="margin-left:auto;color:#98a2b3;font-size:11px">v2.3</span></div>
+      <nav class="toc-scroll">
+        <div class="toc-label">评审导航</div>
+        <a class="toc-link active" href="#hero">文档概览</a>
+        <a class="toc-link" href="#upgrade">0. 方案升级与生产实测</a>
+        <a class="toc-link" href="#scope">1. 需求背景与范围边界</a>
+        <a class="toc-link" href="#flow">2. 端到端业务流程图</a>
+        <a class="toc-link sub" href="#flow-detail">6 步详细动作清单</a>
+        <a class="toc-link" href="#rules">3. 核心业务规则 R1–R7</a>
+        <a class="toc-link" href="#mapping">4. 研发取数与 XML 映射</a>
+        <a class="toc-link sub" href="#orchestration">中台接口编排</a>
+        <a class="toc-link sub" href="#return-map">退票反向映射</a>
+        <a class="toc-link" href="#payloads">5. 接口与生产报文示例</a>
+        <a class="toc-link" href="#acceptance">6. 核心验收用例清单</a>
+      </nav>
+      <div class="toc-foot"><a class="toc-cta" href="../tiktok-br-invoice-prototype-20261201/">打开交互原型 ↗</a></div>
+    </aside>
+    <main class="doc-main">
+      <div class="mobile-toc"><strong>PRD 目录</strong><select id="mobile-nav" aria-label="跳转章节"><option value="#hero">文档概览</option><option value="#upgrade">0. 方案升级与实测闭环</option><option value="#scope">1. 一期范围边界</option><option value="#flow">2. 端到端业务流程</option><option value="#rules">3. 核心业务规则</option><option value="#mapping">4. 研发取数与 XML 映射</option><option value="#payloads">5. 接口与生产报文</option><option value="#acceptance">6. 核心验收用例</option></select></div>
+      <div class="wrap">
+        <header class="hero section-anchor" id="hero">
+          <div class="hero-top"><div class="hero-copy"><h1>TikTok Shop 巴西自动开票 PRD 与直连 SEFAZ 4.00 方案</h1><p class="sub">基于自研税务中台 <code>yh-brazil-tax-api</code>（<code>wmixvideo/nfe</code> 开源引擎）直连巴西税局 SEFAZ 4.00 · 0 第三方接口费</p></div><div class="top-actions"><a class="btn primary" href="../tiktok-br-invoice-prototype-20261201/">打开交互原型 ↗</a><button class="btn" type="button" id="copy-summary">复制文档摘要</button><button class="btn" type="button" id="print-doc" aria-label="打印或导出 PDF"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7v-7Z" stroke="currentColor" stroke-width="1.8"/></svg>打印 / PDF</button></div></div>
+          <div class="hero-tags"><span class="tag blue">v2.3 终审定稿</span><span class="tag ok">2026-12-10 生产实测通过</span><span class="tag ok">TikTok INVOICE_UPLOADED</span><span class="tag blue">0 第三方接口费</span></div>
+          <div class="meta-grid"><div class="meta-item"><span>适用平台与规模</span><strong>TikTok Shop 巴西 · 2 个 CNPJ<br>日均 1,000 / 峰值 2,000 单</strong></div><div class="meta-item"><span>底层开票通道</span><strong>直连 SEFAZ 4.00<br>Apache 2.0 开源引擎</strong></div><div class="meta-item"><span>核心已确认口径</span><strong>包裹 + 明细双防重 · 三态解耦<br>14 位字母数字 CNPJ · 报表双模板</strong></div><div class="meta-item"><span>文档更新时间</span><strong>2026-12-11</strong></div></div>
+        </header>
 
-    <nav class="tabs" role="tablist" aria-label="文档视角切换">
-      <button class="tab active" type="button" data-tab="biz">1. 业务与流程<small>评审看这一页就够（含清晰流程图）</small></button>
-      <button class="tab" type="button" data-tab="dev">2. 研发取数与直连架构<small>实测库表映射 + SEFAZ 直连与避坑</small></button>
-      <button class="tab" type="button" data-tab="json">3. 接口与 XML 报文示例<small>中台 JSON &amp; 实测沙箱 nfeProc.xml</small></button>
-    </nav>
-
-    <!-- ==================== TAB 1：业务与流程 ==================== -->
+    <!-- ==================== 0 & 1：背景、实测与范围 ==================== -->
     <section class="pane" data-pane="biz">
-      <div class="card">
+      <div class="card section-anchor" id="upgrade">
         <div class="card-head">
-          <h2>一、需求背景、生产全链路实测与范围边界</h2>
+          <h2>0. 方案升级、成本对比与 2026-12-10 生产实测闭环</h2>
           <span class="tag ok">SEFAZ 生产 cStat=100 &amp; TikTok 验票通过已实测闭环 · ¥0 接口费</span>
         </div>
         <div class="bg-box">
@@ -219,6 +257,7 @@
           </div>
         </div>
 
+        <h3 class="inner-heading section-anchor" id="scope">1. 一期范围边界（终审拍板）</h3>
         <div class="scope">
           <div class="scope-box">
             <h3><span class="tag ok">本次一期要做（终审全部拍板）</span></h3>
@@ -243,9 +282,9 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card section-anchor" id="flow">
         <div class="card-head">
-          <h2>二、自动开票主流程（三分区可视化全景 + 6 步细则）</h2>
+          <h2>2. 端到端业务流程图（三分区可视化全景 + 6 步细则）</h2>
           <span class="hint">黄金卡点：包裹库存锁定成功之后、物流预报（Ship Package）之前</span>
         </div>
 
@@ -362,8 +401,8 @@
           </div>
         </div>
 
-        <div class="step-detail">
-          <div class="step-detail-title"><span>每一步具体干什么</span><span class="hint">按归属店铺自动关联，全程 0 人工干预</span></div>
+        <div class="step-detail section-anchor" id="flow-detail">
+          <div class="step-detail-title"><span>2.1 6 步详细动作清单</span><span class="hint">按归属店铺自动关联，全程 0 人工干预</span></div>
           <ol class="detail-list">
             <li class="detail-item">
               <h3><span class="detail-idx">1</span>包裹锁库后触发开票（物流预报前 · 锁定平台包裹 ID）</h3>
@@ -409,9 +448,9 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card section-anchor" id="rules">
         <div class="card-head">
-          <h2>三、核心业务规则（单一规则源）</h2>
+          <h2>3. 核心业务规则（单一规则源 R1–R7）</h2>
           <span class="hint">每条规则仅在此定义一次，原型、开发、测试严格对齐</span>
         </div>
         <div class="table-wrap">
@@ -461,28 +500,10 @@
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-head">
-          <h2>四、核心验收要点</h2>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th style="width:155px;">验收场景</th><th>前置条件 → 操作 → 预期结果</th></tr></thead>
-            <tbody>
-              <tr><td>主体与字母数字 CNPJ</td><td>输入 14 位字母+数字混合 CNPJ + 匹配 A1 证书 → 校验通过，调 <code>NFeStatusServico4(107)</code> 与 <code>CadConsultaCadastro4(111)</code> 自动反填地址/税制，凭证加密存库无明文。</td></tr>
-              <tr><td>识州 CFOP 与 0 元样品兜底</td><td>① SP→SP 常规单命中 <code>5102</code>、SP→PI 自然人单命中 <code>6108</code>、跨州法人命中 <code>6102</code>；② 样品单命中 <code>CSOSN 400 / 5910·6910 / tPag=90</code>，且当样品单价或折算为 0 时自动兜底 <code>R$ 0,01</code> 返回 <code>cStat=100</code>。</td></tr>
-              <tr><td>金额 4 项配置与高级规则</td><td>① 订单 <code>587692319474877890</code>（原价 16.90、卖家折 7.00、平台折 0.32、运费 12.00）配 10%+扣双折+不含运费 → <code>vProd=vNF=0.96</code>；开启「计入运费」→ <code>vFrete=12.00</code>（不打折）；② 开启 SP:100 分州规则 → SP 买家按 100%、PI 买家按 10%。</td></tr>
-              <tr><td>三态解耦与包裹防重</td><td>① 模拟 TikTok <code>POST /fulfillment/202502/invoice/upload</code> 超时 → 状态为「回传失败」，点击「仅重传原 XML」复用原 <code>chNFe</code> 上传成功且无新票；② 平台换 <code>package_id</code> → 按明细行二次拦截转人工，绝不重开。</td></tr>
-              <tr><td>三段式取消与退票边界</td><td>① <code>AWAITING_SHIPMENT</code> ≤24h 直接调 <code>110111</code> 返回 <code>cStat=135</code>；② <code>AWAITING_COLLECTION</code> ≤24h 弹窗强制确认未出仓后放行；③ <code>IN_TRANSIT</code> 硬禁用取消按钮，只能走 <code>Devolução</code> 退票且不传 TikTok。</td></tr>
-              <tr><td>双模板报表手工导出</td><td>① 导出 9 列日度汇总 CSV 与 <code>56主体TK/虾皮数据</code> 一字不差，跨日取消归回原开票日且 <code>总 = 有效 + 取消</code>；② 导出 32 列发票明细台账与 <code>56主体发票.xlsx</code> 32 列表头一致，Excel 打开 44 位 Key 与 18 位订单号无科学计数法失真。</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
     </section>
 
-    <!-- ==================== TAB 2：研发取数与直连架构 ==================== -->
-    <section class="pane" data-pane="dev" hidden>
+    <!-- ==================== 4：研发取数与直连架构 ==================== -->
+    <section class="pane section-anchor" id="mapping" data-pane="dev">
       <div class="alert">
         <strong>ERP 生产库实测 + SEFAZ 直连研发架构必看（8 条红线）：</strong>
         <ul>
@@ -499,8 +520,8 @@
 
       <div class="card">
         <div class="card-head">
-          <h2>一、ERP 字段与 SEFAZ NF-e 4.00 XML 映射表</h2>
-          <span class="hint">基于 6,306 笔真实巴西单库表实测 + 2026-12-09 SEFAZ-SP 沙箱开票实测</span>
+          <h2>4.1 ERP 字段与 SEFAZ NF-e 4.00 XML 映射表</h2>
+          <span class="hint">基于 6,306 笔真实巴西单库表实测 + 2026-12-10 生产开票实测</span>
         </div>
         <div class="table-wrap">
           <table>
@@ -546,9 +567,9 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card section-anchor" id="orchestration">
         <div class="card-head">
-          <h2>二、中台 <code>yh-brazil-tax-api</code> 与 SEFAZ / TikTok 接口编排</h2>
+          <h2>4.2 中台 <code>yh-brazil-tax-api</code> 与 SEFAZ / TikTok 接口编排</h2>
           <span class="hint">2026-12-10 生产订单 <code>587692319474877890</code> 已完成 SP SEFAZ <code>cStat=100</code> + TikTok 上传 <code>INVOICE_UPLOADED</code> 实测闭环</span>
         </div>
         <div class="table-wrap">
@@ -568,9 +589,9 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card section-anchor" id="return-map">
         <div class="card-head">
-          <h2>三、退票（NF-e de Devolução）反向 XML 字段映射</h2>
+          <h2>4.3 退票（NF-e de Devolução）反向 XML 字段映射</h2>
           <span class="hint">其余买家 CPF、地址、商品明细与原开票单价直接复用原正向票快照，0 人工手填</span>
         </div>
         <div class="table-wrap">
@@ -590,11 +611,11 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 3：接口与 XML 报文示例 ==================== -->
-    <section class="pane" data-pane="json" hidden>
+    <!-- ==================== 5：接口与 XML 报文示例 ==================== -->
+    <section class="pane section-anchor" id="payloads" data-pane="json">
       <div class="card">
         <div class="card-head">
-          <h2>中台 <code>yh-brazil-tax-api</code> 请求 JSON &amp; 实测 SEFAZ 生产 <code>nfeProc.xml</code></h2>
+          <h2>5. 中台 <code>yh-brazil-tax-api</code> 请求 JSON &amp; 实测 SEFAZ 生产 <code>nfeProc.xml</code></h2>
           <span class="hint">支持切换常规销售、样品订单(含0.01兜底)、Regime Normal(含IBS/CBS)、退票及 2026-12-10 真实生产 SEFAZ-SP 授权回包</span>
         </div>
         <div class="code-bar">
@@ -610,6 +631,31 @@
         <pre id="json-box"></pre>
       </div>
     </section>
+
+    <!-- ==================== 6：核心验收用例清单 ==================== -->
+    <section class="pane section-anchor" id="acceptance">
+      <div class="card">
+        <div class="card-head">
+          <h2>6. 核心验收用例清单</h2>
+          <span class="hint">前置条件 → 操作或事件 → 可观察结果</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:165px;">验收场景</th><th>前置条件 → 操作 → 预期结果</th></tr></thead>
+            <tbody>
+              <tr><td><b>主体与字母数字 CNPJ</b></td><td>输入 14 位字母+数字混合 CNPJ + 匹配 A1 证书 → 校验通过，调 <code>NFeStatusServico4(107)</code> 与 <code>CadConsultaCadastro4(111)</code> 自动反填地址/税制，凭证加密存库无明文。</td></tr>
+              <tr><td><b>识州 CFOP 与 0 元样品兜底</b></td><td>① SP→SP 常规单命中 <code>5102</code>、SP→PI 自然人单命中 <code>6108</code>、跨州法人命中 <code>6102</code>；② 样品单命中 <code>CSOSN 400 / 5910·6910 / tPag=90</code>，且当样品单价或折算为 0 时自动兜底 <code>R$ 0,01</code> 返回 <code>cStat=100</code>。</td></tr>
+              <tr><td><b>金额 4 项配置与高级规则</b></td><td>① 订单 <code>587692319474877890</code>（原价 16.90、卖家折 7.00、平台折 0.32、运费 12.00）配 10%+扣双折+不含运费 → <code>vProd=vNF=0.96</code>；开启「计入运费」→ <code>vFrete=12.00</code>（不打折）；② 开启 SP:100 分州规则 → SP 买家按 100%、PI 买家按 10%。</td></tr>
+              <tr><td><b>三态解耦与包裹防重</b></td><td>① 模拟 TikTok <code>POST /fulfillment/202502/invoice/upload</code> 超时 → 状态为「回传失败」，点击「仅重传原 XML」复用原 <code>chNFe</code> 上传成功且无新票；② 平台换 <code>package_id</code> → 按明细行二次拦截转人工，绝不重开。</td></tr>
+              <tr><td><b>三段式取消与退票边界</b></td><td>① <code>AWAITING_SHIPMENT</code> ≤24h 直接调 <code>110111</code> 返回 <code>cStat=135</code>；② <code>AWAITING_COLLECTION</code> ≤24h 弹窗强制确认未出仓后放行；③ <code>IN_TRANSIT</code> 硬禁用取消按钮，只能走 <code>Devolução</code> 退票且不传 TikTok。</td></tr>
+              <tr><td><b>双模板报表手工导出</b></td><td>① 导出 9 列日度汇总 CSV 与 <code>56主体TK/虾皮数据</code> 一字不差，跨日取消归回原开票日且 <code>总 = 有效 + 取消</code>；② 导出 32 列发票明细台账与 <code>56主体发票.xlsx</code> 32 列表头一致，Excel 打开 44 位 Key 与 18 位订单号无科学计数法失真。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+      </div>
+    </main>
   </div>
   <div class="toast" id="toast" role="status"></div>
 
@@ -867,11 +913,10 @@
 </nfeProc>`
     };
 
-    let currentTab = 'biz', showAll = false, currentSample = 'simples', toastTimer;
-    const tabs = document.querySelectorAll('.tab');
-    const panes = document.querySelectorAll('.pane');
-    const toggleBtn = document.getElementById('toggle-all');
+    let currentSample = 'simples', toastTimer;
     const jsonBox = document.getElementById('json-box');
+    const tocLinks = Array.from(document.querySelectorAll('.toc-link'));
+    const mobileNav = document.getElementById('mobile-nav');
 
     function toast(msg) {
       const el = document.getElementById('toast');
@@ -880,16 +925,48 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
     }
-    function renderView() {
-      tabs.forEach(t => t.classList.toggle('active', !showAll && t.dataset.tab === currentTab));
-      panes.forEach(p => {
-        p.hidden = !showAll && p.dataset.pane !== currentTab;
-        p.classList.toggle('show-all', showAll);
-      });
-      toggleBtn.textContent = showAll ? '切回分页浏览' : '展开全部内容';
+
+    function setActiveToc(id) {
+      tocLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + id));
+      if (mobileNav && mobileNav.querySelector(`option[value="#${id}"]`)) {
+        mobileNav.value = '#' + id;
+      }
     }
-    tabs.forEach(t => t.addEventListener('click', () => { showAll = false; currentTab = t.dataset.tab; renderView(); }));
-    toggleBtn.addEventListener('click', () => { showAll = !showAll; renderView(); });
+
+    const anchors = tocLinks
+      .map(a => document.querySelector(a.getAttribute('href')))
+      .filter(Boolean);
+
+    if ('IntersectionObserver' in window && anchors.length) {
+      const io = new IntersectionObserver(entries => {
+        const visible = entries.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length) setActiveToc(visible[0].target.id);
+      }, { rootMargin: '-12% 0px -70% 0px', threshold: 0 });
+      anchors.forEach(el => io.observe(el));
+    }
+
+    tocLinks.forEach(a => a.addEventListener('click', () => {
+      const id = a.getAttribute('href').slice(1);
+      setActiveToc(id);
+    }));
+
+    if (mobileNav) {
+      mobileNav.addEventListener('change', () => {
+        const target = document.querySelector(mobileNav.value);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+
+    document.getElementById('print-doc')?.addEventListener('click', () => window.print());
+    document.getElementById('copy-summary')?.addEventListener('click', () => {
+      const summary = [
+        '【TikTok Shop 巴西自动开票 PRD v2.3 · 自研直连 SEFAZ 4.00】',
+        '- 成本：¥0/月接口费（替代 Focus NFe/UpSeller 年耗 ¥4.5万~¥9.1万）',
+        '- 生产实测（2026-12-10）：订单 587692319474877890 直连 SP SEFAZ 生产获 cStat=100（nProt 135265443803040），传 TikTok 验票通过 INVOICE_UPLOADED',
+        '- 核心口径：统一 NCM、4 项金额配置+法人/分州高级开关、识州 4 场景 CFOP、样品 CSOSN 400 + 0.01 兜底、包裹+明细双防重、三态解耦与三段式取消、9列+32列手工导出'
+      ].join('\n');
+      navigator.clipboard?.writeText(summary).then(() => toast('已复制 PRD 核心摘要')).catch(() => toast('复制失败，请手动复制'));
+    });
 
     function renderSample() {
       jsonBox.textContent = samples[currentSample];
@@ -901,7 +978,6 @@
       navigator.clipboard?.writeText(pure).then(() => toast('已复制报文示例')).catch(() => toast('请手动复制代码块'));
     });
 
-    renderView();
     renderSample();
   </script>
 </body>
