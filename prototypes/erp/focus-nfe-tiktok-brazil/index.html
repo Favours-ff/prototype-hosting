@@ -238,7 +238,7 @@
         </div>
         <div class="bg-box">
           <p><b>需求背景：</b>公司巴西 TikTok Shop 业务预计从日均 1,000 单放量至峰值 2,000 单（月 3 万 ~ 6 万张票，2 个 CNPJ）。第三方按张收费平台（Focus NFe 峰值约 ¥7,589/月、UpSeller 加油包峰值约 ¥3,738/月）年耗 ¥4.5 万 ~ ¥9.1 万；且巴西自有备货抵港后将切回云易盒自有系统履约，订单必须在发货前完成开票并上传平台验票放行。</p>
-          <p><b>实测闭环（2026-12-10 真实生产验证）：</b>使用开源 Java 库 <code>wmixvideo/nfe 5.1.16</code> 持主体 <code>RENAN RASO COMERCIO LTDA</code> 真实 A1 证书，直连圣保罗州 SEFAZ <b>生产环境（<code>tpAmb=1</code>）</b>为真实 TikTok 订单 <code>587692319474877890</code> 签发 <code>Série 20 / nNF 1</code>，一次返回 <b><code>cStat=100</code>（<code>nProt=135265443803040</code>）</b>；随后调 TikTok 官方接口 <code>POST /fulfillment/202502/invoice/upload</code> 上传 <code>nfeProc.xml</code>，平台校验通过（<code>need_upload_invoice = INVOICE_UPLOADED</code>）并由 TikTok 官方直接渲染出标准 <code>DANFE SIMPLIFICADO</code> 贴标，效果与 UpSeller 100% 一致。</p>
+          <p><b>实测闭环（2026-12-10）：</b>使用 <code>wmixvideo/nfe 5.1.16</code> 和 A1 证书直连圣保罗州 SEFAZ 生产环境（<code>tpAmb=1</code>），获得 <code>cStat=100</code>；通过 TikTok <code>POST /fulfillment/202502/invoice/upload</code> 上传 <code>nfeProc.xml</code> 后，平台状态变为 <code>INVOICE_UPLOADED</code> 并生成 <code>DANFE SIMPLIFICADO</code>。原始凭证仅在内部留存。</p>
         </div>
 
         <div class="proof-bar">
@@ -255,7 +255,7 @@
           <div class="proof-item win">
             <span>真实生产闭环实测（2026-12-10）</span>
             <strong>cStat=100 · TK 验票通过</strong>
-            <small><code>nProt 135265443803040</code> · 官方已出 <code>DANFE SIMPLIFICADO</code></small>
+            <small>授权协议号仅内部留存 · TikTok 已出 <code>DANFE SIMPLIFICADO</code></small>
           </div>
         </div>
 
@@ -573,7 +573,7 @@
               <tr>
                 <td><code>dest/CPF</code>、<code>dest/xNome</code><br><code>dest/enderDest</code></td>
                 <td>实时接口 <code>cpf</code> + <b><code>cpf_name</code>（法定全名）</b><br><code>recipient_address.address_detail</code> / <code>address_line1</code> / <code>postal_code</code></td>
-                <td>校验 11 位 CPF 模 11；<code>address_detail→xLgr</code>（≤60字符截断）、空门牌兜底 <code>S/N</code>、<code>line1→xBairro</code>；<b>8 位 CEP 优先反查官方表补齐标准 <code>UF + 7位 IBGE</code></b>（实测 <code>64013533 → PI / 2211001</code>）。</td>
+                <td>校验 11 位 CPF 模 11；<code>address_detail→xLgr</code>（≤60字符截断）、空门牌兜底 <code>S/N</code>、<code>line1→xBairro</code>；<b>8 位 CEP 优先反查官方表补齐标准 <code>UF + 7位 IBGE</code></b>。</td>
               </tr>
               <tr>
                 <td>商品行、统一 NCM 与 4 场景 CFOP</td>
@@ -598,7 +598,7 @@
       <div class="card section-anchor" id="orchestration">
         <div class="card-head">
           <h2>4.2 中台 <code>yh-brazil-tax-api</code> 与 SEFAZ / TikTok 接口编排</h2>
-          <span class="hint">2026-12-10 生产订单 <code>587692319474877890</code> 已完成 SP SEFAZ <code>cStat=100</code> + TikTok 上传 <code>INVOICE_UPLOADED</code> 实测闭环</span>
+          <span class="hint">2026-12-10 已完成 SP SEFAZ <code>cStat=100</code> 与 TikTok <code>INVOICE_UPLOADED</code> 实测闭环。公开页不含生产凭证。</span>
         </div>
         <div class="table-wrap">
           <table>
@@ -647,13 +647,14 @@
           <h2>5. 中台 <code>yh-brazil-tax-api</code> 请求 JSON &amp; 实测 SEFAZ 生产 <code>nfeProc.xml</code></h2>
           <span class="hint">支持切换常规销售、样品订单(含0.01兜底)、Regime Normal(含IBS/CBS)、退票及 2026-12-10 真实生产 SEFAZ-SP 授权回包</span>
         </div>
+        <p class="hint">以下 JSON / XML 均为纯模拟结构示例，含故意无效的标识，不可用于税局查询、验签或提交。</p>
         <div class="code-bar">
           <div class="seg" role="group" aria-label="报文示例切换">
             <button type="button" class="active" data-sample="simples">常规销售 · Simples</button>
             <button type="button" data-sample="sampleOrder">样品订单 · CSOSN 400</button>
             <button type="button" data-sample="normal">Regime Normal + IBS/CBS</button>
             <button type="button" data-sample="devolucao">退票 · Devolução</button>
-            <button type="button" data-sample="sefazXml">实测生产 nfeProc.xml</button>
+            <button type="button" data-sample="sefazXml">模拟 nfeProc.xml</button>
           </div>
           <button type="button" class="btn" id="copy-json">复制报文</button>
         </div>
@@ -674,7 +675,7 @@
             <tbody>
               <tr><td><b>主体与字母数字 CNPJ</b></td><td>输入 14 位字母+数字混合 CNPJ + 匹配 A1 证书 → 校验通过，调 <code>NFeStatusServico4(107)</code> 与 <code>CadConsultaCadastro4(111)</code> 自动反填地址/税制，凭证加密存库无明文。</td></tr>
               <tr><td><b>识州 CFOP 与 0 元样品兜底</b></td><td>① SP→SP 常规单命中 <code>5102</code>、SP→PI 自然人单命中 <code>6108</code>、跨州法人命中 <code>6102</code>；② 样品单命中 <code>CSOSN 400 / 5910·6910 / tPag=90</code>，且当样品单价或折算为 0 时自动兜底 <code>R$ 0,01</code> 返回 <code>cStat=100</code>。</td></tr>
-              <tr><td><b>金额 4 项配置、4 位守恒与付款块</b></td><td>① 订单 <code>587692319474877890</code>（10%+扣双折+不含运费）→ <code>vProd=vNF=0.96</code>、<code>tPag=99, vPag=0.96</code>；② 3 件除不尽多 SKU 订单按 4 位 <code>vUnCom</code> 与末行补差生成无 <code>629/610</code> 拒签；③ 样品单 <code>tPag=90</code> 且不传非零 <code>vPag</code>，0 元单价兜底 <code>R$ 0,01</code>。</td></tr>
+              <tr><td><b>金额 4 项配置、4 位守恒与付款块</b></td><td>① 模拟订单（10%+扣双折+不含运费）→ <code>vProd=vNF=0.96</code>、<code>tPag=99, vPag=0.96</code>；② 3 件除不尽多 SKU 订单按 4 位 <code>vUnCom</code> 与末行补差生成无 <code>629/610</code> 拒签；③ 样品单 <code>tPag=90</code> 且不传非零 <code>vPag</code>，0 元单价兜底 <code>R$ 0,01</code>。</td></tr>
               <tr><td><b>两态解耦、终态分流与轮询兜底</b></td><td>① TikTok 上传超时 → 标「回传失败」，点「仅重传原 XML」复用原 <code>chNFe</code> 无新票；② 开票中订单已取消导致上传终态报错 → 自动转「待处理异常」触发 24h 作废；③ 模拟丢 Event 36 → 主动轮询查到 <code>INVOICE_UPLOADED</code> 自动放行；④ 平台换 <code>package_id</code> → 明细行拦截转人工。</td></tr>
               <tr><td><b>实时回查取消与部分退票</b></td><td>① <code>AWAITING_COLLECTION</code> 弹窗勾选在仓确认后，模拟 WMS 已扫描出库 → 后端实时回查硬拦截；② 取消弹窗点葡语快捷原因自动填入 ≥15 字并落库 <code>procEventoNFe.xml</code>；③ 退票修改各 SKU 数量做部分退，超原票剩余数量被拦且不传 TikTok。</td></tr>
               <tr><td><b>4 类 XML ZIP 与双模板手工导出</b></td><td>① 按月导出 XML ZIP 含 4 个子目录（正向/取消回执/退票/废号回执）；② 导出 9 列汇总（整退/取消扣量+额、部分退仅扣额且 <code>总销售额 = 有效 + 取消</code>）与 32 列明细台账（44 位 Key / 18 位订单号无科学计数失真）。</td></tr>
@@ -692,50 +693,50 @@
   <script>
     const samples = {
       simples: `// POST http://yh-brazil-tax-api:7016/brazil-tax/nfe/issue
-// 说明：2026-12-10 真实生产单 587692319474877890（常规销售 · Simples Nacional · SP→PI 跨州个人 CFOP 6108）
+// 纯模拟结构示例：常规销售 · Simples Nacional · SP→PI 跨州个人 CFOP 6108。不可用于查询或提交。
 // 金额规则：10% 比例 + 扣卖家折扣(7.00) + 扣平台折扣(0.32) + 不计运费 → (16.90 - 7.00 - 0.32) × 10% = R$ 0,96
 {
-  "bizKey": "BR_7494856916600456675_1222366865254942146",
+  "bizKey": "BR_9000000000000000102_9000000000000000301",
   "platform": "TIKTOK",
   "orderType": "NORMAL",
-  "tpAmb": "1",
+  "tpAmb": "2",
   "tpEmis": "1",
   "serie": 20,
   "nNF": 1,
-  "dhEmi": "2026-12-10T07:35:01-03:00",
+  "dhEmi": "2000-01-01T09:00:00-03:00",
   "natOp": "VENDA DE MERCADORIA",
   "tpNF": "1",
   "finNFe": "1",
   "idDest": "2",
   "emit": {
-    "cnpj": "67522092000140",
-    "xNome": "RENAN RASO COMERCIO LTDA",
-    "ie": "160366322118",
+    "cnpj": "00000000000001",
+    "xNome": "EMISSOR DEMO A LTDA",
+    "ie": "000000000001",
     "crt": "1",
     "uf": "SP",
-    "cep": "03035130",
+    "cep": "00000101",
     "cMun": "3550308",
     "xMun": "SAO PAULO",
-    "xLgr": "RUA Frei Pacifico Wagner",
-    "nro": "93",
-    "xBairro": "Pari"
+    "xLgr": "RUA FICTICIA A",
+    "nro": "1",
+    "xBairro": "BAIRRO DEMO EMISSOR"
   },
   "intermed": {
     "indIntermed": "1",
-    "cnpj": "24080493000185",
+    "cnpj": "00000000000003",
     "idCadIntTran": "TIKTOK_SHOP"
   },
   "dest": {
-    "cpf": "057*****362",
-    "xNome": "LAYANE M. L. S. (买家脱敏)",
+    "cpf": "00000000001",
+    "xNome": "CLIENTE DEMO 01",
     "indIEDest": "9",
-    "xBairro": "TRES ANDARES",
-    "xLgr": "RUA *** TRES ANDARES (地址脱敏)",
+    "xBairro": "BAIRRO DEMO CLIENTE A",
+    "xLgr": "RUA FICTICIA CLIENTE A",
     "nro": "S/N",
     "cMun": "2211001",
     "xMun": "TERESINA",
     "uf": "PI",
-    "cep": "64013533"
+    "cep": "00000401"
   },
   "totals": {
     "vProd": "0.96",
@@ -751,8 +752,8 @@
   "items": [
     {
       "nItem": 1,
-      "cProd": "TT00478921401-6pcs",
-      "xProd": "Folha Artificial Decorativa 6pcs",
+      "cProd": "DEMO-SKU-001",
+      "xProd": "Produto Demo 01",
       "ncm": "67029000",
       "cfop": "6108",
       "uCom": "UN",
@@ -770,43 +771,43 @@
 // 说明：TikTok 达人样品订单（is_sample_order=true），命中「样品订单税模」CSOSN 400 / CFOP 5910·6910 / tPag=90
 // 兜底规则：样品单价 = original_price × 店铺比例；若原价或折算结果为 0，统一兜底 R$ 0,01 防 SEFAZ 拒收
 {
-  "bizKey": "BR_7494856916600456675_1220980083148228356",
+  "bizKey": "BR_9000000000000000102_9000000000000000302",
   "platform": "TIKTOK",
   "orderType": "SAMPLE",
-  "tpAmb": "1",
+  "tpAmb": "2",
   "tpEmis": "1",
   "serie": 20,
   "nNF": 2,
-  "dhEmi": "2026-12-10T10:35:00-03:00",
+  "dhEmi": "2000-01-01T10:00:00-03:00",
   "natOp": "Bonificacao - Sem finalidade de Revenda",
   "tpNF": "1",
   "finNFe": "1",
   "idDest": "1",
   "tPag": "90",
   "emit": {
-    "cnpj": "67522092000140",
-    "xNome": "RENAN RASO COMERCIO LTDA",
-    "ie": "160366322118",
+    "cnpj": "00000000000001",
+    "xNome": "EMISSOR DEMO A LTDA",
+    "ie": "000000000001",
     "crt": "1",
     "uf": "SP",
-    "cep": "03035130",
+    "cep": "00000101",
     "cMun": "3550308",
     "xMun": "SAO PAULO",
-    "xLgr": "RUA Frei Pacifico Wagner",
-    "nro": "93",
-    "xBairro": "Pari"
+    "xLgr": "RUA FICTICIA A",
+    "nro": "1",
+    "xBairro": "BAIRRO DEMO EMISSOR"
   },
   "dest": {
-    "cpf": "12345678909",
-    "xNome": "CREATOR SAMPLE DEST",
+    "cpf": "00000000001",
+    "xNome": "CLIENTE DEMO 02",
     "indIEDest": "9",
-    "xBairro": "Bela Vista",
-    "xLgr": "Avenida Paulista",
-    "nro": "1000",
+    "xBairro": "BAIRRO DEMO CLIENTE B",
+    "xLgr": "RUA FICTICIA CLIENTE B",
+    "nro": "2",
     "cMun": "3550308",
     "xMun": "SAO PAULO",
     "uf": "SP",
-    "cep": "01310100"
+    "cep": "00000402"
   },
   "totals": {
     "vProd": "0.01",
@@ -839,7 +840,7 @@
       normal: `// POST http://yh-brazil-tax-api:7016/brazil-tax/nfe/issue
 // 说明：Regime Normal（CRT=3）含 2026 巴西税改 IBS/CBS 字段与 14 位字母数字混合 CNPJ 示例
 {
-  "bizKey": "BR_7494856916600456675_1220980083148228348",
+  "bizKey": "BR_9000000000000000102_9000000000000000303",
   "platform": "TIKTOK",
   "orderType": "NORMAL",
   "tpAmb": "2",
@@ -847,17 +848,17 @@
   "nNF": 3,
   "natOp": "VENDA DE MERCADORIA",
   "emit": {
-    "cnpj": "12ABC678000195",
-    "xNome": "HORIZONTE COMERCIO LTDA",
-    "ie": "987654321098",
+    "cnpj": "00ABC000000001",
+    "xNome": "EMISSOR DEMO C LTDA",
+    "ie": "000000000002",
     "crt": "3",
     "uf": "PR",
-    "cep": "80010010",
+    "cep": "00000412",
     "cMun": "4106902",
     "xMun": "CURITIBA",
-    "xLgr": "RUA XV DE NOVEMBRO",
-    "nro": "300",
-    "xBairro": "CENTRO"
+    "xLgr": "RUA FICTICIA C",
+    "nro": "1",
+    "xBairro": "BAIRRO DEMO EMISSOR"
   },
   "totals": { "vProd": "143.00", "vFrete": "0.00", "vNF": "143.00" },
   "items": [
@@ -887,7 +888,7 @@
       devolucao: `// POST http://yh-brazil-tax-api:7016/brazil-tax/nfe/issue
 // 说明：超 24h 或已发走退货票（Devolução）；复用原票快照，必传 refNFe，不上传 TikTok
 {
-  "bizKey": "BR_7494856916600456675_1220980083148228345_DEV",
+  "bizKey": "BR_9000000000000000102_9000000000000000304_DEV",
   "platform": "TIKTOK",
   "orderType": "RETURN",
   "tpAmb": "2",
@@ -896,12 +897,12 @@
   "natOp": "Devolucao de venda de mercadoria",
   "tpNF": "0",
   "finNFe": "4",
-  "refNFe": "35261267522092000140550990000000021260051881",
+  "refNFe": "00000000000000000000000000000000000000000002",
   "totals": { "vProd": "19.99", "vFrete": "0.00", "vNF": "19.99" },
   "items": [
     {
       "nItem": 1,
-      "cProd": "TTC012HH41704-Branco-2uni",
+      "cProd": "DEMO-SKU-RETURN-001",
       "ncm": "85044090",
       "cfop": "2202",
       "uCom": "UN",
@@ -915,36 +916,36 @@
     }
   ]
 }`,
-      sefazXml: `<!-- 2026-12-10 真实生产直连圣保罗州 SEFAZ (tpAmb=1) 授权回包摘要 · 订单 587692319474877890（已传 TikTok INVOICE_UPLOADED） -->
-<?xml version="1.0" encoding="UTF-8"?>
+      sefazXml: `<?xml version="1.0" encoding="UTF-8"?>
+<!-- 纯模拟 SEFAZ 授权回包结构：不可用于查询、验签或提交。 -->
 <nfeProc versao="4.00" xmlns="http://www.portalfiscal.inf.br/nfe">
   <NFe xmlns="http://www.portalfiscal.inf.br/nfe">
-    <infNFe Id="NFe35261267522092000140550200000000011566782970" versao="4.00">
+    <infNFe Id="NFe00000000000000000000000000000000000000000001" versao="4.00">
       <ide>
         <cUF>35</cUF><natOp>VENDA DE MERCADORIA</natOp><mod>55</mod>
-        <serie>20</serie><nNF>1</nNF><dhEmi>2026-12-10T07:35:01-03:00</dhEmi>
-        <tpNF>1</tpNF><idDest>2</idDest><tpAmb>1</tpAmb><finNFe>1</finNFe>
+        <serie>20</serie><nNF>1</nNF><dhEmi>2000-01-01T09:00:00-03:00</dhEmi>
+        <tpNF>1</tpNF><idDest>2</idDest><tpAmb>2</tpAmb><finNFe>1</finNFe>
       </ide>
       <emit>
-        <CNPJ>67522092000140</CNPJ><xNome>RENAN RASO COMERCIO LTDA</xNome>
-        <IE>160366322118</IE><CRT>1</CRT>
+        <CNPJ>00000000000001</CNPJ><xNome>EMISSOR DEMO A LTDA</xNome>
+        <IE>000000000001</IE><CRT>1</CRT>
       </emit>
       <det nItem="1">
         <prod><NCM>67029000</NCM><CFOP>6108</CFOP><vProd>0.96</vProd></prod>
         <imposto><ICMS><ICMSSN102><orig>0</orig><CSOSN>102</CSOSN></ICMSSN102></ICMS></imposto>
       </det>
       <total><ICMSTot><vProd>0.96</vProd><vFrete>0.00</vFrete><vNF>0.96</vNF></ICMSTot></total>
-      <infIntermed><CNPJ>24080493000185</CNPJ><idCadIntTran>TIKTOK_SHOP</idCadIntTran></infIntermed>
+      <infIntermed><CNPJ>00000000000003</CNPJ><idCadIntTran>TIKTOK_SHOP</idCadIntTran></infIntermed>
     </infNFe>
-    <Signature xmlns="http://www.w3.org/2000/09/xmldsig#">... XMLDSig RSA-SHA1 已验签通过 ...</Signature>
+    <Signature xmlns="http://www.w3.org/2000/09/xmldsig#">... 签名占位，不可验签 ...</Signature>
   </NFe>
   <protNFe versao="4.00">
     <infProt>
-      <tpAmb>1</tpAmb>
+      <tpAmb>2</tpAmb>
       <verAplic>SP_NFE_PL009_V4</verAplic>
-      <chNFe>35261267522092000140550200000000011566782970</chNFe>
-      <dhRecbto>2026-12-10T07:35:11-03:00</dhRecbto>
-      <nProt>135265443803040</nProt>
+      <chNFe>00000000000000000000000000000000000000000001</chNFe>
+      <dhRecbto>2000-01-01T09:00:10-03:00</dhRecbto>
+      <nProt>000000000000001</nProt>
       <cStat>100</cStat>
       <xMotivo>Autorizado o uso da NF-e</xMotivo>
     </infProt>
@@ -1001,7 +1002,7 @@
       const summary = [
         '【TikTok Shop 巴西自动开票 PRD v2.4 · 自研直连 SEFAZ 4.00】',
         '- 成本：¥0/月接口费（替代 Focus NFe/UpSeller 年耗 ¥4.5万~¥9.1万）',
-        '- 生产实测（2026-12-10）：订单 587692319474877890 直连 SP SEFAZ 生产获 cStat=100（nProt 135265443803040），传 TikTok 验票通过 INVOICE_UPLOADED',
+        '- 生产实测（2026-12-10）：直连 SP SEFAZ 获 cStat=100，传 TikTok 验票通过 INVOICE_UPLOADED。原始凭证仅内部留存；公开报文均为模拟。',
         '- 核心口径：两态解耦(SEFAZ/TK)、发货仅贴平台面单、4 项金额+vUnCom 4位+detPag、识州 CFOP+CEP缓存、样品 CSOSN 400+0.01兜底、包裹+明细双防重、实时回查取消+部分退票、4 类法定 XML ZIP、9列+32列手工导出、OMS卡点+RBAC审计+3类钉钉告警'
       ].join('\n');
       navigator.clipboard?.writeText(summary).then(() => toast('已复制 PRD 核心摘要')).catch(() => toast('复制失败，请手动复制'));
@@ -1021,3 +1022,4 @@
   </script>
 </body>
 </html>
+

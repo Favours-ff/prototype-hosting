@@ -253,6 +253,7 @@ body.anno-on .anno-pin{display:inline-flex}
 </style>
 </head>
 <body>
+<div role="note" style="padding:8px 16px;margin:0;background:#fff7dd;color:#543d08">交互原型：店铺、订单、买家、主体、报文及下载内容均为模拟数据，不可用于税局查询或生产提交。</div>
 <div class="shell" id="app-shell">
   <aside class="rail">
     <button type="button" class="sider-toggle" id="sider-toggle" aria-label="折叠侧边栏" title="折叠 / 展开菜单">
@@ -361,10 +362,10 @@ const icmsModBcOptions = [
 ];
 // 已授权 TikTok 巴西店铺候选（来自 data_center_db.shop_auth，自动带出 shop_id 作为 id_intermediario）
 const authorizedShops = [
-  {alias:"TIK001_BR_BT",shopId:"7494858592171492458",name:"guiss bonita br"},
-  {alias:"TIK002_BR_BT",shopId:"7494856916600456675",name:"raso bonita vendor"},
-  {alias:"TIK003_BR_BT",shopId:"7494926452017497853",name:"raso link bonitsa dusa"},
-  {alias:"TIK004_BR_BT",shopId:"7494926160210528230",name:"2dian"}
+  {alias:"DEMO_BR_01",shopId:"9000000000000000101",name:"Loja Demo 01"},
+  {alias:"DEMO_BR_02",shopId:"9000000000000000102",name:"Loja Demo 02"},
+  {alias:"DEMO_BR_03",shopId:"9000000000000000103",name:"Loja Demo 03"},
+  {alias:"DEMO_BR_04",shopId:"9000000000000000104",name:"Loja Demo 04"}
 ];
 const companyTabs = [["company","公司信息"],["series","序列号"],["cert","A1 证书"],["shops","已绑定店铺"],["tax","税种管理"],["logs","操作日志"]];
 const devCsosnOptions = [["","沿用原正向票税码（默认）"],["900","900 · 其他（Simples 退票常用，按会计口径选）"]];
@@ -374,9 +375,9 @@ const cancelPresets = [
   ["库存异常取消","Cancelamento por divergencia de estoque antes da coleta"]
 ];
 const auditLogs = [
-  {accountId:"a1",time:"2026-12-10 18:40",actor:"财务管理员（陈会计）",action:"调整开票比例",detail:"TIK003_BR_BT：比例 100% → 10%（扣卖家折+平台折 · 不含运费）"},
-  {accountId:"a1",time:"2026-12-10 11:20",actor:"财务管理员（陈会计）",action:"上传 A1 证书",detail:"renan-raso-a1.pfx（notAfter=2027-06-19，全节点 KeyStore 热重载成功）"},
-  {accountId:"a2",time:"2026-12-09 16:05",actor:"财务管理员（陈会计）",action:"配置双税模",detail:"统一 NCM=67029000 · 常规 CSOSN 102 · 样品 CSOSN 400 · 退票沿用原票"}
+  {accountId:"a1",time:"2026-12-10 18:40",actor:"财务管理员（示例会计）",action:"调整开票比例",detail:"DEMO_BR_03：比例 100% → 10%（扣卖家折+平台折 · 不含运费）"},
+  {accountId:"a1",time:"2026-12-10 11:20",actor:"财务管理员（示例会计）",action:"上传 A1 证书",detail:"demo-emissor-a.pfx（notAfter=2027-06-19，全节点 KeyStore 热重载成功）"},
+  {accountId:"a2",time:"2026-12-09 16:05",actor:"财务管理员（示例会计）",action:"配置双税模",detail:"统一 NCM=67029000 · 常规 CSOSN 102 · 样品 CSOSN 400 · 退票沿用原票"}
 ];
 function pushAudit(accountId,action,detail){ auditLogs.unshift({accountId,time:`${today} 16:00`,actor:"财务管理员（当前演示）",action,detail}); }
 const titles = {settings:"开票设置",records:"开票记录",reports:"发票报表"};
@@ -391,38 +392,38 @@ const ibsCbsOptions = [
   ["410","410 · 不征税 / 免税（Imunidade / Não incidência）"]
 ];
 const demoAccounts = [
-  {id:"a1",name:"RENAN RASO COMERCIO LTDA（示例）",cnpj:"67.522.092/0001-40",ie:"160366322118",crt:"Simples Nacional",kind:"总部（Matriz）",uf:"SP",cep:"03035130",city:"SAO PAULO",ibge:"3550308",street:"RUA FREI PACIFICO WAGNER",number:"93",district:"PARI",series:20,next:2,expiry:"2027-06-19",cert:"renan-raso-a1.pfx",status:"已开通 NF-e",
+  {id:"a1",name:"EMISSOR DEMO A LTDA（示例）",cnpj:"00.000.000/0000-01",ie:"DEMO-IE-001",crt:"Simples Nacional",kind:"总部（Matriz）",uf:"SP",cep:"00000101",city:"SAO PAULO",ibge:"3550308",street:"RUA FICTICIA A",number:"1",district:"BAIRRO DEMO",series:20,next:2,expiry:"2027-06-19",cert:"demo-emissor-a.pfx",status:"已开通 NF-e",
     defaultTax:{natOp:"Venda de mercadoria adquirida ou recebida de terceiros",ncm:"67029000",unit:"UN",origin:"0",same:"5102",crossPf:"6108",crossPj:"6102",cst:"102",pisCst:"99",cofinsCst:"99",cest:"",icmsModBc:"",icmsRate:"",pisRate:"",cofinsRate:"",ibsCbsCst:"",cClassTrib:"",taxNote:"常规转售全店共用一套（同州5102 / 跨州自然人6108 / 跨州法人6102）"},
     sampleTax:{natOp:"Bonificacao - Sem finalidade de Revenda",ncm:"67029000",unit:"UN",origin:"0",same:"5910",crossPf:"6910",crossPj:"6910",cst:"400",pisCst:"99",cofinsCst:"99",cest:"",icmsModBc:"",icmsRate:"",pisRate:"",cofinsRate:"",ibsCbsCst:"",cClassTrib:"",taxNote:"样品订单专用税模（CSOSN 400 不征税 · tPag=90 无付款 · 0元兜底 R$ 0,01）"}},
-  {id:"a2",name:"GUILHERME GUISS COMERCIO LTDA（示例）",cnpj:"67.885.140/0001-65",ie:"DEMO-IE-002",crt:"Simples Nacional",kind:"总部（Matriz）",uf:"SP",cep:"03035130",city:"SAO PAULO",ibge:"3550308",street:"RUA CORONEL EMIDIO PIEDADE",number:"250",district:"PARI",series:20,next:1,expiry:"2026-12-19",cert:"guilherme-guiss-a1.pfx",status:"已开通 NF-e",
+  {id:"a2",name:"EMISSOR DEMO B LTDA（示例）",cnpj:"00.000.000/0000-02",ie:"DEMO-IE-002",crt:"Simples Nacional",kind:"总部（Matriz）",uf:"SP",cep:"00000102",city:"SAO PAULO",ibge:"3550308",street:"RUA FICTICIA B",number:"2",district:"BAIRRO DEMO",series:20,next:1,expiry:"2026-12-19",cert:"demo-emissor-b.pfx",status:"已开通 NF-e",
     defaultTax:{natOp:"Venda de mercadoria adquirida ou recebida de terceiros",ncm:"67029000",unit:"UN",origin:"0",same:"5102",crossPf:"6108",crossPj:"6102",cst:"102",pisCst:"99",cofinsCst:"99",cest:"",icmsModBc:"",icmsRate:"",pisRate:"",cofinsRate:"",ibsCbsCst:"",cClassTrib:"",taxNote:"常规转售全店共用一套"},
     sampleTax:{natOp:"Bonificacao - Sem finalidade de Revenda",ncm:"67029000",unit:"UN",origin:"0",same:"5910",crossPf:"6910",crossPj:"6910",cst:"400",pisCst:"99",cofinsCst:"99",cest:"",icmsModBc:"",icmsRate:"",pisRate:"",cofinsRate:"",ibsCbsCst:"",cClassTrib:"",taxNote:"样品订单专用税模（CSOSN 400 不征税 · 0元兜底 R$ 0,01）"}}
 ];
 const demoRules = [
-  {id:"r1",account:"a1",shop:"TIK003_BR_BT",shopId:"7494926452017497853",enableNormal:true,enableSample:true,pct:10,deductSellerDiscount:true,deductPlatformDiscount:true,includeFreight:false},
-  {id:"r2",account:"a1",shop:"TIK002_BR_BT",shopId:"7494856916600456675",enableNormal:true,enableSample:true,pct:100,deductSellerDiscount:true,deductPlatformDiscount:false,includeFreight:false},
-  {id:"r3",account:"a2",shop:"TIK001_BR_BT",shopId:"7494858592171492458",enableNormal:true,enableSample:false,pct:100,deductSellerDiscount:true,deductPlatformDiscount:true,includeFreight:true}
+  {id:"r1",account:"a1",shop:"DEMO_BR_03",shopId:"9000000000000000103",enableNormal:true,enableSample:true,pct:10,deductSellerDiscount:true,deductPlatformDiscount:true,includeFreight:false},
+  {id:"r2",account:"a1",shop:"DEMO_BR_02",shopId:"9000000000000000102",enableNormal:true,enableSample:true,pct:100,deductSellerDiscount:true,deductPlatformDiscount:false,includeFreight:false},
+  {id:"r3",account:"a2",shop:"DEMO_BR_01",shopId:"9000000000000000101",enableNormal:true,enableSample:false,pct:100,deductSellerDiscount:true,deductPlatformDiscount:true,includeFreight:true}
 ];
 // [id,account,shop,shopId,date,type,status,amount,paid,no,snapshot,order,pack,ncm,destUf,destCep,buyerName,cfop,shipStage,sefazSt,danfeSt,tkSt,error]
 const demoRows = [
-  ["s1","a1","TIK003_BR_BT","7494926452017497853","2026-12-10","normal","completed",0.96,9.58,1,"比例 10% · 扣卖家/平台折 · 不含运费","587692319474877890","1222366865254942146","67029000","PI","64013533","LAYANE M. (脱敏)","6108","awaiting_shipment","已授权(100)","已生成","已回传(SUCCESS)"],
-  ["s2","a1","TIK003_BR_BT","7494926452017497853","2026-12-10","sample","completed",2.40,0,2,"样品单(CSOSN 400 · tPag=90) · 原价×10%","587692319474877901","1222366865254942188","67029000","SP","01310100","MARCIA REGINA ALVES","5910","awaiting_collection","已授权(100)","已生成","已回传(SUCCESS)"],
-  ["s3","a1","TIK002_BR_BT","7494856916600456675","2026-12-10","normal","upload_failed",24.90,24.90,3,"比例 100% · 扣卖家折 · 不含运费","587692319474877912","1222366865254942201","67029000","SP","04543011","CARLOS EDUARDO SILVA","5102","awaiting_shipment","已授权(100)","已生成","回传失败","TikTok 21001028 处理中超时，请仅重传原 XML（严禁重开）"],
-  ["s4","a1","TIK002_BR_BT","7494856916600456675","2026-12-10","normal","processing",0,128.00,null,"比例 100% · 扣卖家折 · 不含运费","587692319474877923","1222366865254942215","67029000","RJ","21012351","PAULO HENRIQUE ASSIS","6108","awaiting_shipment","处理中(待查协议)","未生成","未回传"],
-  ["s5","a2","TIK001_BR_BT","7494858592171492458","2026-12-10","normal","failed",0,99.00,null,"比例 100% · 扣卖家/平台折 · 含运费","587692319474877934","1222366865254942230","67029000","MG","37900245","QUENIA REGINA LOPES","6108","awaiting_shipment","预检拦截","未生成","未回传","买家 CEP 无法反查有效 IBGE 城市码，需人工核对地址"],
-  ["s6","a2","TIK001_BR_BT","7494858592171492458","2026-12-10","normal","ready",0,143.00,null,"比例 100% · 扣卖家/平台折 · 含运费","587692319474877945","1222366865254942244","67029000","RS","95535000","VITORIA NAZARIO","6108","awaiting_shipment","待提交","未生成","未回传"],
-  ["s7","a1","TIK003_BR_BT","7494926452017497853","2026-12-10","normal","pending_cancel",18.50,185.00,4,"比例 10% · 扣卖家/平台折 · 不含运费","587692319474877956","1222366865254942260","67029000","SC","88010000","FERNANDA COSTA","6108","awaiting_collection","已授权(100)","已生成","已回传(SUCCESS)","订单已取消（已打单未出仓），核实未交运后可 24h 内作废"],
-  ["s8","a1","TIK003_BR_BT","7494926452017497853","2026-12-08","normal","completed",19.90,199.00,5,"比例 10% · 扣卖家/平台折 · 不含运费","587692319474877811","1222366865254941990","67029000","PE","50010000","SANDRA MARIA FRANCO","6108","in_transit","已授权(100)","已生成","已回传(SUCCESS)"],
-  ["s9","a1","TIK003_BR_BT","7494926452017497853","2026-11-29","sample","completed",0.01,0,6,"样品单(CSOSN 400 · tPag=90) · 0元兜底 R$ 0,01","587692319474877502","1222366865254941502","67029000","ES","29010000","LUCAS OLIVEIRA","6910","in_transit","已授权(100)","已生成","已回传(SUCCESS)"],
-  ["s10","a1","TIK003_BR_BT","7494926452017497853","2026-11-19","returned","returned",25.00,0,7,"引用原票（Devolução · CFOP 2202）","587692319474877301","1222366865254941301","67029000","RS","96415060","LIANDERSON FERREIRA","2202","in_transit","已授权(100)","已生成","无需回传"],
-  ["s11","a2","TIK001_BR_BT","7494858592171492458","2026-11-13","canceled","canceled",76.30,0,8,"原票 24h 内未出仓作废（cStat=135）","587692319474877205","1222366865254941205","67029000","SP","01311000","FATIMA PEROLA","5102","awaiting_shipment","已作废(135)","已生成","已解绑"],
-  ["s12","a1","TIK003_BR_BT","7494926452017497853","2026-11-05","normal","completed",48.66,486.60,9,"比例 10% · 扣卖家/平台折 · 不含运费","587692319474877109","1222366865254941109","67029000","PR","80010010","JOAO PEDRO SANTOS","6108","in_transit","已授权(100)","已生成","已回传(SUCCESS)"]
+  ["s1","a1","DEMO_BR_03","9000000000000000103","2026-12-10","normal","completed",0.96,9.58,1,"比例 10% · 扣卖家/平台折 · 不含运费","900000000000000201","9000000000000000301","67029000","PI","00000401","CLIENTE DEMO 01","6108","awaiting_shipment","已授权(100)","已生成","已回传(SUCCESS)"],
+  ["s2","a1","DEMO_BR_03","9000000000000000103","2026-12-10","sample","completed",2.40,0,2,"样品单(CSOSN 400 · tPag=90) · 原价×10%","900000000000000202","9000000000000000302","67029000","SP","00000402","CLIENTE DEMO 02","5910","awaiting_collection","已授权(100)","已生成","已回传(SUCCESS)"],
+  ["s3","a1","DEMO_BR_02","9000000000000000102","2026-12-10","normal","upload_failed",24.90,24.90,3,"比例 100% · 扣卖家折 · 不含运费","900000000000000203","9000000000000000303","67029000","SP","00000403","CLIENTE DEMO 03","5102","awaiting_shipment","已授权(100)","已生成","回传失败","TikTok 21001028 处理中超时，请仅重传原 XML（严禁重开）"],
+  ["s4","a1","DEMO_BR_02","9000000000000000102","2026-12-10","normal","processing",0,128.00,null,"比例 100% · 扣卖家折 · 不含运费","900000000000000204","9000000000000000304","67029000","RJ","00000404","CLIENTE DEMO 04","6108","awaiting_shipment","处理中(待查协议)","未生成","未回传"],
+  ["s5","a2","DEMO_BR_01","9000000000000000101","2026-12-10","normal","failed",0,99.00,null,"比例 100% · 扣卖家/平台折 · 含运费","900000000000000205","9000000000000000305","67029000","MG","00000405","CLIENTE DEMO 05","6108","awaiting_shipment","预检拦截","未生成","未回传","买家 CEP 无法反查有效 IBGE 城市码，需人工核对地址"],
+  ["s6","a2","DEMO_BR_01","9000000000000000101","2026-12-10","normal","ready",0,143.00,null,"比例 100% · 扣卖家/平台折 · 含运费","900000000000000206","9000000000000000306","67029000","RS","00000406","CLIENTE DEMO 06","6108","awaiting_shipment","待提交","未生成","未回传"],
+  ["s7","a1","DEMO_BR_03","9000000000000000103","2026-12-10","normal","pending_cancel",18.50,185.00,4,"比例 10% · 扣卖家/平台折 · 不含运费","900000000000000207","9000000000000000307","67029000","SC","00000407","CLIENTE DEMO 07","6108","awaiting_collection","已授权(100)","已生成","已回传(SUCCESS)","订单已取消（已打单未出仓），核实未交运后可 24h 内作废"],
+  ["s8","a1","DEMO_BR_03","9000000000000000103","2026-12-08","normal","completed",19.90,199.00,5,"比例 10% · 扣卖家/平台折 · 不含运费","900000000000000208","9000000000000000308","67029000","PE","00000408","CLIENTE DEMO 08","6108","in_transit","已授权(100)","已生成","已回传(SUCCESS)"],
+  ["s9","a1","DEMO_BR_03","9000000000000000103","2026-11-29","sample","completed",0.01,0,6,"样品单(CSOSN 400 · tPag=90) · 0元兜底 R$ 0,01","900000000000000209","9000000000000000309","67029000","ES","00000409","CLIENTE DEMO 09","6910","in_transit","已授权(100)","已生成","已回传(SUCCESS)"],
+  ["s10","a1","DEMO_BR_03","9000000000000000103","2026-11-19","returned","returned",25.00,0,7,"引用原票（Devolução · CFOP 2202）","900000000000000210","9000000000000000310","67029000","RS","00000410","CLIENTE DEMO 10","2202","in_transit","已授权(100)","已生成","无需回传"],
+  ["s11","a2","DEMO_BR_01","9000000000000000101","2026-11-13","canceled","canceled",76.30,0,8,"原票 24h 内未出仓作废（cStat=135）","900000000000000211","9000000000000000311","67029000","SP","00000411","CLIENTE DEMO 11","5102","awaiting_shipment","已作废(135)","已生成","已解绑"],
+  ["s12","a1","DEMO_BR_03","9000000000000000103","2026-11-05","normal","completed",48.66,486.60,9,"比例 10% · 扣卖家/平台折 · 不含运费","900000000000000212","9000000000000000312","67029000","PR","00000412","CLIENTE DEMO 12","6108","in_transit","已授权(100)","已生成","已回传(SUCCESS)"]
 ];
 const records = demoRows.map(([id,account,shop,shopId,date,type,status,amount,paid,no,snapshot,order,pack,ncm,destUf,destCep,buyerName,cfop,shipStage,sefazSt,danfeSt,tkSt,error])=>({
   id,account,shop,shopId,date,type,status,amount,paid,no,snapshot,order,pack,ncm,destUf,destCep,buyerName,cfop,shipStage,sefazSt,danfeSt,tkSt,error:error||"",
   ref:`TIKTOK_${shopId}_${pack}`,refSeq:1,
-  nProt:no?`13526544380${String(no).padStart(4,"0")}`:"",
-  key:no?`352612675220920001405502000000${String(no).padStart(4,"0")}1566782970`.slice(0,44):"",retryCount:0
+  nProt:no?`00000000000${String(no).padStart(4,"0")}`:"",
+  key:no?`000000000000000000000000000000${String(no).padStart(4,"0")}0000000000`.slice(0,44):"",retryCount:0
 }));
 
 const state = {
@@ -494,10 +495,10 @@ function baseFields(x) {
     + field("州税号 IE",input("ie",x.ie,"text","required"),"",true)
     + field("开票州 UF",select("uf",ufOptions,x.uf,"required"),"",true,"用于自动路由对应州 SEFAZ 及判定同州（5xxx）/ 跨州（6xxx）CFOP")
     + `<div class="section-sub wide">开票主体注册地址（直连 SEFAZ XML 必填 &lt;enderEmit&gt;，点击下方「直连 SEFAZ 校验」可自动反填）</div>`
-    + field("邮编 CEP（8位）",input("cep",x.cep||"","text",'placeholder="8位数字，如 03035130" maxlength="8" required'),"",true)
+    + field("邮编 CEP（8位）",input("cep",x.cep||"","text",'placeholder="8位数字，如 00000101" maxlength="8" required'),"",true)
     + field("城市（xMun）",input("city",x.city||"","text",'placeholder="如 SAO PAULO" required'),"",true)
     + field("IBGE 城市码（7位 cMun）",input("ibge",x.ibge||"","text",'placeholder="如 3550308" maxlength="7" required'),"",true)
-    + field("街道地址（xLgr）",input("street",x.street||"","text",'placeholder="如 RUA FREI PACIFICO WAGNER" required'),"wide",true)
+    + field("街道地址（xLgr）",input("street",x.street||"","text",'placeholder="如 RUA FICTICIA A" required'),"wide",true)
     + field("门牌号（nro）",input("number",x.number||"","text",'placeholder="如 93，无填 S/N" required'),"",true)
     + field("社区（xBairro）",input("district",x.district||"","text",'placeholder="如 PARI" required'),"",true);
 }
@@ -807,12 +808,12 @@ function cnpjValid(value) {
 }
 function certificateValid(file) {return file?.size>0&&/\.(pfx|p12)$/i.test(file.name);}
 function addAccount() {
-  modal("添加发票账号（直连 SEFAZ）",`<p class="callout">支持 14 位字母+数字混合 CNPJ；上传 A1 证书并输入密码后，后端自动解析证书到期日并直连对应州 SEFAZ（<code>CadConsultaCadastro4</code>）核验开票资质、自动反填官方注册地址与税制（测试/生产环境由后端部署配置自动控制）。</p><div class="form-grid dialog-grid spaced">${field("公司名称",input("name","","text","required"),"",true)}${field("开票 CNPJ（14位字母数字）",input("cnpj","","text",'placeholder="14位，支持字母+数字如 12.ABC.678/0001-95" required'),"",true)}${field("税制 CRT",select("crt",["Simples Nacional","Simples Nacional（超限额）","Regime Normal"].map(v=>[v,v]),"Simples Nacional","required"),"",true)}${field("州税号 IE",input("ie","","text","required"),"",true)}${field("开票州 UF",select("uf",ufOptions,"SP","required"),"",true)}${field("邮编 CEP（8位）",input("cep","","text",'placeholder="如 03035130（校验时可自动反填）" maxlength="8"'))}${field("A1 证书",fileInput,"",true)}${field("A1 密码",input("password","","password",'required autocomplete="new-password"'),"",true)}${field("城市 / IBGE 码",input("city","","text",'placeholder="如 SAO PAULO（校验时可自动反填）"'))}${field("社区",input("district","","text",'placeholder="如 PARI"'))}${field("街道地址",input("street","","text",'placeholder="如 RUA FREI PACIFICO WAGNER"'),"wide")}${field("门牌号",input("number","","text",'placeholder="如 93"'))}</div>`,d=>{
+  modal("添加发票账号（直连 SEFAZ）",`<p class="callout">支持 14 位字母+数字混合 CNPJ；上传 A1 证书并输入密码后，后端自动解析证书到期日并直连对应州 SEFAZ（<code>CadConsultaCadastro4</code>）核验开票资质、自动反填官方注册地址与税制（测试/生产环境由后端部署配置自动控制）。</p><div class="form-grid dialog-grid spaced">${field("公司名称",input("name","","text","required"),"",true)}${field("开票 CNPJ（14位字母数字）",input("cnpj","","text",'placeholder="14位，支持字母+数字如 12.ABC.678/0001-95" required'),"",true)}${field("税制 CRT",select("crt",["Simples Nacional","Simples Nacional（超限额）","Regime Normal"].map(v=>[v,v]),"Simples Nacional","required"),"",true)}${field("州税号 IE",input("ie","","text","required"),"",true)}${field("开票州 UF",select("uf",ufOptions,"SP","required"),"",true)}${field("邮编 CEP（8位）",input("cep","","text",'placeholder="如 00000101（校验时可自动反填）" maxlength="8"'))}${field("A1 证书",fileInput,"",true)}${field("A1 密码",input("password","","password",'required autocomplete="new-password"'),"",true)}${field("城市 / IBGE 码",input("city","","text",'placeholder="如 SAO PAULO（校验时可自动反填）"'))}${field("社区",input("district","","text",'placeholder="如 PARI"'))}${field("街道地址",input("street","","text",'placeholder="如 RUA FICTICIA A"'),"wide")}${field("门牌号",input("number","","text",'placeholder="如 93"'))}</div>`,d=>{
     if(!d.name.trim())return fail("请输入公司名称。");
     if(!cnpjValid(d.cnpj))return fail("请输入合法的 14 位 CNPJ（支持字母+数字混合，去除分隔符后须为 14 位）。");
     if(state.accounts.some(a=>normalizeCnpj(a.cnpj)===normalizeCnpj(d.cnpj)))return fail("该 CNPJ 已存在。");
     if(!certificateValid(d.certificate))return fail("请选择有效的 .pfx 或 .p12 示例文件。");
-    const row={id:uid("a"),name:d.name.trim(),cnpj:d.cnpj.trim().toUpperCase(),ie:d.ie.trim(),crt:d.crt,kind:"总部（Matriz）",uf:d.uf||"SP",cep:(d.cep||"03035130").trim(),city:(d.city||"SAO PAULO").trim(),ibge:"3550308",street:(d.street||"RUA FREI PACIFICO WAGNER").trim(),number:(d.number||"93").trim(),district:(d.district||"PARI").trim(),series:1,next:1,expiry:"2027-12-01",cert:d.certificate.name,status:"待校验"};
+    const row={id:uid("a"),name:d.name.trim(),cnpj:d.cnpj.trim().toUpperCase(),ie:d.ie.trim(),crt:d.crt,kind:"总部（Matriz）",uf:d.uf||"SP",cep:(d.cep||"00000101").trim(),city:(d.city||"SAO PAULO").trim(),ibge:"3550308",street:(d.street||"RUA FICTICIA A").trim(),number:(d.number||"1").trim(),district:(d.district||"BAIRRO DEMO").trim(),series:1,next:1,expiry:"2027-12-01",cert:d.certificate.name,status:"待校验"};
     state.accounts.push(row); render(); toast("已添加发票账号（已模拟解析证书到期日，点击设置可直连 SEFAZ 核验资质）。");
   },"添加账号");
 }
@@ -959,10 +960,10 @@ function verifyInvoice(id) {
   const x=record(id);
   if(x.status!=="processing")return;
   x.no=10+Number(x.id.slice(1)||1);
-  x.nProt=`13526544380${String(x.no).padStart(4,"0")}`;
+  x.nProt=`00000000000${String(x.no).padStart(4,"0")}`;
   x.amount=x.pendingAmount??9.58;
   x.status="completed";x.sefazSt="已授权(100)";x.danfeSt="已生成";x.tkSt="已回传(SUCCESS)";
-  x.key=("352612675220920001405502000000"+String(x.no).padStart(4,"0")+"1566782970").slice(0,44);
+  x.key=("000000000000000000000000000000"+String(x.no).padStart(4,"0")+"0000000000").slice(0,44);
   render();recordDrawer(id);toast("模拟 SEFAZ 授权 (cStat=100) 且 POST /fulfillment/202502/invoice/upload 验票通过，已解锁面单。");
 }
 function reuploadToTikTok(id) {
@@ -1010,7 +1011,7 @@ const annoSpecs = [
   {id:"B2",page:"settings",title:"开票金额 4 项配置、多件 4 位精度与付款块 detPag",roles:[
     ["前端","提供 4 项核心配置：开票比例（1%~100%）、扣减卖家折扣、扣减平台折扣、计入买家运费。"],
     ["后端","① 明细严格取 TikTok 平台原始 line_items（不随 ERP 换货/组合拆子件变更），补发单不自动开票，一单拆多包时买家运费归首包；② 优先取行级折扣、整单券按原价占比分摊并末行补差；vUnCom 保留 4 位小数、vProd=round(vUnCom×qCom,2)、vNF=ΣvProd+vFrete 严格守恒（单行/样品 0 元兜底 R$ 0,01）；③ 常规单固定 indPag=0/tPag=99/vPag=vNF，样品单固定 tPag=90 且不传 vPag（或 0.00）。"],
-    ["测试","复算订单 587692319474877890（10% 扣双折不含运费 → R$ 0,96）；验证 3 件除不尽与 0 元样品单无 cStat=629/610/866/902 拒签。"]
+    ["测试","复算模拟订单（10% 扣双折不含运费 → R$ 0,96）；验证 3 件除不尽与 0 元样品单无 cStat=629/610/866/902 拒签。"]
   ]},
   {id:"C1",page:"records",title:"包裹级防重（最多 1 张有效正向票）+ 订单明细行二次拦截",roles:[
     ["前端","列表与查询框展示平台单号、平台包裹 ID、买家目的州 UF 与自动命中 CFOP，所有大 ID 字符串渲染。"],
@@ -1060,7 +1061,7 @@ const dictCompanyHtml = `
     <thead><tr><th style="width:130px">字段</th><th style="width:130px">对应国内概念</th><th>大白话解释 &amp; 系统用法</th></tr></thead>
     <tbody>
       <tr><td><b>公司名称</b></td><td>营业执照公司全称</td><td>巴西本土公司法定注册名称（Razão Social），写入 XML <code>emit/xNome</code>。</td></tr>
-      <tr><td><b>开票 CNPJ</b></td><td>企业税号 / 信用代码</td><td>巴西联邦级 14 位企业税号（如 <code>67.522.092/0001-40</code>），须与 A1 证书主体一致。</td></tr>
+      <tr><td><b>开票 CNPJ</b></td><td>企业税号 / 信用代码</td><td>巴西联邦级 14 位企业税号（如 <code>00.000.000/0000-01</code>），须与 A1 证书主体一致。</td></tr>
       <tr><td><b>公司类型</b><br><small>Matriz / Filial</small></td><td>总公司 / 分公司</td><td>CNPJ 中间 4 位 <code>0001</code> 为总部（Matriz），<code>0002</code> 以上为分公司（Filial）。</td></tr>
       <tr><td><b>税制 CRT</b></td><td>小规模 vs 一般纳税人</td><td>• <code>Simples Nacional (1)</code>：简易税制（中小卖家常用，无需逐笔算税率）；<br>• <code>Simples 超限额 (2)</code>：简易税制超州年额；<br>• <code>Regime Normal (3)</code>：标准税制（须填 ICMS/PIS/COFINS 税率）。</td></tr>
       <tr><td><b>州税号 IE</b></td><td>流转税开票资格号</td><td>各州商品流转税（ICMS）登记号，卖实体货直连 SEFAZ 开 NF-e 必填。</td></tr>
@@ -1300,3 +1301,4 @@ $("sider-toggle")?.addEventListener("click",()=>{ $("app-shell")?.classList.togg
 </script>
 </body>
 </html>
+
