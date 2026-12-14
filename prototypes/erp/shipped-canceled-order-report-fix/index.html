@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>已发货平台取消订单 · 报表与销量统计口径修复方案（PRD）</title>
+<style>
+  :root {
+    --bg: #F6F8FB;
+    --surface: #FFFFFF;
+    --surface-sub: #F8FAFC;
+    --ink: #0F172A;
+    --ink-2: #334155;
+    --muted: #64748B;
+    --border: #E2E8F0;
+    --primary: #1D4ED8;
+    --primary-soft: #EFF6FF;
+    --primary-border: #BFDBFE;
+    --danger: #B91C1C;
+    --danger-soft: #FEF2F2;
+    --danger-border: #FECACA;
+    --warn: #B45309;
+    --warn-soft: #FFFBEB;
+    --warn-border: #FDE68A;
+    --ok: #15803D;
+    --ok-soft: #F0FDF4;
+    --ok-border: #BBF7D0;
+    --code-bg: #0F172A;
+    --code-fg: #E2E8F0;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .layout {
+    max-width: 1220px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 230px 1fr;
+    gap: 24px;
+    padding: 24px 20px 64px;
+  }
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { position: static !important; }
+  }
+  .sidebar {
+    position: sticky;
+    top: 20px;
+    align-self: start;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  .sidebar h3 {
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .nav-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+  .nav-list a {
+    display: block;
+    padding: 7px 10px;
+    border-radius: 6px;
+    color: var(--ink-2);
+    text-decoration: none;
+    font-size: 13px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .nav-list a:hover { background: var(--primary-soft); color: var(--primary); }
+  .nav-meta {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  .hero {
+    background: linear-gradient(135deg, #0F172A 0%, #1E3A5F 100%);
+    color: #FFFFFF;
+    border-radius: 12px;
+    padding: 26px 30px;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+  }
+  .hero-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .badge-blue { background: rgba(59, 130, 246, 0.25); color: #DBEAFE; border: 1px solid rgba(147, 197, 253, 0.35); }
+  .badge-green { background: rgba(34, 197, 94, 0.22); color: #DCFCE7; border: 1px solid rgba(134, 239, 172, 0.35); }
+  .badge-amber { background: rgba(245, 158, 11, 0.22); color: #FEF3C7; border: 1px solid rgba(252, 211, 77, 0.35); }
+  .hero h1 { font-size: 22px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.01em; }
+  .hero p { color: #CBD5E1; font-size: 13.5px; max-width: 820px; }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 18px;
+  }
+  @media (max-width: 720px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+  .kpi {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 8px;
+    padding: 10px 14px;
+  }
+  .kpi .k { font-size: 11.5px; color: #94A3B8; }
+  .kpi .v { font-size: 17px; font-weight: 700; color: #FFFFFF; margin-top: 2px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+  }
+  .card h2 {
+    font-size: 16.5px;
+    font-weight: 700;
+    color: var(--ink);
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sec-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 12.5px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .card h3 {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 16px 0 8px;
+  }
+  p + p { margin-top: 8px; }
+  ul, ol { padding-left: 20px; margin: 8px 0; }
+  li { margin: 4px 0; color: var(--ink-2); }
+  li strong { color: var(--ink); }
+
+  .callout {
+    border-radius: 8px;
+    padding: 12px 15px;
+    margin: 12px 0;
+    font-size: 13.5px;
+    border: 1px solid;
+  }
+  .callout-danger { background: var(--danger-soft); border-color: var(--danger-border); color: #7F1D1D; }
+  .callout-warn { background: var(--warn-soft); border-color: var(--warn-border); color: #78350F; }
+  .callout-info { background: var(--primary-soft); border-color: var(--primary-border); color: #1E3A8A; }
+  .callout-ok { background: var(--ok-soft); border-color: var(--ok-border); color: #14532D; }
+  .callout strong { display: inline-block; margin-bottom: 2px; }
+
+  .table-wrap { overflow-x: auto; margin: 12px 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 9px 11px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: var(--surface-sub);
+    color: var(--ink);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  tr:hover td { background: #FAFBFD; }
+
+  code {
+    font-family: Consolas, "Cascadia Code", "Fira Code", monospace;
+    font-size: 12.2px;
+    background: #F1F5F9;
+    color: #0F172A;
+    padding: 1px 5px;
+    border-radius: 4px;
+    word-break: break-all;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    border-radius: 8px;
+    padding: 13px 15px;
+    overflow-x: auto;
+    font-family: Consolas, "Cascadia Code", monospace;
+    font-size: 12.2px;
+    line-height: 1.55;
+    margin: 10px 0;
+  }
+  pre code { background: transparent; color: inherit; padding: 0; word-break: normal; }
+
+  .tag {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .tag-p0 { background: #FEE2E2; color: #991B1B; }
+  .tag-p1 { background: #FEF3C7; color: #92400E; }
+  .tag-p2 { background: #E0E7FF; color: #3730A3; }
+  .tag-fact { background: #DCFCE7; color: #166534; }
+  .tag-req { background: #DBEAFE; color: #1E40AF; }
+
+  .flow-box {
+    background: var(--surface-sub);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    margin: 12px 0;
+    overflow-x: auto;
+  }
+  .mod-card {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin: 12px 0;
+    background: #FCFDFE;
+  }
+  .mod-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .mod-title { font-size: 14.5px; font-weight: 700; color: var(--ink); }
+  .file-pill {
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    background: #EFF6FF;
+    color: #1D4ED8;
+    border: 1px solid #BFDBFE;
+    padding: 2px 8px;
+    border-radius: 5px;
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h3>文档导航</h3>
+    <ul class="nav-list">
+      <li><a href="#s1">1. 背景与根因复盘</a></li>
+      <li><a href="#s2">2. 拍板口径与红线</a></li>
+      <li><a href="#s3">3. 各平台已取消字典</a></li>
+      <li><a href="#s4">4. 公共前置改造</a></li>
+      <li><a href="#s5">5. 各报表精确改造清单</a></li>
+      <li><a href="#s6">6. 历史数据回刷方案</a></li>
+      <li><a href="#s7">7. 上线验收用例</a></li>
+    </ul>
+    <div class="nav-meta">
+      <div><strong>状态</strong>：需求稿（已拍板）</div>
+      <div><strong>基线分支</strong>：<code>yh-oms</code> <code>origin/prod</code></div>
+      <div><strong>关联需求</strong>：<code>DEMO-4477</code></div>
+      <div><strong>日期</strong>：2026-12-14</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="hero">
+      <div class="hero-badges">
+        <span class="badge badge-blue">yh-oms 订单与报表改造</span>
+        <span class="badge badge-green">方案已拍板：纳入平台已取消</span>
+        <span class="badge badge-amber">源码实测 · 精确到文件与行号</span>
+      </div>
+      <h1>已发货平台取消订单 · 报表与销量统计口径修复方案</h1>
+      <p>针对 10 月中下旬 <code>DEMO-4477《拦截订单和取消订单优化》</code> 上线后，已发货订单在平台取消时系统状态保持 <code>order_status = 7</code> 导致下游报表继续统计收入、有效销量及备货销量的问题，统一将「平台整单已取消」纳入取消单判定口径，并补齐上游 ES 与增量重算触发机制。</p>
+      <div class="kpi-row">
+        <div class="kpi"><div class="k">涉及核心模块</div><div class="v">3 个（common / scheduler / sales）</div></div>
+        <div class="kpi"><div class="k">影响报表大类</div><div class="v">4 大类（含东南亚 &amp; BI）</div></div>
+        <div class="kpi"><div class="k">直接代码改动点</div><div class="v">9 处精确行号</div></div>
+        <div class="kpi"><div class="k">防误杀重点</div><div class="v">Lazada 组合取消状态</div></div>
+      </div>
+    </header>
+
+    <!-- Section 1 -->
+    <section class="card" id="s1">
+      <h2><span class="sec-num">1</span>问题背景与根因复盘 <span class="tag tag-fact">实测源码</span></h2>
+      <p>业务反馈：<strong>东南亚店铺销售统计</strong>、<strong>东南亚 SKU 销售统计</strong>中，<strong>已发货后取消的订单</strong>以前不统计收入，11 月开始被统计进收入了。</p>
+      <p>排查 <code>yh-oms</code> 最新 <code>origin/prod</code> 提交记录与源码确认：<strong>两个报表本身未被改动</strong>，根因是上游 <code>DEMO-4477</code>（提交 <code>511b83d9d1</code> 等，10 月中下旬合入上线）改变了“已发货取消单”的系统订单状态语义，而下游所有报表和销量任务仍只认 <code>order_status = 8</code>。</p>
+
+      <div class="flow-box">
+        <svg width="860" height="195" viewBox="0 0 860 195" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,1.5 L10,5 L0,8.5 Z" fill="#475569" />
+            </marker>
+            <marker id="arrRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,1.5 L10,5 L0,8.5 Z" fill="#DC2626" />
+            </marker>
+          </defs>
+          <!-- Box 1 -->
+          <rect x="8" y="55" width="185" height="82" rx="7" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5" />
+          <text x="100" y="82" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A8A">上游：DEMO-4477</text>
+          <text x="100" y="102" text-anchor="middle" font-size="11.5" fill="#334155">handleShippedOrder()</text>
+          <text x="100" y="121" text-anchor="middle" font-size="11" fill="#475569">全平台已发货取消单拦截</text>
+
+          <line x1="193" y1="96" x2="232" y2="96" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)" />
+
+          <!-- Box 2 -->
+          <rect x="235" y="42" width="235" height="108" rx="7" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5" />
+          <text x="352" y="68" text-anchor="middle" font-size="13" font-weight="700" fill="#92400E">order_list 状态变化</text>
+          <text x="352" y="90" text-anchor="middle" font-size="11.5" fill="#1E293B">order_status 保持 7（已发货）</text>
+          <text x="352" y="110" text-anchor="middle" font-size="11.5" fill="#1E293B">仅改 plat_status_id = 已取消</text>
+          <text x="352" y="131" text-anchor="middle" font-size="11" fill="#B91C1C">未刷 update_time / 未同步 ES</text>
+
+          <!-- Branch arrows -->
+          <line x1="470" y1="96" x2="505" y2="96" stroke="#DC2626" stroke-width="1.6" />
+          <line x1="505" y1="28" x2="505" y2="165" stroke="#DC2626" stroke-width="1.6" />
+          <line x1="505" y1="28" x2="540" y2="28" stroke="#DC2626" stroke-width="1.6" marker-end="url(#arrRed)" />
+          <line x1="505" y1="74" x2="540" y2="74" stroke="#DC2626" stroke-width="1.6" marker-end="url(#arrRed)" />
+          <line x1="505" y1="120" x2="540" y2="120" stroke="#DC2626" stroke-width="1.6" marker-end="url(#arrRed)" />
+          <line x1="505" y1="165" x2="540" y2="165" stroke="#DC2626" stroke-width="1.6" marker-end="url(#arrRed)" />
+
+          <!-- Downstream boxes -->
+          <rect x="543" y="10" width="305" height="36" rx="6" fill="#FEF2F2" stroke="#EF4444" stroke-width="1.3" />
+          <text x="556" y="33" font-size="12" fill="#991B1B" font-weight="600">① 东南亚店铺/SKU 报表：只认 status=8 → 照算收入</text>
+
+          <rect x="543" y="56" width="305" height="36" rx="6" fill="#FEF2F2" stroke="#EF4444" stroke-width="1.3" />
+          <text x="556" y="79" font-size="12" fill="#991B1B" font-weight="600">② BI 商品利润/SKU销量/排名：判为有效销量</text>
+
+          <rect x="543" y="102" width="305" height="36" rx="6" fill="#FEF2F2" stroke="#EF4444" stroke-width="1.3" />
+          <text x="556" y="125" font-size="12" fill="#991B1B" font-weight="600">③ 产品销量分析/备货：不扣减取消单销量</text>
+
+          <rect x="543" y="147" width="305" height="36" rx="6" fill="#FEF2F2" stroke="#EF4444" stroke-width="1.3" />
+          <text x="556" y="170" font-size="12" fill="#991B1B" font-weight="600">④ ES 订单列表：平台状态未及时变成 CANCELLED</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Section 2 -->
+    <section class="card" id="s2">
+      <h2><span class="sec-num">2</span>拍板方案与业务口径 <span class="tag tag-req">需求稿 · 已确认</span></h2>
+      <div class="callout callout-ok">
+        <strong>最终拍板口径：</strong>保留 <code>DEMO-4477</code> 的订单履约防拦截逻辑（已发货订单的 <code>order_list.order_status</code> 仍保持为 <code>7</code> 已发货，不回退、不触发仓库拦截）；但在<strong>所有下游销售报表、BI 有效销量统计及备货销量扣减</strong>中，统一将「<strong>平台整单已取消（<code>plat_status_id</code>）</strong>」纳入取消单判定，与系统取消（<code>order_status = 8</code>）等同处理。
+      </div>
+      <ul>
+        <li><strong>统一取消单判定公式</strong>：<code>isCanceled = (order_status == 8) || (plat_status_id ∈ 各平台整单已取消字典 ID 集合)</code></li>
+        <li><strong>生效范围</strong>：全平台生效（覆盖东南亚 Shopee / Lazada / TikTok 及 BI / 销量分析涉及的全部跨境与国内平台）。</li>
+        <li><strong>触发闭环</strong>：<code>handleShippedOrder()</code> 更新 <code>plat_status_id</code> 时，同步刷新 <code>order_list.update_time</code> 并写回 ES 订单索引，驱动 ClickHouse 增量报表自动重算覆盖。</li>
+      </ul>
+      <div class="callout callout-danger">
+        <strong>防误杀红线（Lazada 组合状态）：</strong>实测 <code>data_center_db.dictionary</code>（<code>type=4</code>）中，Lazada 存在 40+ 个部分取消的组合状态（例如 <code>id=411 ["canceled","shipped"]</code>、<code>id=412 ["canceled","delivered"]</code>）。<strong>严禁使用 <code>LIKE '%cancel%'</code> 模糊匹配！</strong>必须按各平台<strong>整单完全取消</strong>的精确字典项匹配，防止将「部分发货、部分取消」的订单误清零整单收入。
+      </div>
+    </section>
+
+    <!-- Section 3 -->
+    <section class="card" id="s3">
+      <h2><span class="sec-num">3</span>各平台「整单已取消」字典对照表 <span class="tag tag-fact">实测 data_center_db.dictionary</span></h2>
+      <p>建议在代码中通过 <code>EsDictionaryInfo</code> 按「<code>type + 精确 name_en</code>」动态加载并缓存取消状态 ID 集合，避免硬编码数字 ID 导致环境漂移。</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>平台</th>
+              <th>字典 <code>type</code></th>
+              <th>整单已取消 <code>id</code></th>
+              <th>精确 <code>name_en</code></th>
+              <th>中文说明</th>
+              <th>特别注意（排除项）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Shopee</strong></td>
+              <td><code>5</code></td>
+              <td><code>81</code></td>
+              <td><code>CANCELLED</code></td>
+              <td>订单已取消</td>
+              <td>排除 <code>117</code>（<code>IN_CANCEL</code> 申请取消中）</td>
+            </tr>
+            <tr>
+              <td><strong>Lazada</strong></td>
+              <td><code>4</code></td>
+              <td><code>72</code></td>
+              <td><code>canceled</code></td>
+              <td>整单已取消</td>
+              <td><strong>严禁包含</strong> <code>411/412/420...</code> 等数组组合状态</td>
+            </tr>
+            <tr>
+              <td><strong>TikTok</strong></td>
+              <td><code>23</code></td>
+              <td><code>625</code></td>
+              <td><code>CANCELLED</code></td>
+              <td>订单已取消</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td><strong>AliExpress</strong></td>
+              <td><code>3</code></td>
+              <td><code>635</code></td>
+              <td><code>CANCELLED</code></td>
+              <td>订单已取消</td>
+              <td>排除 <code>52</code>（<code>IN_CANCEL</code>）、<code>50</code>（<code>FINISH</code> 含正常完结）</td>
+            </tr>
+            <tr>
+              <td><strong>Amazon</strong></td>
+              <td><code>13</code></td>
+              <td><code>187</code></td>
+              <td><code>CANCELED</code></td>
+              <td>已取消</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td><strong>Temu</strong></td>
+              <td><code>25</code></td>
+              <td><code>762</code></td>
+              <td><code>CANCELED</code></td>
+              <td>已取消</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td><strong>Ozon</strong></td>
+              <td><code>26</code></td>
+              <td><code>781</code></td>
+              <td><code>cancelled</code></td>
+              <td>已取消</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td><strong>淘宝 / 国内</strong></td>
+              <td><code>42</code></td>
+              <td><code>1279</code></td>
+              <td><code>TRADE_CANCELED</code></td>
+              <td>已取消</td>
+              <td>按需核对 <code>1282</code>（<code>PARENT_TRADE_CANCELED</code>）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="color: var(--muted); font-size: 12.5px;">注：eBay 等其他接入平台在开发阶段按同口径核对 <code>data_center_db.dictionary</code> 补全至统一配置集合中。</p>
+    </section>
+
+    <!-- Section 4 -->
+    <section class="card" id="s4">
+      <h2><span class="sec-num">4</span>公共前置改造（研发第一步）</h2>
+
+      <div class="mod-card">
+        <div class="mod-head">
+          <span class="mod-title">前置 1：封装统一取消单判定工具方法</span>
+          <span class="tag tag-p0">P0 · 必改</span>
+        </div>
+        <p><strong>建议位置</strong>：<code>yh-oms-common</code> 公共工具类（或 <code>yh-oms-sales</code> / <code>yh-oms-scheduler</code> 复用字典缓存）</p>
+        <pre><code>// 统一判定：系统已取消 或 平台整单已取消
+public static boolean isOrderOrPlatCanceled(Integer orderStatus, Integer platStatusId, Set&lt;Integer&gt; platCanceledIds) {
+    if (OrderStatusEnum.CANCELED.getKey().equals(orderStatus)) {
+        return true;
+    }
+    return platStatusId != null &amp;&amp; platCanceledIds != null &amp;&amp; platCanceledIds.contains(platStatusId);
+}</code></pre>
+      </div>
+
+      <div class="mod-card">
+        <div class="mod-head">
+          <span class="mod-title">前置 2：修复 <code>handleShippedOrder()</code> 补刷 <code>update_time</code> 与 ES 索引</span>
+          <span class="tag tag-p0">P0 · 必改</span>
+        </div>
+        <p><span class="file-pill">yh-oms-scheduler/.../service/impl/OrderListServiceImpl.java : L9738-L9758</span></p>
+        <ul>
+          <li><strong>现状问题</strong>：仅执行 <code>.set("plat_status_id", newPlatStatusId)</code> + 写 ES 操作日志便直接 <code>return true</code>；既未显式刷新 <code>order_list.update_time</code>，也未更新 ES 订单索引 <code>EsOrderListInfo</code>。</li>
+          <li><strong>具体改法</strong>：
+            <ol>
+              <li>更新 MySQL 时同时设置 <code>.set("update_time", now)</code>，确保东南亚报表 <code>saveSaleSkuReport</code> 和 BI <code>OrderSalesServiceImpl</code> 的增量定时任务能自动扫到该单并重算；</li>
+              <li>同步更新 ES 中对应 <code>EsOrderListInfo</code> 的 <code>platStatusId</code> 与 <code>updateTime</code>，确保订单列表页（查 ES）实时展示平台已取消状态。</li>
+            </ol>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Section 5 -->
+    <section class="card" id="s5">
+      <h2><span class="sec-num">5</span>各报表与模块精确代码改造清单</h2>
+
+      <!-- Module 1 -->
+      <div class="mod-card">
+        <div class="mod-head">
+          <span class="mod-title">改造 1：东南亚店铺销售统计 &amp; 东南亚 SKU 销售统计</span>
+          <span class="tag tag-p0">P0 · 本次反馈主报表</span>
+        </div>
+        <p><span class="file-pill">yh-oms-sales/.../service/clickhouse/impl/SoutheastAsiaShopReportServiceImpl.java</span></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th style="width:150px;">代码位置</th><th>现状逻辑</th><th>具体改造要求</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>L1933</strong><br><code>updateSaleSkuReportByOrderId</code><br>及 <code>orderListService.pageList</code></td>
+                <td>查 <code>order_list</code> 的列清单里<strong>没有查 <code>plat_status_id</code></strong>，导致 <code>orderList.getPlatStatusId()</code> 为 <code>null</code>。</td>
+                <td>在 <code>listByOrderIdListCol(...)</code> 及 <code>pageList</code> 查询列中<strong>补加 <code>"plat_status_id"</code></strong>。</td>
+              </tr>
+              <tr>
+                <td><strong>L688-L692</strong><br>SKU 明细构建</td>
+                <td>仅判断 <code>OrderStatusEnum.CANCELED.getKey().equals(orderList.getOrderStatus())</code> 才将 <code>feeResult</code>、<code>skuNum</code>、<code>skuRefundNum</code> 清零。</td>
+                <td>改为调用 <code>isOrderOrPlatCanceled(orderList.getOrderStatus(), orderList.getPlatStatusId(), platCanceledIds)</code>，命中即清零。</td>
+              </tr>
+              <tr>
+                <td><strong>L1061-L1063</strong><br><code>calculateFees</code></td>
+                <td>仅判断 <code>orderList.getOrderStatus().equals(OrderStatusEnum.CANCELED.getKey())</code> 直接返回空 <code>result</code>。</td>
+                <td>同步改为调用 <code>isOrderOrPlatCanceled(...)</code>，命中直接返回全 0 的 <code>FeeCalculationResult</code>。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Module 2 -->
+      <div class="mod-card">
+        <div class="mod-head">
+          <span class="mod-title">改造 2：BI 驾驶舱全系报表（商品利润分析 / SKU 销量统计 / 运营业绩排名 / 销售运营概况）</span>
+          <span class="tag tag-p0">P0 · 全平台 BI 有效销量</span>
+        </div>
+        <p>
+          <span class="file-pill">yh-oms-sales/.../clickhouse/impl/OrderSalesServiceImpl.java : L169</span>
+          <span class="file-pill">yh-oms-sales/.../clickhouse/impl/ProductSalesStatsByServiceImpl.java : L176, L455</span>
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th style="width:170px;">代码位置</th><th>现状逻辑</th><th>具体改造要求</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>OrderSalesServiceImpl</strong><br><strong>L169</strong></td>
+                <td><code>boolean isCanceled = CANCELED || OBSOLETE;</code> 未结合 <code>order.getPlatStatusId()</code> 判断，导致 ClickHouse <code>order_sales_detail.is_cancel</code> 写入 <code>false</code>。</td>
+                <td>确认上游查询 <code>OrderList</code> 已带出 <code>plat_status_id</code>；将 <code>isCanceled</code> 扩展为同时包含 <code>platCanceledIds.contains(order.getPlatStatusId())</code>，使 <code>order_sales_detail.is_cancel</code> 置为 <code>true</code>。</td>
+              </tr>
+              <tr>
+                <td><strong>ProductSalesStatsByServiceImpl</strong><br><strong>L176</strong>（按单判定）<br><strong>L455</strong>（按 SKU 判定）</td>
+                <td>L455 已判 <code>!orderSalesDetail.getIsCancel()</code>，但 <strong>L176 仅判了 <code>orderSales.getOrderStatus() != 8</code></strong>，未看 <code>isCancel</code>，导致按单维度的 <code>is_valid_sales</code> 仍为 <code>true</code>。</td>
+                <td>L176 补充 <code>!Boolean.TRUE.equals(orderSalesDetailQtyVO.getIsCancel())</code>（或在 ClickHouse <code>order_sales</code> 同步落 <code>is_cancel</code> / <code>plat_status_id</code> 参与判断），保证有效订单数、有效销量、有效销售额与排名全部一致剔除。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Module 3 -->
+      <div class="mod-card">
+        <div class="mod-head">
+          <span class="mod-title">改造 3：产品销量分析 &amp; 采购备货销量（近 3/7/15/30 天销量扣减）</span>
+          <span class="tag tag-p1">P1 · 影响采购备货预测</span>
+        </div>
+        <p><span class="file-pill">yh-oms-scheduler/src/main/resources/mapper/OrderListMapper.xml : L374, L515</span></p>
+        <ul>
+          <li><strong>现状 SQL</strong>：定时任务拉取待扣减销量的取消单（<code>is_cancel_sales_count = 0</code>），过滤条件写死为：
+            <pre><code>AND (t1.order_status = 8 OR t2.sku_status = 2)</code></pre>
+          </li>
+          <li><strong>具体改法</strong>：Service 层从字典获取各平台整单已取消 ID 集合 <code>platCanceledIds</code> 传入 Mapper，改为：
+            <pre><code>AND (
+    t1.order_status = 8
+    OR t2.sku_status = 2
+    OR t1.plat_status_id IN &lt;foreach collection="platCanceledIds" item="sid" open="(" separator="," close=")"&gt;#{sid}&lt;/foreach&gt;
+)</code></pre>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Module 4 -->
+      <div class="mod-card">
+        <div class="mod-head">
+          <span class="mod-title">改造 4：其余 MySQL 统计过滤对齐（按需同步排查）</span>
+          <span class="tag tag-p2">P2 · 口径对齐</span>
+        </div>
+        <p>
+          <span class="file-pill">yh-oms-scheduler/.../mapper/OrderBelongingExceptionMapper.xml : L71, L107</span>
+          <span class="file-pill">yh-oms-scheduler/.../mapper/OrderListMapper.xml : L1239</span>
+        </p>
+        <p>上述位置当前仅使用 <code>order_status NOT IN (8, 99)</code> 排除取消单；研发评估如属于有效单统计场景，同步补 <code>AND (plat_status_id IS NULL OR plat_status_id NOT IN (...))</code>。</p>
+      </div>
+    </section>
+
+    <!-- Section 6 -->
+    <section class="card" id="s6">
+      <h2><span class="sec-num">6</span>11 月以来历史数据回刷方案（可选）</h2>
+      <div class="callout callout-info">
+        <strong>说明：</strong>上述代码上线后仅自动覆盖<strong>新发生状态变更</strong>的已发货取消单。如需把 <strong>2026-10-15（DEMO-4477 上线）至今</strong>已经多计入东南亚报表和 BI 的历史已发货取消单修正平账，上线后按以下 3 步执行一次性回刷：
+      </div>
+      <ol>
+        <li><strong>捞取受影响订单清单</strong>（先在只读库核对数量）：
+          <pre><code>SELECT order_id, platform_id, plat_order_no, order_status, plat_status_id, order_pay_time_beijing
+FROM order_db.order_list
+WHERE is_del = 0
+  AND order_status = 7
+  AND plat_status_id IN (81, 72, 625, 635, 187, 762, 781, 1279)
+  AND order_create_time_beijing &gt;= '2026-10-15 00:00:00';</code></pre>
+        </li>
+        <li><strong>重算东南亚报表</strong>：对命中 Shopee/Lazada/TikTok（<code>platform_id IN (2, 5, 22)</code>）的 <code>order_id</code> 分批调用 <code>SoutheastAsiaShopReportServiceImpl.updateSaleSkuReportByOrderId(orderIdList)</code>，覆盖 ClickHouse <code>sale_sku_report</code> 与 <code>sale_shop_report</code>。</li>
+        <li><strong>重算 BI 与销量扣减</strong>：对全平台命中的 <code>order_id</code> 触发 <code>OrderSalesServiceImpl</code> / BI 重算队列；产品销量扣减任务在上线改造 3 后会自动扫出 <code>is_cancel_sales_count = 0</code> 的历史单完成扣减，无需手工干预。</li>
+      </ol>
+    </section>
+
+    <!-- Section 7 -->
+    <section class="card" id="s7">
+      <h2><span class="sec-num">7</span>上线验收用例（前置数据 → 操作/事件 → 可观察结果）</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:140px;">用例场景</th>
+              <th>前置数据</th>
+              <th>操作 / 触发事件</th>
+              <th>可观察结果（验收标准）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. 东南亚已发货取消单收入清零</strong></td>
+              <td>Shopee/TikTok 正常已发货单（<code>order_status=7</code>），东南亚报表已有正收入。</td>
+              <td>平台状态更新为 <code>CANCELLED</code>，执行拉单同步 + 东南亚报表增量任务。</td>
+              <td>① MySQL <code>order_list.order_status</code> 保持 <code>7</code>、<code>plat_status_id</code> 更新为 <code>81/625</code>、<code>update_time</code> 刷新；<br>② ES 订单列表显示平台状态 <code>CANCELLED</code>；<br>③ 东南亚店铺/SKU 销售统计该单收入、销量、费用均清零。</td>
+            </tr>
+            <tr>
+              <td><strong>2. BI 有效销量与排名剔除</strong></td>
+              <td>同上已发货单，BI 商品利润分析 / SKU 销量统计原为有效订单。</td>
+              <td>执行 <code>OrderSalesServiceImpl</code> 与 <code>ProductSalesStatsByServiceImpl</code> 增量任务。</td>
+              <td>ClickHouse <code>order_sales_detail.is_cancel = true</code>，<code>product_sales_stats_by_date.is_valid_sales = false</code>，BI 勾选「仅有效订单」时不再计入。</td>
+            </tr>
+            <tr>
+              <td><strong>3. 采购备货销量扣减</strong></td>
+              <td>已发货取消单，<code>is_cancel_sales_count = 0</code>。</td>
+              <td>触发销量扣减定时任务。</td>
+              <td>命中 <code>plat_status_id IN (...)</code> 分支，扣减对应 SKU 销量且 <code>is_cancel_sales_count</code> 置为 <code>1</code>；重跑幂等不重复扣减。</td>
+            </tr>
+            <tr>
+              <td><strong>4. Lazada 部分取消防误杀（边界）</strong></td>
+              <td>Lazada 一单两品，1 品已发、1 品取消，平台状态为组合状态 <code>id=411 ["canceled","shipped"]</code>。</td>
+              <td>执行同步与报表重算任务。</td>
+              <td><code>isOrderOrPlatCanceled</code> 返回 <code>false</code>，<strong>不会</strong>把整单收入误清零，仅按既有 SKU 级取消逻辑处理。</td>
+            </tr>
+            <tr>
+              <td><strong>5. 普通未发货取消单回归</strong></td>
+              <td>未发货待检测单（<code>order_status=2</code>）在平台取消。</td>
+              <td>执行同步与报表重算任务。</td>
+              <td>仍按原链路置 <code>order_status = 8</code>、触发包裹取消拦截，报表不计收入，与改造前完全一致。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>
