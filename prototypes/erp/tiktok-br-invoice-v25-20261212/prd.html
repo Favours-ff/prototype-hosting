@@ -1,0 +1,1119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TikTok Shop 巴西自动开票 · 需求与接口方案 V2.5</title>
+  <style>
+    :root {
+      --bg:#f6f8fb; --card:#fff; --ink:#172133; --muted:#617086; --line:#e3e8f0;
+      --brand:#136f5e; --brand-bg:#e9f6f2; --blue:#2457b3; --blue-bg:#eef4ff;
+      --warn:#9a5b04; --warn-bg:#fff6e2; --red:#b5363d; --red-bg:#fff0f1;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.6 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif; }
+    .wrap { max-width:1120px; margin:0 auto; padding:24px 20px 64px; }
+
+    /* 顶部标题区 */
+    .top { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; margin-bottom:16px; }
+    h1 { margin:0 0 6px; font-size:24px; letter-spacing:-.3px; }
+    .sub { margin:0; color:var(--muted); font-size:13px; }
+    .top-actions { display:flex; gap:8px; flex-wrap:wrap; }
+    .btn { display:inline-flex; align-items:center; gap:6px; height:36px; padding:0 14px; border-radius:8px; border:1px solid #cbd5e2; background:#fff; color:var(--ink); text-decoration:none; font-size:13px; font-weight:600; cursor:pointer; }
+    .btn:hover { border-color:var(--brand); color:var(--brand); }
+    .btn.primary { background:var(--brand); border-color:var(--brand); color:#fff; }
+    .btn.primary:hover { background:#0f5c4e; color:#fff; }
+
+    /* 分层 Tab 导航 */
+    .tabs { display:flex; gap:6px; background:#fff; border:1px solid var(--line); border-radius:11px; padding:6px; margin-bottom:18px; flex-wrap:wrap; }
+    .tab { flex:1; min-width:170px; border:0; border-radius:8px; padding:10px 14px; background:transparent; color:var(--muted); font:600 13.5px/1.3 inherit; cursor:pointer; text-align:left; transition:.15s; }
+    .tab small { display:block; font-weight:400; font-size:11.5px; opacity:.85; margin-top:2px; }
+    .tab:hover { background:#f3f7f9; color:var(--ink); }
+    .tab.active { background:var(--brand-bg); color:var(--brand); }
+
+    /* 卡片与排版 */
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px 22px; margin-bottom:16px; }
+    .card-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+    h2 { margin:0; font-size:16px; }
+    .hint { color:var(--muted); font-size:12px; }
+    p { margin:0; }
+
+    /* 背景与降本说明卡 */
+    .bg-box { border:1px solid #d5e4f5; border-left:4px solid var(--blue); border-radius:10px; padding:13px 16px; background:#f7faff; margin-bottom:14px; font-size:13px; color:#27374d; line-height:1.65; }
+    .bg-box p + p { margin-top:6px; }
+
+    .proof-bar { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; margin-bottom:14px; }
+    .proof-item { border:1px solid var(--line); border-radius:10px; padding:11px 13px; background:#fafcfe; }
+    .proof-item.win { border-color:#a7dfd2; background:var(--brand-bg); }
+    .proof-item span { display:block; font-size:11.5px; color:var(--muted); font-weight:600; }
+    .proof-item strong { display:block; font-size:16px; margin:2px 0; color:var(--ink); }
+    .proof-item.win strong { color:var(--brand); }
+    .proof-item small { display:block; font-size:11.5px; color:var(--muted); }
+
+    /* 范围对比双栏 */
+    .scope { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .scope-box { border:1px solid var(--line); border-radius:10px; padding:13px 15px; background:#fafcfe; }
+    .scope-box h3 { margin:0 0 8px; font-size:13.5px; display:flex; align-items:center; gap:6px; }
+    .scope-box ul { margin:0; padding-left:18px; color:#334257; font-size:13px; }
+    .scope-box li { margin-bottom:4px; }
+
+    /* 高颜值可视化流程图（CSS 精确排版，零文字溢出/重叠） */
+    .flow-board { display:grid; gap:14px; margin-bottom:16px; }
+    .lane { border:1px solid var(--line); border-radius:12px; padding:16px 18px; background:#fbfdff; }
+    .lane.main { background:linear-gradient(180deg,#f4fbf8 0%,#ffffff 100%); border-color:#cce7de; }
+    .lane.err { background:#fafbfd; border-color:#e0e7f1; }
+    .lane.rev { background:linear-gradient(180deg,#fffbf2 0%,#ffffff 100%); border-color:#f2dfb7; }
+    .lane-head { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+    .lane-title { display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:700; color:var(--ink); }
+    .lane-num { display:inline-grid; place-items:center; width:20px; height:20px; border-radius:6px; font-size:11.5px; font-weight:800; color:#fff; background:var(--brand); }
+    .lane.err .lane-num { background:#4c5d78; }
+    .lane.rev .lane-num { background:#c2780a; }
+    .lane-sub { font-size:12px; color:var(--muted); }
+
+    /* 主流程横向流 */
+    .h-flow { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:22px; align-items:stretch; }
+    .f-node { position:relative; display:flex; flex-direction:column; gap:6px; padding:13px 12px; border-radius:10px; background:#fff; border:1px solid #d5e5df; box-shadow:0 2px 6px rgba(19,111,94,.05); }
+    .f-node:not(:last-child)::after { content:"→"; position:absolute; right:-18px; top:50%; transform:translateY(-50%); font:700 15px/1 system-ui; color:var(--brand); }
+    .f-node .n-top { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+    .f-node .n-step { font-size:11px; font-weight:700; color:var(--brand); background:var(--brand-bg); padding:1px 7px; border-radius:999px; }
+    .f-node strong { font-size:13.5px; line-height:1.35; color:var(--ink); }
+    .f-node p { font-size:12px; line-height:1.5; color:var(--muted); margin:0; }
+    .f-node.key { border:2px solid var(--brand); background:#effaf6; box-shadow:0 4px 12px rgba(19,111,94,.12); }
+    .f-node.key .n-badge { font-size:10.5px; font-weight:700; color:#fff; background:var(--brand); padding:1px 7px; border-radius:999px; white-space:nowrap; }
+    .f-node.done { background:var(--brand); border-color:#0f5c4e; color:#fff; box-shadow:0 4px 12px rgba(19,111,94,.18); }
+    .f-node.done .n-step { background:rgba(255,255,255,.2); color:#fff; }
+    .f-node.done strong { color:#fff; }
+    .f-node.done p { color:#dcf5ed; }
+
+    /* 异常三分诊（大白话纯业务） */
+    .err-grid { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; }
+    .err-card { border-radius:10px; padding:14px 16px; border:1px solid var(--line); background:#fff; display:flex; flex-direction:column; gap:8px; }
+    .err-card.red { border-left:4px solid var(--red); background:#fffafa; }
+    .err-card.blue { border-left:4px solid var(--blue); background:#f8fbff; }
+    .err-card.amber { border-left:4px solid #faad14; background:#fffdf5; }
+    .err-head { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+    .err-head strong { font-size:13.5px; }
+    .err-card.red .err-head strong { color:var(--red); }
+    .err-card.blue .err-head strong { color:var(--blue); }
+    .err-card.amber .err-head strong { color:#ad6800; }
+    .chip-row { display:flex; gap:6px; flex-wrap:wrap; }
+    .chip { font-size:11.5px; padding:2px 8px; border-radius:6px; background:#fff; border:1px solid var(--line); color:#3c4d63; font-weight:600; }
+    .err-act { font-size:12.5px; color:#334257; margin:0; }
+
+    /* 售后逆向树 */
+    .rev-flow { display:grid; grid-template-columns:190px 28px 180px 32px minmax(0,1fr) 28px 200px; align-items:center; gap:0; }
+    .rev-arrow { text-align:center; font:700 16px/1 system-ui; color:#b36d06; }
+    .rev-box { border:1px solid #ead2a0; border-radius:10px; padding:12px 13px; background:#fff; box-shadow:0 2px 6px rgba(154,91,4,.05); }
+    .rev-box strong { display:block; font-size:13px; color:#7a4703; margin-bottom:4px; }
+    .rev-box p { font-size:12px; color:var(--muted); line-height:1.45; }
+    .rev-decision { border:2px dashed #d39224; border-radius:12px; padding:12px 10px; background:#fff8e8; text-align:center; }
+    .rev-decision .d-tag { display:inline-block; font-size:10.5px; font-weight:700; color:#9a5b04; background:#fdebc2; padding:1px 7px; border-radius:999px; margin-bottom:5px; }
+    .rev-decision strong { display:block; font-size:12.5px; color:#7a4703; line-height:1.4; }
+    .rev-branches { display:grid; gap:10px; }
+    .rev-branch { display:grid; grid-template-columns:108px minmax(0,1fr); align-items:center; gap:10px; padding:11px 13px; border-radius:10px; background:#fff; border:1px solid #ead2a0; }
+    .rev-branch.yes { border-left:4px solid var(--brand); }
+    .rev-branch.no { border-left:4px solid #c2780a; }
+    .b-cond { font-size:11.5px; font-weight:700; text-align:center; padding:4px 8px; border-radius:8px; line-height:1.35; }
+    .rev-branch.yes .b-cond { background:var(--brand-bg); color:var(--brand); }
+    .rev-branch.no .b-cond { background:var(--warn-bg); color:var(--warn); }
+    .rev-branch strong { display:block; font-size:13px; color:var(--ink); margin-bottom:2px; }
+    .rev-branch p { font-size:12px; color:var(--muted); line-height:1.45; }
+    .rev-end { border:1.5px solid #9fd4c2; border-radius:10px; padding:13px; background:#eef9f5; }
+    .rev-end strong { display:block; font-size:13px; color:#104e42; margin-bottom:4px; }
+    .rev-end p { font-size:12px; color:#2b5b50; line-height:1.45; }
+
+    /* 6 步详细说明 */
+    .step-detail { margin-top:14px; border:1px solid var(--line); border-radius:10px; background:#fafcfe; padding:14px 16px; }
+    .step-detail-title { font-size:13.5px; font-weight:700; color:var(--ink); margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; }
+    .detail-list { margin:0; padding:0; list-style:none; display:grid; gap:10px; }
+    .detail-item { padding:10px 12px; border-radius:8px; background:#fff; border:1px solid var(--line); }
+    .detail-item h3 { margin:0 0 5px; font-size:13.5px; display:flex; align-items:center; gap:8px; }
+    .detail-idx { display:inline-grid; place-items:center; width:20px; height:20px; border-radius:50%; background:var(--brand); color:#fff; font-size:11.5px; font-weight:700; flex:none; }
+    .detail-item ul { margin:0; padding-left:20px; color:#334257; font-size:13px; }
+    .detail-item li { margin-bottom:3px; }
+    .detail-item li:last-child { margin-bottom:0; }
+
+    /* 表格 */
+    .table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:10px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { padding:10px 12px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); }
+    th { background:#f5f8fb; color:#42526b; font-size:12px; font-weight:700; white-space:nowrap; }
+    tr:last-child td { border-bottom:0; }
+    code { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:12px; background:#f0f4fa; color:#1d4e8f; padding:1px 5px; border-radius:4px; }
+
+    /* 标签与提示 */
+    .tag { display:inline-block; font-size:11.5px; font-weight:700; padding:2px 8px; border-radius:999px; white-space:nowrap; }
+    .tag.ok { background:var(--brand-bg); color:var(--brand); }
+    .tag.blue { background:var(--blue-bg); color:var(--blue); }
+    .tag.warn { background:var(--warn-bg); color:var(--warn); }
+    .tag.red { background:var(--red-bg); color:var(--red); }
+    .alert { padding:12px 14px; border-radius:10px; font-size:13px; margin-bottom:14px; border:1px solid #f2d79c; background:var(--warn-bg); color:#6d4406; }
+    .alert ul { margin:6px 0 0; padding-left:18px; }
+    .alert li { margin-bottom:3px; }
+
+    /* 代码示例 */
+    .code-bar { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+    .seg { display:inline-flex; background:#f1f5f9; border-radius:8px; padding:3px; gap:3px; flex-wrap:wrap; }
+    .seg button { border:0; background:transparent; padding:6px 12px; border-radius:6px; font-size:12.5px; font-weight:600; color:var(--muted); cursor:pointer; }
+    .seg button.active { background:#fff; color:var(--brand); box-shadow:0 1px 3px rgba(0,0,0,.08); }
+    pre { margin:0; padding:16px; border-radius:10px; background:#141e2e; color:#dbe7ff; font:12.5px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace; overflow:auto; }
+    .pane[hidden] { display:none !important; }
+    .pane.show-all { display:block !important; }
+    .toast { position:fixed; right:20px; bottom:20px; background:#153831; color:#fff; padding:9px 14px; border-radius:8px; font-size:13px; opacity:0; pointer-events:none; transition:.2s; }
+    .toast.show { opacity:1; }
+
+    @media (max-width:980px) {
+      .h-flow { grid-template-columns:repeat(2, 1fr); gap:12px; }
+      .f-node::after { display:none; }
+      .scope, .err-grid, .proof-bar { grid-template-columns:1fr; }
+      .rev-flow { grid-template-columns:1fr; gap:8px; }
+      .rev-arrow { transform:rotate(90deg); }
+      .rev-branch { grid-template-columns:1fr; }
+    }
+    /* v2.5 document shell — Ant Design Pro v6 × Shadcn */
+    :root{--bg:#f5f7fa;--card:#fff;--ink:#1f2937;--muted:#667085;--line:#e5e7eb;--line-soft:#f0f0f0;--brand:#1677ff;--brand-hover:#0958d9;--brand-bg:#e6f4ff;--blue:#1677ff;--blue-bg:#e6f4ff;--success:#52c41a;--success-bg:#f6ffed;--warn:#ad6800;--warn-bg:#fffbe6;--red:#cf1322;--red-bg:#fff2f0;--shadow:0 1px 2px rgba(16,24,40,.04)}
+    html{scroll-behavior:smooth;scroll-padding-top:24px}
+    body{background:var(--bg);color:var(--ink);font:14px/1.68 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei UI",sans-serif}
+    button,a{font:inherit}.doc-shell{width:min(1720px,100%);margin:auto;padding:20px 24px 64px;display:grid;grid-template-columns:252px minmax(0,1fr);gap:20px;align-items:start}
+    .doc-sidebar{position:sticky;top:20px;height:calc(100vh - 40px);background:#fff;border:1px solid var(--line-soft);border-radius:8px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden}
+    .toc-brand{display:flex;align-items:center;gap:10px;padding:18px 18px 14px;border-bottom:1px solid var(--line-soft);font-size:15px;font-weight:700;color:#101828}
+    .brand-mark{width:24px;height:24px;display:grid;place-items:center;border-radius:6px;background:var(--brand-bg);color:var(--brand)}
+    .toc-scroll{padding:10px 8px;overflow:auto;flex:1}.toc-label{padding:6px 12px;color:#98a2b3;font-size:11px;font-weight:600}
+    .toc-link{position:relative;display:block;padding:8px 12px;border-radius:6px;color:#475467;text-decoration:none;font-size:12.5px;line-height:1.45;transition:background .15s,color .15s}
+    .toc-link.sub{padding-left:28px;color:#667085;font-size:12px}.toc-link:hover{background:#f5f7fa;color:#101828}.toc-link.active{background:var(--brand-bg);color:var(--brand);font-weight:600}
+    .toc-link.active:before{content:"";position:absolute;left:-1px;top:7px;bottom:7px;width:3px;border-radius:0 3px 3px 0;background:var(--brand)}
+    .toc-foot{padding:12px;border-top:1px solid var(--line-soft)}.toc-cta{display:flex;align-items:center;justify-content:center;height:36px;border:1px solid #91caff;border-radius:6px;color:var(--brand);font-weight:600;text-decoration:none;background:#fff}.toc-cta:hover{border-color:var(--brand);background:var(--brand-bg)}
+    .doc-main{min-width:0}.wrap{max-width:none;margin:0;padding:0}.hero{position:relative;background:#fff;border:1px solid var(--line-soft);border-radius:8px;padding:26px 28px 20px;margin-bottom:16px;box-shadow:var(--shadow);overflow:hidden}.hero:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--brand)}
+    .hero-top{display:flex;justify-content:space-between;gap:24px;align-items:flex-start}.hero-copy{min-width:0}.hero h1{margin:0;color:#101828;font-size:28px;line-height:1.28;letter-spacing:-.5px}.hero .sub{max-width:980px;margin:8px 0 0;color:#667085;font-size:14px}.top-actions{display:flex;gap:8px;flex-shrink:0}.btn{height:36px;border-radius:6px;border:1px solid #d0d5dd;background:#fff;color:#344054;padding:0 14px;box-shadow:0 1px 2px rgba(16,24,40,.04);font-size:13px}.btn:hover{border-color:var(--brand);color:var(--brand)}.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}.btn.primary:hover{background:var(--brand-hover);border-color:var(--brand-hover)}
+    .hero-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.tag{border-radius:5px;padding:2px 8px;font-size:11.5px}.tag.ok{background:var(--success-bg);color:#389e0d}.tag.blue{background:var(--brand-bg);color:var(--brand)}.tag.warn{background:var(--warn-bg);color:var(--warn)}.tag.red{background:var(--red-bg);color:var(--red)}
+    .meta-grid{display:grid;grid-template-columns:1.3fr 1.2fr 1.4fr .8fr;margin-top:18px;border-top:1px solid var(--line-soft);padding-top:16px}.meta-item{padding:0 18px;border-right:1px solid var(--line-soft)}.meta-item:first-child{padding-left:0}.meta-item:last-child{border:0}.meta-item span{display:block;color:#98a2b3;font-size:11px;margin-bottom:3px}.meta-item strong{display:block;color:#344054;font-size:12px;line-height:1.55}
+    .mobile-toc{display:none}.pane{display:block!important}.card{background:#fff;border:1px solid var(--line-soft);border-radius:8px;padding:24px 26px;margin-bottom:16px;box-shadow:var(--shadow)}.card-head{align-items:center;margin-bottom:16px}.card-head h2,.inner-heading{color:#101828;font-size:18px;line-height:1.45}.inner-heading{margin:24px 0 12px;padding-top:20px;border-top:1px solid var(--line-soft)}.hint{color:#98a2b3}
+    .bg-box{border:1px solid #bae0ff;border-left:4px solid var(--brand);border-radius:8px;padding:14px 16px;background:#f7fbff;color:#344054}.proof-bar{gap:12px}.proof-item{border:1px solid var(--line);border-radius:8px;background:#fff;padding:15px}.proof-item.win{border-color:#91caff;background:#f0f7ff}.proof-item.win strong{color:var(--brand)}.proof-item strong{font-size:19px;font-variant-numeric:tabular-nums}.scope{gap:12px}.scope-box{border-radius:8px;background:#fafafa}.scope-box:first-child{border-top:3px solid var(--brand)}.scope-box:last-child{border-top:3px solid #98a2b3}
+    .flow-board{gap:12px}.lane{border-radius:8px;background:#fff;padding:18px}.lane.main{background:#f7fbff;border-color:#bae0ff}.lane.err{background:#fafafa;border-color:var(--line)}.lane.rev{background:#fffdf5;border-color:#ffe58f}.lane-num{border-radius:5px;background:var(--brand)}.lane.err .lane-num{background:#475467}.lane.rev .lane-num{background:#faad14}.h-flow{gap:22px}.f-node{border-color:#d6e4ff;border-radius:8px;box-shadow:none}.f-node:not(:last-child)::after{color:var(--brand)}.f-node .n-step{color:var(--brand);background:var(--brand-bg)}.f-node.key{border-color:var(--brand);background:#e6f4ff;box-shadow:0 0 0 2px rgba(22,119,255,.08)}.f-node.done{background:var(--brand);border-color:var(--brand-hover);box-shadow:none}.f-node.done p{color:#e6f4ff}.f-node code{overflow-wrap:anywhere;word-break:break-word}.f-node.done code{background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.28)}.err-card,.rev-box,.rev-decision,.rev-branch,.rev-end,.step-detail,.detail-item{border-radius:8px;box-shadow:none}.err-card.red{border-left-color:#ff4d4f}.err-card.blue{border-left-color:var(--brand)}.err-card.blue .err-head strong{color:var(--brand)}.rev-branch.yes{border-left-color:var(--success)}.rev-branch.yes .b-cond{background:var(--success-bg);color:#389e0d}.rev-end{border-color:#b7eb8f;background:var(--success-bg)}.detail-idx{background:var(--brand)}
+    .table-wrap{border-radius:8px;border-color:var(--line);scrollbar-color:#d0d5dd transparent}table{font-size:12.5px}th{background:#fafafa;color:#344054;font-size:12px}th,td{padding:10px 12px;border-bottom-color:var(--line-soft)}tbody tr:hover td{background:#fafcff}code{background:#f2f4f7;color:#175cd3;border:1px solid #eaecf0}
+    .alert{border-radius:8px;border-color:#ffe58f;background:#fffbe6;color:#874d00}.alert strong{color:#613400}.code-bar{align-items:flex-start}.seg{background:#f2f4f7;border-radius:7px}.seg button{border-radius:5px}.seg button.active{color:var(--brand);box-shadow:0 1px 2px rgba(16,24,40,.06)}pre{border-radius:8px;background:#111827;color:#dbeafe;border:1px solid #27354a;max-height:680px}.toast{background:#101828;border-radius:6px;box-shadow:0 8px 24px rgba(16,24,40,.2)}
+    .section-anchor{scroll-margin-top:20px}.tabs{display:none}.pane[hidden]{display:block!important}.pane.show-all{display:block!important}
+    :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+    @media(max-width:1180px){.doc-shell{grid-template-columns:220px minmax(0,1fr);padding:16px;gap:16px}.hero-top{display:block}.top-actions{margin-top:16px}.meta-grid{grid-template-columns:1fr 1fr;gap:16px}.meta-item{padding:0;border:0}.h-flow{grid-template-columns:repeat(3,1fr);gap:12px}.f-node:after{display:none}}
+    @media(max-width:820px){html{scroll-padding-top:74px}.doc-shell{display:block;padding:12px}.doc-sidebar{display:none}.mobile-toc{position:sticky;z-index:50;top:8px;display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 12px;margin-bottom:12px;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:8px}.mobile-toc select{max-width:70%;border:1px solid #d0d5dd;border-radius:6px;padding:6px 8px;background:#fff;color:#344054}.hero{padding:22px 20px}.hero h1{font-size:23px}.meta-grid{grid-template-columns:1fr}.meta-item{padding-bottom:10px;border-bottom:1px solid var(--line-soft)}.card{padding:20px 16px}.scope,.err-grid,.proof-bar{grid-template-columns:1fr}.h-flow{grid-template-columns:1fr}.rev-flow{grid-template-columns:1fr;gap:8px}.rev-arrow{transform:rotate(90deg)}.rev-branch{grid-template-columns:1fr}.code-bar{display:block}.seg{display:flex;margin-bottom:10px}.seg button{flex:1}.table-wrap{margin-inline:-8px}.top-actions{flex-wrap:wrap}}
+    @media print{body{background:#fff}.doc-shell{display:block;padding:0}.doc-sidebar,.mobile-toc,.top-actions,.code-bar .btn{display:none}.card,.hero{break-inside:avoid;box-shadow:none}.pane{display:block!important}pre{max-height:none;white-space:pre-wrap}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+  #monitor .table-wrap table,#gate table{min-width:800px}.vbody{padding:16px 20px;color:#344054;font-size:14px;line-height:1.85}.vbody p{margin:6px 0 10px}.vbody h3{margin:18px 0 5px;font-size:16px}.vbody a,#gate a,.detail-list a{color:#175fd5;text-decoration:underline;text-underline-offset:3px}.menuset,.rvtracks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.menuset>div,.rvtracks>div{padding:13px 15px;background:#f7faff;border-radius:8px;border:1px solid #dbe6f7}.menuset b,.rvtracks strong{color:#205ac6}.menuset p,.rvtracks p{font-size:13px;color:#475467;line-height:1.7;margin:5px 0 0}.vnote,.rvend{background:#eef5ff;border-radius:6px;padding:10px 14px;color:#164886}.rev25{text-align:center;padding:12px 0 3px;font-size:13px;line-height:1.55}.rvbegin{margin:auto;background:#263e63;color:white;border-radius:7px;max-width:400px;padding:11px}.rvbegin span{display:block;font-size:12px;margin-top:3px}.rvtracks{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;position:relative;padding:32px 0 15px}.rvtracks:before{content:"";position:absolute;left:calc(10% - 4px);right:calc(10% - 4px);height:1px;top:15px;background:#9cb1cf}.rvbegin:after{content:"";position:absolute;left:50%;bottom:-16px;height:16px;width:1px;background:#9cb1cf}.rvbegin,.rvtracks>div{position:relative}.rvtracks>div{padding:13px 7px;background:white;display:flex;flex-direction:column}.rvtracks>div:before{content:"";position:absolute;top:-18px;height:17px;left:50%;width:1px;background:#9cb1cf}.rvtracks>div:after{content:"";border-top:5px solid #7290bd;border-right:4px solid transparent;border-left:4px solid transparent;position:absolute;top:-5px;left:calc(50% - 3.5px)}.rvtracks b{color:#182d4f}.rvtracks p{flex-grow:1;font-size:12px;margin:6px 0 10px}.rvtracks strong{font-size:12px}.rvtracks>div:nth-child(3) strong,.rvtracks>div:nth-child(4) strong{color:#ab520b}.rvend{font-size:13px}.vbody code{overflow-wrap:anywhere}.vbody p:last-child{margin-bottom:0}.vbody ol{margin:0;padding-left:18px}.vbody li{margin-bottom:9px}.doc-more{font-size:13px;line-height:1.85;padding:12px 18px}.doc-more a{color:#1664dc}.vbody .tag{margin-right:5px}#monitor,#gate,#release{scroll-margin-top:18px}
+@media(max-width:1000px){.menuset,.rvtracks{grid-template-columns:1fr}.rvtracks{padding:12px 0}.rvtracks>div:after,.rvtracks>div:before,.rvtracks:before,.rvbegin:after{display:none}}@media print{.rev25,.menuset,.rvtracks{break-inside:avoid}.rvbegin{background:#f0f4ff;color:#122846}.vbody{font-size:12px}#monitor .table-wrap table,#gate table{min-width:0}}
+
+
+.ref-card{padding:0 16px 16px;margin-bottom:16px;border-radius:10px;background:white;border:1px solid #dfe6ef;font-size:13px;color:#31445d;scroll-margin-top:12px;overflow:hidden}
+.ref-card h3{font-size:15px;font-weight:650;color:#122945;margin:0 -16px 13px;padding:13px 16px;border-bottom:1px solid #e5ebf3;line-height:1.55}
+.ref-intro,.ref-tip{background:#eff6ff;color:#274c80;line-height:1.7;font-size:12.5px;margin:0 0 12px;border-left:3px solid #4a8be6;border-radius:5px;padding:9px 12px}
+.ref-tip{margin:12px 0 0;background:#fff8ed;color:#87500a;border-color:#eba43e}
+.ref-card .gloss-table{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;text-align:left;font-size:13px}
+.ref-card .gloss-table th,.ref-card .gloss-table td{padding:10px 11px;line-height:1.65;vertical-align:top;white-space:normal;overflow-wrap:anywhere;font-size:13px;border:0;border-bottom:1px solid #e6edf4;color:#31445d;background:transparent;text-align:left}
+.ref-card .gloss-table th{background:#f3f6fa;color:#465c79;font-size:12px;font-weight:600}
+.ref-card .gloss-table th:first-child{width:24%}.ref-card .gloss-table th:nth-child(2){width:20%}
+.ref-card .gloss-table td:first-child b{color:#112844;font-weight:600}.ref-card small{display:block;font-size:11px;color:#536f95;line-height:1.5;margin-top:3px;font-family:ui-monospace,Consolas,monospace}
+.ref-card code{font:600 12px/1.6 ui-monospace,Consolas,monospace;white-space:normal;overflow-wrap:anywhere;color:#1954a7;padding:1px 4px;border-radius:3px;background:#eff5ff}
+.ref-card .legacy{display:inline-block;color:#756049;background:#f6f2ec;border-radius:3px;font-size:11px;padding:1px 5px;margin-top:4px}
+@media(max-width:620px){.ref-card .gloss-table,.ref-card .gloss-table tbody,.ref-card .gloss-table tr,.ref-card .gloss-table td{display:block;width:auto}.ref-card .gloss-table thead{display:none}.ref-card .gloss-table tr{border-bottom:1px solid #dfe6ef;padding:10px 0}.ref-card .gloss-table td{border:none;padding:3px 0}.ref-card .gloss-table td:nth-child(2){font-size:12px;color:#536f95}.ref-card .gloss-table td:nth-child(2)::before{content:'国内类比　'}.ref-card .gloss-table td small{display:inline;margin-left:7px}}
+
+
+#field-guide{scroll-margin-top:16px}#field-guide .glossary-body{padding:14px 18px 18px}#field-guide .gloss-table{min-width:0;width:100%}#field-guide .ref-card{scroll-margin-top:15px}#field-guide h3{font-size:15px}#field-guide .ref-intro{font-size:13px}#field-guide .ref-card:last-child{margin:0}
+@media print{#field-guide .ref-card{overflow:visible;break-inside:auto}#field-guide tr{break-inside:avoid}#field-guide .gloss-table td,#field-guide .gloss-table th{font-size:11px;padding:6px}#field-guide .gloss-table thead{display:table-header-group}}
+@media (min-width:991px) and (max-height:850px){.toc-scroll .toc-link{padding-top:6px;padding-bottom:6px}}@media print{#field-guide{break-inside:auto}#field-guide .btn{display:none}}
+</style>
+</head>
+<body>
+  <div class="doc-shell">
+    <aside class="doc-sidebar" aria-label="文档目录">
+      <div class="toc-brand"><span class="brand-mark"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 3h10l4 4v14H5V3Z" stroke="currentColor" stroke-width="1.8"/><path d="M14 3v5h5M8 12h8M8 16h8" stroke="currentColor" stroke-width="1.8"/></svg></span>文档目录 <span style="margin-left:auto;color:#98a2b3;font-size:11px">v2.5</span></div>
+      <nav class="toc-scroll">
+        <div class="toc-label">评审导航</div>
+        <a class="toc-link active" href="#hero">文档概览</a>
+        <a class="toc-link" href="#upgrade">0. 背景与验证范围</a>
+        <a class="toc-link" href="#scope">1. 需求背景与范围边界</a><a class="toc-link sub" href="#monitor">1.1 菜单与漏单监控</a><a class="toc-link sub" href="#reports">1.2 发票报表</a>
+        <a class="toc-link" href="#flow">2. 端到端业务流程图</a>
+        <a class="toc-link sub" href="#flow-detail">2.1 六步操作与系统判断</a>
+        <a class="toc-link" href="#rules">3. 核心业务规则 R1–R8</a>
+        <a class="toc-link" href="#mapping">4. 研发取数与 XML 映射</a>
+        <a class="toc-link sub" href="#orchestration">中台接口编排</a><a class="toc-link sub" href="#gate">逐包验票与发运判断</a>
+        <a class="toc-link sub" href="#return-map">退票反向映射</a>
+        <a class="toc-link" href="#payloads">5. 接口与生产报文示例</a>
+        <a class="toc-link" href="#acceptance">6. 核心验收用例清单</a><a class="toc-link sub" href="#release">分店切换与回退</a><a class="toc-link" href="#field-guide">附录 · 字段释义</a><a class="toc-link sub" href="#gl-company">主体与发票账号</a><a class="toc-link sub" href="#gl-tax">税种管理及电商常用值</a><a class="toc-link sub" href="#gl-xml">XML 与 DANFE</a>
+      </nav>
+      <div class="toc-foot"><a class="toc-cta" href="index.html">打开交互原型 ↗</a></div>
+    </aside>
+    <main class="doc-main">
+      <div class="mobile-toc"><strong>PRD 目录</strong><select id="mobile-nav" aria-label="跳转章节"><option value="#hero">文档概览</option><option value="#upgrade">0. 方案升级与实测闭环</option><option value="#scope">1. 一期范围边界</option><option value="#reports">1.2 发票报表</option><option value="#flow">2. 端到端业务流程</option><option value="#rules">3. 核心业务规则</option><option value="#mapping">4. 研发取数与 XML 映射</option><option value="#payloads">5. 接口与生产报文</option><option value="#acceptance">6. 核心验收用例</option><option value="#gl-company">附录 · 主体与账号</option><option value="#gl-tax">附录 · 税种管理</option><option value="#gl-xml">附录 · XML 与 DANFE</option></select></div>
+      <div class="wrap">
+        <header class="hero section-anchor" id="hero">
+          <div class="hero-top"><div class="hero-copy"><h1>TikTok Shop 巴西自动开票</h1><p class="sub">产品需求与接口方案 · 自研税务中台 <code>yh-brazil-tax-api</code>直连巴西税局 SEFAZ 4.00</p></div><div class="top-actions"><a class="btn primary" href="index.html">打开交互原型 ↗</a><button class="btn" type="button" id="copy-summary">复制文档摘要</button><button class="btn" type="button" id="print-doc" aria-label="打印或导出 PDF"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7v-7Z" stroke="currentColor" stroke-width="1.8"/></svg>打印 / PDF</button></div></div>
+<div class="hero-tags"><span class="tag blue">V2.5 评审版</span><span class="tag ok">原版单笔实测 · 2026-12-10</span><span class="tag blue">新增漏单监控、逐包验票、逆向处理</span><span class="tag warn">新增流程待联调</span></div>
+          <div class="meta-grid"><div class="meta-item"><span>适用平台与规模</span><strong>TikTok Shop 巴西 · 2 个 CNPJ<br>多店合计日均约 2,000 单</strong></div><div class="meta-item"><span>底层开票通道</span><strong>直连 SEFAZ 4.00<br>Apache 2.0 开源引擎</strong></div><div class="meta-item"><span>核心范围</span><strong>包裹及明细防重 · 分包验票 · 发运复核<br>4 类法定 XML · 部分退票 · OMS 卡点</strong></div><div class="meta-item"><span>文档更新时间</span><strong>2026-12-12</strong></div></div>
+        </header>
+
+    <!-- ==================== 0 & 1：背景、实测与范围 ==================== -->
+    <section class="pane" data-pane="biz">
+      <div class="card section-anchor" id="upgrade">
+        <div class="card-head">
+<h2>0. 项目背景与原版验证范围</h2>
+<span class="tag ok">SP 州单笔授权与平台验票样本</span>
+        </div>
+        <div class="bg-box">
+<p>两个开票主体服务多家巴西 TikTok Shop 店铺，合计日均约 2,000 单。运营需要在发货截止前发现未建任务的包裹，仓库需要明确能否发货，财务需要逐票核对授权、取消与退货凭证。原文 12 月 10 日单笔实测仅证明当时该笔交易的正向路径。本次合并两版原型，沿用开票金额和 CNPJ 规则。</p>
+          <p><b>实测闭环（2026-12-10 生产验证，以下标识为演示值）：</b>使用开源 Java 库 <code>wmixvideo/nfe 5.1.16</code> 持主体 <code>AURORA FERRAMENTAS LTDA (DEMO)</code> 真实 A1 证书，直连圣保罗州 SEFAZ <b>生产环境（<code>tpAmb=1</code>）</b>为真实 TikTok 订单 <code>900000000000077890</code> 签发 <code>Série 20 / nNF 1</code>，一次返回 <b><code>cStat=100</code>（<code>nProt=100000000000001</code>）</b>；随后调 TikTok 官方接口 <code>POST /fulfillment/202502/invoice/upload</code> 上传 <code>nfeProc.xml</code>，平台校验通过（<code>need_upload_invoice = INVOICE_UPLOADED</code>）并由 TikTok 官方直接渲染出标准 <code>DANFE SIMPLIFICADO</code> 贴标。</p>
+          <p><b>业务核验</b>　单笔实单已成功开票，业务比对结果与原手工票一致，发票已重新上传至 TikTok 卖家后台。此案例作为正向流程对照样本。</p>
+        </div>
+
+        <div class="proof-bar">
+          <div class="proof-item">
+            <span>旧方案 · Focus NFe / UpSeller</span>
+            <strong>¥3,738 ~ ¥7,589 / 月</strong>
+<small>沿用原版估算，按每月 6 万张作比较，实际票数随分包和退货变化</small>
+          </div>
+          <div class="proof-item win">
+            <span>定版方案 · 自研直连 SEFAZ</span>
+            <strong>¥0 / 月 接口费</strong>
+<small>接口费口径沿用原版，未包含研发、运维及证书等成本</small>
+          </div>
+          <div class="proof-item win">
+            <span>真实生产闭环实测（2026-12-10）</span>
+            <strong>cStat=100 · TK 验票通过</strong>
+            <small><code>nProt 100000000000001</code> · 官方已出 <code>DANFE SIMPLIFICADO</code></small>
+          </div>
+        </div>
+
+<h3 class="inner-heading section-anchor" id="scope">1. 一期范围与职责</h3>
+        <div class="scope">
+          <div class="scope-box">
+<h3><span class="tag ok">一期交付范围</span></h3>
+            <ul>
+              <li><b>主体与统一 NCM</b>：兼容 14 位字母+数字 CNPJ、主体注册地址 <code>&lt;enderEmit&gt;</code>、全主体商品共用页面配置的一套 <b>NCM / 单位 / 原产地 <code>orig</code></b>；环境/容灾/偶发跳号报备下沉后端 Nacos 与运维接口，前台免配置防误操作。</li>
+              <li><b>常规/样品双模 &amp; 买家州自动识别</b>：店铺规则支持独立勾选「常规转售」「样品订单」（按 <code>is_sample_order</code> 区分）；系统自动识别买家地址州 <code>UF</code>（缺 <code>UF/IBGE</code> 先用 8 位 <code>CEP</code> 反查），命中 4 场景 CFOP（常规：同州 <code>5102</code>、跨州自然人 <code>6108</code>、跨州法人 <code>6102</code>；样品：同州 <code>5910</code>、跨州 <code>6910</code>，<code>CSOSN 400</code> 税额为 0 + <code>tPag=90</code>，0 元单价兜底 <code>R$ 0,01</code>）。</li>
+              <li><b>可配置开票金额（4 项开关 + 算术与付款块守恒）</b>：店铺规则提供 <b>开票比例（1%~100%）、扣减卖家折扣、扣减平台折扣、计入买家运费</b> 4 项配置；商品明细严格取 TikTok 平台原始 <code>line_items</code>（不随 ERP 换货/组合拆子件变化），补发单不自动开票，拆包运费归首包；<code>vUnCom</code> 保留 4 位小数守恒 + 明确 <code>&lt;pag&gt;&lt;detPag&gt;</code> 付款块（常规 <code>tPag=99, vPag=vNF</code> / 样品 <code>tPag=90, vPag=0.00</code>）。</li>
+<li><b>应开包裹对账与发货拦截。</b>锁库后自动触发，定时补漏。按店铺和平台包裹防重，二次校验商品行。分别保存税局与平台结果，按包裹判定能否预报。取消、仅退款、实物退货分开处理。</li>
+              <li><b>OMS 联动、RBAC 分权、4 类法定 XML 与双模板导出</b>：OMS 现有订单页补状态微标/异常筛选/未验票前禁预报卡点；财务管理员与运营两级分权 + 审计日志 + 3 类钉钉监控告警；页面手工即时导出 <b>9 列日度汇总</b>、<b>32 列明细台账</b>及<b>分 4 类目录的法定 XML ZIP</b>（正向/取消回执/退票/废号回执）。</li>
+            </ul>
+          </div>
+          <div class="scope-box">
+            <h3><span class="tag red">本期范围限制</span></h3>
+            <ul>
+<li>沿用平台面单，不新建排版服务。各物流渠道先核实随货凭证配置，缺少必要凭证时停止交运。后台保留财务查看入口。</li>
+              <li>一期前端仅接 TikTok Shop BR（底层库表保留 <code>platform</code> 扩展 Shopee/美客多等平台）；实测范围覆盖 SP 州，后续新增外州 CNPJ 上线前须补跑该州沙箱全流程。</li>
+              <li>不做逐 SKU 单独维护 NCM（页面全商品统一配置一套 NCM/原产地/单位；底表预留可选扩展列）。</li>
+              <li>不做定时自动导出与自动发邮箱给会计（页面手工按需即时导出 9 列汇总、32 列台账与 4 类 XML ZIP）。</li>
+              <li>不做手工开票（三方仓调拨/转移/进口采购）、不做巴西 DC-e、不做 FCP/DIFAL 复杂计税；前台不暴露 SEFAZ 环境切换、容灾切换与跳号申报表单。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+<div class="card section-anchor" id="monitor">
+<div class="card-head"><h2>1.1 菜单与漏单监控</h2><span class="tag blue">产品 · 订单运营 · 财务</span></div>
+<div class="vbody">
+<div class="menuset"><div><b>开票记录　·　默认首页</b><p>查应开包裹、处理异常、追踪原票及售后。详情保留规则快照、税局结果、平台结果和操作时间线。</p></div>
+<div><b>发票报表</b><p>仅保留“开票汇总”和“发票明细”。汇总按公司展示，展开查看店铺。趋势图支持按日、按月切换。</p></div>
+<div><b>开票设置</b><p>“发票账号”管理主体、证书、序列和税种。“店铺开票规则”管理主体绑定、订单类型与原有金额规则。运行参数由后端维护。</p></div></div>
+<h3>先确定哪些包裹应该开票</h3>
+<p>从 OMS 按店铺读取已审单并锁库的 TikTok BR 包裹，使用平台包裹 ID 关联订单及商品行。对过冷静期、等待发货且平台要求上传的包裹，按 <code>平台 + 店铺 ID + 平台包裹 ID</code> 左关联当前有效的正向开票任务。保留未匹配行。未绑定主体、样品未启用单独标原因，不能误补建。状态异常或缺平台包裹号进入数据待核，禁止按空值合并。</p>
+<p>锁库事件立即触发。建议每 5 分钟对比增量，按巴西日界复扫未结，并保留历史应开快照。对账独立于开票任务表，不能仅查已建任务。已授权、外部已传待核、旧系统待决及有原票的包裹先查证，禁止重开。取消与售后按原票关联并入工作台，即使不再待发货仍能跟进。</p>
+</div>
+<div class="table-wrap"><table><thead><tr><th style="width:16%">点击指标</th><th style="width:39%">计入条件</th><th style="width:26%">处理及移出条件</th><th>原型初始值</th></tr></thead><tbody>
+<tr><td><b>漏建开票任务</b></td><td>应自动开票且无有效任务、无归属原票、无外部待核，已过正常建单等待期。等待期建议先取一个补扫周期。</td><td>运营补建或系统补偿前实时复核。任务落库后移出漏建，仍待验票。</td><td><b>2</b> 个包裹</td></tr>
+<tr><td><b>阻塞发货</b></td><td>当前应履约，因漏建、规则、数据、签发、归档、回传或验票未通过，不能预报或交运。</td><td>通过本包校验后移出。订单取消转逆向处理，停止发货。</td><td><b>7</b> 个包裹，含漏建 2 个</td></tr>
+<tr><td><b>即将超时</b></td><td>阻塞包裹距发货截止大于 0 且 ≤ 2 小时，或待取消原票距常规取消期限大于 0 且 ≤ 4 小时。</td><td>按最近截止时间排序。到期后标已超时或逾期审核并升级处理。缺截止时间标“待补时间”。</td><td><b>4</b> 个包裹，含待取消 1 个</td></tr>
+<tr><td><b>待财务处理</b></td><td>待取消原票、逾期取消审核、仅退款待核、实退待核、待核对买方凭证及其他未结审核。</td><td>转财务仍保留，取得回执或登记有依据的处理结论后移出。单纯在途保留在“取消与售后”。</td><td><b>4</b> 个包裹</td></tr>
+</tbody></table></div>
+<div class="vbody"><p class="vnote"><b>计数验收</b>　同一包裹可命中多个指标。“待处理”取四项并集并按包裹去重，示例为 11 个。卡片按当前用户权限及已提交查询条件重算，点击切换到相应明细，再次点击取消。侧栏显示有权限的全部未结待办。默认不按今天截断。</p>
+<p><b>时间参数</b>　发货 2 小时为本版建议，取消 4 小时沿用原方案。服务端按平台承诺的发货截止时间、税局授权时间和主体时区计算，统一存储时间戳。发货截止字段以现有 OMS 对接映射为准，联调时验证实际字段、单位与时区。页面以圣保罗时间展示样例。</p>
+<h3 class="section-anchor" id="reports">1.2 发票报表　<a class="btn" href="index.html#reports">查看交互原型 ↗</a></h3>
+<p><b>开票汇总</b>　默认显示本月，每个开票主体一行，显示公司名称、CNPJ 和店铺数。点击公司名称展开或收起对应店铺，支持一次展开全部。按主体筛选时，店铺选项仅显示对应主体下的店铺。已展开店铺行不重复计入合计。</p>
+<p><b>时间切换</b>　“按日”和“按月”控制趋势图的时间粒度。点选柱形图后，汇总金额、主体行、店铺行和日度导出限定在所选日期或月份内。再次点击或清除选择恢复整个查询区间。按月查看不改变 9 列日度导出格式。</p>
+<p><b>发票明细</b>　直接打开时，按各张凭证的实际开具日期展示 32 列台账。点击汇总行“查看明细”时，按原票日期、主体和店铺限定范围，并一同列出关联的跨期退货票，显示范围提示。点击平台订单号打开票据详情。点击“返回汇总”恢复日期、筛选、趋势粒度和店铺展开状态。</p>
+<p><b>报表核对</b>　经营汇总按原正向票统计，明细保留每张独立凭证。订单按店铺与平台订单号去重，客户按稳定买家标识去重，客单价取总销售额除以客户数。无买家标识时标记待补数。服务端导出沿用筛选和主体权限。发票台账只导出归档票，月度 XML 单独选择主体、店铺及凭证月。</p></div></div>
+
+      <div class="card section-anchor" id="flow">
+        <div class="card-head">
+<h2>2. 从锁库到发货、取消与退货</h2>
+          <span class="hint">30 秒看懂正向开票、异常处理、取消退货全链路；具体接口与字段映射见第 4 章</span>
+        </div>
+
+        <div class="flow-board">
+          <!-- 分区 1：正向主流程 -->
+          <div class="lane main">
+            <div class="lane-head">
+              <div class="lane-title"><span class="lane-num">1</span>正向流程：正常下单 → 自动开票 → 贴面单发货</div>
+<span class="lane-sub">订单运营处理例外，仓库按包裹放行，财务按原票核对</span>
+            </div>
+            <div class="h-flow">
+              <div class="f-node">
+                <div class="n-top"><span class="n-step">第 1 步</span></div>
+                <strong>订单锁库准备发货</strong>
+<p>锁库后检查平台要求，记录应开包裹。独立对账任务补查漏建和跨日未结。</p>
+              </div>
+              <div class="f-node key">
+                <div class="n-top"><span class="n-step">第 2 步</span><span class="n-badge">自动触发</span></div>
+                <strong>核对防重 &amp; 算金额</strong>
+                <p>确认这个包裹没开过票；区分正常单还是样品单；看买家所在州；按店铺规则算出票面额。</p>
+              </div>
+              <div class="f-node">
+                <div class="n-top"><span class="n-step">第 3 步</span></div>
+                <strong>直连税局盖章生效</strong>
+<p>按主体与序列领号，冻结原 Key。税局确认授权才进入回传，未知时查原票。</p>
+              </div>
+              <div class="f-node">
+                <div class="n-top"><span class="n-step">第 4 步</span></div>
+                <strong>存底 &amp; 传给平台</strong>
+<p>保存授权 XML，再上传 TikTok。逐包记录受理或错误，保留批次和请求号。</p>
+              </div>
+              <div class="f-node">
+                <div class="n-top"><span class="n-step">第 5 步</span></div>
+<strong>逐包核实验票结果</strong>
+<p>匹配当前包裹和上传版本。未收到回调则补查，无法定位的包裹继续拦截。</p>
+              </div>
+              <div class="f-node done">
+                <div class="n-top"><span class="n-step">第 6 步</span></div>
+<strong>核对凭证后交运</strong>
+<p>再次确认订单有效、仓内未拦截、随货凭证齐备。财务报表独立记录已授权票据。</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 分区 2：异常流程 -->
+          <div class="lane err">
+            <div class="lane-head">
+              <div class="lane-title"><span class="lane-num">2</span>异常处理与原票核对</div>
+              <span class="lane-sub">未处理的异常单据进入「开票记录」待处理视图，按是否已授权分开处理</span>
+            </div>
+            <div class="err-grid">
+              <div class="err-card red">
+                <div class="err-head"><strong>情况 A · 还没开出票就失败</strong><span class="tag red">先修正再复检</span></div>
+                <div class="chip-row">
+                  <span class="chip">买家税号/地址不全</span>
+                  <span class="chip">邮编查不到城市</span>
+                  <span class="chip">拆合包撞旧票</span>
+                  <span class="chip">税局直接退回</span>
+                </div>
+<p class="err-act">地址、资格或数据不全时先拦截并显示原因，修正后复检。拆合包冲突转人工。已领号的任务先核实该号结果，只有确认未使用的号码进入废号复核。</p>
+              </div>
+              <div class="err-card blue">
+                <div class="err-head"><strong>情况 B · 票开了但超时 / 传平台失败</strong><span class="tag blue">只查不重开</span></div>
+                <div class="chip-row">
+                  <span class="chip">税局网络超时</span>
+                  <span class="chip">传 TikTok 网络超时</span>
+                  <span class="chip">平台漏发回调通知</span>
+                </div>
+<p class="err-act">税局超时只查原 Key。平台上传结果未知先补查，明确失败后只重传归档的原 XML。验票证据无法对应当前包裹时保持拦截。</p>
+              </div>
+              <div class="err-card amber">
+<div class="err-head"><strong>情况 C · 签发中订单取消</strong><span class="tag warn">先冻结发运</span></div>
+                <div class="chip-row">
+                  <span class="chip">税局刚开完</span>
+                  <span class="chip">平台拒收（单已取消）</span>
+                </div>
+<p class="err-act">未发起签发则关闭任务。已提交且结果未知则查原票。已授权则停止回传，复核仓库交运状态与授权时间，再进入对应财务流程。</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 分区 3：逆向流程 -->
+          <div class="lane rev">
+            <div class="lane-head">
+<div class="lane-title"><span class="lane-num">3</span>取消和售后如何处理</div>
+<span class="lane-sub">先核实授权与货物状态。订单退款、原票取消、实物退回分别留证。</span>
+            </div>
+<div class="rev25"><div class="rvbegin"><b>订单取消或发起售后</b><span>冻结对应包裹，查原票、仓库扫码和交运记录</span></div>
+<div class="rvtracks">
+<div><b>签发结果未明</b><p>保留原 Key 补查</p><strong>授权后按货物状态处理</strong></div>
+<div><b>货物仍在仓</b><p>未到常规截止，已打单则先拦截</p><strong>申请取消，等回执</strong></div>
+<div><b>超时仍未发货</b><p>留存未交运证据和审核意见</p><strong>财务核实逾期路径</strong></div>
+<div><b>已交运或仅退款</b><p>原票保留，核对退款及退件去向</p><strong>等待实退或财务结案</strong></div>
+<div><b>实物已退回</b><p>核凭证责任、实收行及可退量</p><strong>关联买方票或逐行退票</strong></div>
+</div><div class="rvend">按原票追溯处理结果　·　原票取消与退货不得重复冲减　·　未使用号码独立复核</div></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+          </div>
+        </div>
+
+        <div class="step-detail section-anchor" id="flow-detail">
+<div class="step-detail-title"><span>2.1 六步操作与系统判断</span><span class="hint">正常流程自动执行，异常按责任岗位分派</span></div>
+          <ol class="detail-list">
+            <li class="detail-item">
+              <h3><span class="detail-idx">1</span>包裹锁库后触发开票（物流预报前 · 锁定平台包裹 ID）</h3>
+              <ul>
+<li>审单和库存锁定成功后，在调用 <code>Ship Package</code> 前生成应开记录。校验状态 <code>AWAITING_SHIPMENT</code>、<code>need_upload_invoice=NEED_INVOICE</code>、<code>is_on_hold_order=false</code>。规则停用或店铺未绑定时仍保留阻塞记录。</li>
+                <li><b>防重开铁律</b>：业务唯一键 <code>biz_key = BR_{shop_id}_{plat_package_id}</code> 绑定 <b>TikTok 平台包裹 ID</b>，<b>严禁使用 ERP 系统包裹 ID</b>；系统包裹作废重建时自动继承原平台包裹发票，绝不重复开票。</li>
+              </ul>
+            </li>
+            <li class="detail-item">
+              <h3><span class="detail-idx">2</span>预检、锁号与拼装数据（区分常规销售 / 样品单）</h3>
+              <ul>
+                <li><b>主体与注册地址</b>：按绑定店铺关联发票账号（支持 14 位字母+数字 CNPJ），完整读取 <code>&lt;enderEmit&gt;</code>（UF/CEP/城市/7位 IBGE/街道/门牌/社区）；<code>infIntermed/idCadIntTran</code> 取主体和店铺对应的中介商户配置，取值依据见 4.1。</li>
+                <li><b>常规 vs 样品双税模与识州 CFOP</b>：按 TikTok <code>is_sample_order</code> 匹配店铺勾选的开票类型，并根据买家收货地址州 <code>UF</code>（缺省先用 8 位 <code>CEP</code> 补齐标准 <code>UF + 7位 IBGE</code>）+ 自然人(CPF)/法人(CNPJ) 自动命中 CFOP：<b>常规转售</b>（同州 <code>5102</code> / 跨州个人 <code>6108</code> / 跨州法人 <code>6102</code> · <code>CSOSN 102</code> · PIS/COFINS <code>99</code>）；<b>样品订单</b>（<code>Bonificação</code> · <code>5910/6910</code> · <code>CSOSN 400</code> 税额为 0 · <code>tPag=90</code>）；<code>Regime Normal</code> 同步输出 2026 <code>IBS/CBS (CST + cClassTrib)</code>。</li>
+                <li><b>买家地址、统一 NCM 与 4 项金额算式</b>：实时读取 <code>cpf/cnpj + cpf_name</code> 与收货地址（空门牌兜底 <code>S/N</code>，街道 ≤60 字符截断）；全主体商品共用页面统一 NCM/单位/原产地；<code>line_items</code> 按包裹归集、保存每个原始行 ID，仅合并 SKU、税码、单价和优惠分摊一致的明细后，按店铺「比例 + 卖家折 + 平台折 + 买家运费（原额写 <code>vFrete</code>）」算出票面价，<b>单行或样品为 0 兜底 <code>R$ 0,01</code></b>。</li>
+<li>预检后按环境、主体、票种、序列锁定 <code>br_invoice_seq</code>，递增 <code>nNF</code>，保存 <code>chNFe</code> 和任务快照后释放行锁。签名、网络请求在事务外执行。</li>
+              </ul>
+            </li>
+            <li class="detail-item">
+              <h3><span class="detail-idx">3</span>中台签名直连 SEFAZ 授权（0 第三方费用）</h3>
+              <ul>
+                <li><code>yh-oms</code> 调内部税务中台 <code>yh-brazil-tax-api</code>：先跑本地官方 XSD 校验 → 内存加载该主体加密 A1 证书做 XMLDSig 签名 → <b>强制 TLS 1.2 mTLS</b> 直连对应州税局 <code>NFeAutorizacao4</code>（同步模式 <code>indSinc=1</code>，SP 州实测 ~2.2 秒直接返回 <code>cStat=100</code> 与 15 位授权协议号 <code>nProt</code>）。</li>
+              </ul>
+            </li>
+            <li class="detail-item">
+              <h3><span class="detail-idx">4</span>合成法定 XML、5 年归档并上传 TikTok</h3>
+              <ul>
+<li>将签名 XML 与税局授权协议合成 <code>nfeProc.xml</code>，记录哈希并上传私有存储。补档复用原票。确认订单仍有效后调 <code>POST /fulfillment/202502/invoice/upload</code>，按批次关联包裹和原票 Key。</li>
+              </ul>
+            </li>
+            <li class="detail-item">
+<h3><span class="detail-idx">5</span>逐包取验票结果，补查缺失回调</h3>
+              <ul>
+<li>解析响应中的逐项错误。受理后等 <code>INVOICE_STATUS_CHANGE</code>，超过 3 分钟无有效回调则用店铺授权和平台订单号查询 <code>GET /order/202309/orders</code>。订单级成功无法区分多个包裹时暂停放行，详见 <a href="#gate">逐包判断表</a>。</li>
+              </ul>
+            </li>
+            <li class="detail-item">
+<h3><span class="detail-idx">6</span>预报、打单和交运分别复核，报表按已授权凭证入账</h3>
+              <ul>
+<li>预报前检查发票和平台状态，打印前重查取消拦截，交运前复核货物、面单与渠道所需凭证。已授权但平台回传失败的原票仍进台账，绝不能靠重新开票修复发货状态。</li>
+              </ul>
+            </li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="card section-anchor" id="rules">
+        <div class="card-head">
+          <h2>3. 核心业务规则（单一规则源 R1–R8）</h2>
+          <span class="hint">每条规则仅在此定义一次，开发与验收以本表和关联章节为准</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:175px;">规则项</th><th>规则口径</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><b>R1. 触发节点、防重与 ERP 特殊单边界</b></td>
+<td><b>触发与监控。</b>按 1.1 节生成应开清单，启用对应订单类型且预检通过时自动建任务。多次触发共用同一防重键。缺规则、未启用和外部待核单独标记，禁止静默排除。<br>
+                <b>唯一防重约束</b>：按 <code>(平台 + 店铺 ID + 平台包裹 ID)</code> 约束<b>最多存在 1 张有效正向票</b>（严禁使用可重建的 ERP 系统包裹 ID）；发号前按 <code>order_line_item_id</code> 二次核对，拆合包/换包裹号若同批货已关联有效票或待决任务，硬拦截转人工。<br>
+                <b>ERP 特殊订单边界</b>：① 商品明细 <code>&lt;prod&gt;</code> 严格取 <b>TikTok 平台原始 <code>line_items</code></b>，保留组合关系。实发与平台商品不一致时转人工核对；② 手工创建的<b>补发单/线下单</b>（无 <code>NEED_INVOICE</code>）转人工核对凭证后才可发出；③ 一单拆多包且开启「计入买家运费」时，订单级 <code>shipping_fee</code> 全部计入<b>首包发票</b>（其余包 <code>vFrete=0.00</code>）。</td>
+              </tr>
+              <tr>
+                <td><b>R2. 主体、14位CNPJ与统一NCM</b></td>
+                <td>兼容巴西 2026-07-01 启用的<b>14 位字母+数字混合 CNPJ</b>（<code>VARCHAR(18)</code>）；必填完整注册地址 <code>&lt;enderEmit&gt;</code>；A1 证书与密码 AES-GCM 加密存库、中台按 <code>cert_version</code> 多实例热重载 <code>KeyStore</code>（强校验证书 CNPJ == 主体 CNPJ）。<b>商品 NCM / 计量单位 / 原产地 <code>orig</code> 在页面统一配置，全主体商品共用一套</b>（底表预留可选 SKU 覆盖列，风险提示：不同类目共用 NCM 面对巴西 <code>DIMP</code> 月报交叉比对须经财务/会计书面知情确认）。</td>
+              </tr>
+              <tr>
+                <td><b>R3. 双开票类型、买家州识州与退票税码</b></td>
+                <td>店铺规则独立勾选开启<b>「常规转售」</b>与<b>「样品订单」</b>（按 <code>is_sample_order</code> 匹配）。系统自动解析买家收货州 <code>UF</code>（缺 <code>UF/IBGE</code> 先查本地 5,570 城 IBGE 表 + <code>br_cep_cache</code>，未命中走 ViaCEP/BrasilAPI 双源降级并回写缓存；门牌空兜底 <code>S/N</code>），自动命中 4 场景 CFOP：<br>
+                • <b>常规转售</b>：同州自然人/法人 <code>5102</code>、跨州自然人 <code>6108</code>、跨州法人 <code>6102</code>，<code>CSOSN 102</code>，PIS/COFINS <code>CST 99 (0%)</code>；<br>
+                • <b>样品订单</b>：<code>Bonificação - Sem finalidade de Revenda</code>，同州 <code>5910</code>、跨州 <code>6910</code>，<code>CSOSN 400</code>（税额恒为 0）；<br>
+                • <b>退货入库票（<code>Devolução</code>）CSOSN</b>：主体税种管理提供可配项（默认<b>沿用原票</b>，可选 <b><code>900</code></b>），按巴西会计口径切换无需改代码；<br>
+                • <b>2026 IBS/CBS</b>：扩展 <code>CST + cClassTrib</code>，<code>Regime Normal</code> 必填，<code>Simples Nacional</code> 留空不计算。</td>
+              </tr>
+              <tr>
+                <td><b>R4. 开票金额 4 项配置、4 位精度守恒与付款块</b></td>
+                <td>店铺规则配置 4 项参数（修改仅向后生效，已提交单锁定规则快照）：<b>① 开票比例（1%~100%）、② 扣减卖家折扣、③ 扣减平台折扣、④ 计入买家运费</b>。<br>
+                <b>多 SKU 折扣与算术守恒</b>：优先取 TikTok 行级折扣，若存在整单级优惠券按原价占比分摊并<b>末行补差</b>；单价 <code>vUnCom</code> 保留 <b>4 位小数</b>，行额 <code>vProd = round(vUnCom × qCom, 2)</code>（<code>vDesc=0</code>，单行或样品为 0 统一兜底 <b><code>R$ 0,01</code></b> 防 SEFAZ 拒收）；开「计入运费」时实付运费原额写入 <code>vFrete</code>（不打折），确保 <code>vNF = ΣvProd + vFrete</code> 严格守恒（防 <code>cStat=629/610</code>）。<br>
+                <b>付款块 <code>&lt;pag&gt;&lt;detPag&gt;</code> 口径</b>：常规销售单固定 <code>indPag=0</code>（即期）、<code>tPag=99</code>（Outros 平台代收）、<code>vPag = vNF</code>（已实测 SP SEFAZ 生产通过）；样品订单固定 <code>tPag=90</code>（Sem Pagamento）且不传 <code>vPag</code>（或 <code>0.00</code>，防 <code>cStat=866/902</code>）。</td>
+              </tr>
+              <tr>
+<td><b>R5. 分开记录税局与平台结果，统一发运判断</b></td>
+<td><b>税局。</b>待签发、签发中、已授权、明确拒绝、待核对、已取消。签发超时锁定原 <code>chNFe</code> 查 <code>NFeConsultaProtocolo4</code>。未知结果不重领号，已授权不重签。<br>
+<b>平台。</b>未上传、上传待核实、待验票、验票通过、确认失败、无需上传。只重传确认失败的原 XML，记录新批次。若已取消立即冻结发运，停止后续上传。<br>
+<b>发货。</b>订单取消或票已取消优先阻断。订单、包裹、明细及原票归属均要匹配。外部已传先核验并补档，平台免上传仍检查业务要求。异常转到责任岗位。<br>
+<b>凭证。</b>按发运渠道配置确认 <code>SHIPPING_LABEL</code> 是否含所需信息。需要单独发票标时调取 <code>INVOICE_LABEL</code>。电子交付需留依据，凭证不齐禁止交运。</td>
+              </tr>
+              <tr>
+<td><b>R6. 号码管理、取消与逐行退货</b></td>
+<td><b>号码。</b>取号前做资料和业务预检，取号后校验完整 XML。按主体与序列巡检断号，先查明是否授权。只有确定未使用的号码才提交财务复核，按原定时限申报并留存 <code>procInutNFe.xml</code>。禁止把取消票或待查号码加入废号区间。<br>
+<b>取消。</b>按税局授权时间计算窗口。先冻结预报、重打和仓库交运，实时查 TikTok、WMS 扫码与承运交接。已打单须拦截原面单并人工确认。货未流转且仍在常规窗口内，填至少 15 字符的葡语原因并提交 <code>110111</code>。收到有效取消回执才更新状态。状态不明或提交超时，维持冻结并查结果。逾期未发转财务，已交运禁止直接取消。<br>
+<b>实退。</b>拒收在途等待入库，丢件和仅退款分别收集证据。入库凭证确认后，财务先核实谁应开具。对方开具则关联凭证，由我方开具时按原票行处理。可退量取原行数量减已退和处理中数量，再与该次未处理实收数量取小值。同一事务锁定原行及本次退货明细，超时保留占用，明确失败才释放。原票、退货票独立存档，退货票不上传 TikTok。</td>
+              </tr>
+              <tr>
+                <td><b>R7. 4 类法定 XML 打包与双模板手工导出报表</b></td>
+                <td><b>按月导出 XML ZIP（4 类完整法定回执）</b>：分 4 个子目录打包当月凭证交巴西会计报税（避免已取消原票重复计税）：<code>01_授权正向票(nfeProc)</code>、<code>02_取消回执(procEventoNFe)</code>、<code>03_退货入库票(Devolucao)</code>、<code>04_跳号废号回执(procInutNFe)</code>。<br>
+<b>双模板手工导出。</b>按发票主体当地时间划日，金额使用 NF-e 票面 BRL。经营汇总归原开票日，台账按各票实际开具日，取消回执按事件发生月进 ZIP。跨月调整记录原期间、凭证期间及差额，已关账期间保留原快照。<br>
+                • <b>模板 1 · 9 列日度经营汇总</b>（<code>日期,总订单量,总销售额,有效订单量,有效销售额,取消订单量,取消订单销售额,客户数,客单价</code>）：一个店铺内按平台订单号去重。取已授权正向票，扣除成功取消和退货金额。整单所有包裹均完全冲回才扣订单量；<b>部分退票</b>仅将退票面额从有效销售额移入取消订单销售额（不扣订单量），恒等 <code>总销售额 = 有效销售额 + 取消订单销售额</code>；<br>
+                • <b>模板 2 · 32 列发票明细台账</b>（1:1 对齐 <code>56主体发票.xlsx</code>）：原正向票与每张退票各占独立行，44 位 Key、18 位订单号、CNPJ 与邮编强制文本格式防失真。</td>
+              </tr>
+              <tr>
+                <td><b>R8. OMS 现有页面联动、RBAC 分权、审计与钉钉告警</b></td>
+<td><b>OMS。</b>订单和包裹页展示开票进度、阻塞原因与责任岗位。点击跳转当前包裹。自动、手工、批量预报、取面单、重打和仓库直调均按 4.2 节执行同一判断。<br>
+                • <b>两级角色权限（RBAC）</b>：<b>财务管理员</b>拥有主体、A1 证书、税模/比例、取消/退票与全量导出权限；<b>订单/客服运营</b>可查看、补建、复检、查原票及重传原 XML，禁止改证书、税模和比例，禁止取消原票或开具退货票。<br>
+                • <b>操作审计与 3 类钉钉告警</b>：换证、改比例/税模、取消/退票全量记入 <code>br_invoice_audit_log</code>（账号抽屉「操作日志」Tab 与详情时间线可查）；由后端独立监控任务向 Nacos 配置的财务/运营钉钉群推送 3 类告警（不在采集/开票接口层硬编码）：① A1 证书剩 30/15/7/1 天；② 10 分钟连续失败 ≥10 单或 SEFAZ 异常；③ 待取消原票距截止 ≤4h 未处理。四项页面指标另按 1.1 节归集，重复告警按主体、包裹、原因去重，记录首次、最近和恢复时间。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== 4：研发取数与直连架构 ==================== -->
+    <section class="pane section-anchor" id="mapping" data-pane="dev">
+      <div class="alert">
+<strong>原版实测记录与本次研发约束</strong>
+        <ul>
+          <li><b>独立中台子模块隔离（JDK 11+ 与 SLF4J 冲突避坑）</b>：在 <code>yh-service-center</code> 新增独立子模块 <code>yh-brazil-tax-api</code>（端口 <code>7016</code>），Maven 引入 <code>com.github.wmixvideo:nfe</code>（5.1.x，Apache 2.0，已弃用 Axis2），<b>该子模块单独用 JDK 11/17 启动</b>；若继承父 Boot 2.6.3 须 <code>&lt;exclusion&gt;</code> 排除 <code>slf4j-api:2.0.20</code> 冲突；<b>不自研 100×150 热敏标</b>（A4 DANFE 仅按需辅助查看）。</li>
+          <li><b>强制 TLS 1.2 与 SP 州边界</b>：实测 SP 州 SEFAZ 端点开启 TLS 1.3 会直接断开握手，必须显式固定 <b><code>TLSv1.2</code></b> 并配 ICP-Brasil 信任链；当前实测仅覆盖 SP 州，若新增外州（如 PR/SC/MG）主体上线前须补跑该州沙箱（核实 <code>indSinc</code> / SVRS 路由 / 取消时窗）。</li>
+<li>按平台包裹 ID 和原订单行防重。ERP 重建包裹时按原映射继承，换货、组合关系变化和拆合包冲突先核实实际货物。</li>
+<li>取号前预检基础数据和字段约束。取号、冻结 Key 和保存快照在同一事务完成，释放锁后做完整 XML 校验与签名。断号自动发现，明确未使用并经复核后申报。</li>
+          <li><b>CEP → 7 位 IBGE 城市码落地策略</b>：预置巴西 5,570 城 IBGE 基础表 + <code>br_cep_cache</code> 本地缓存表（命中直接读 → 未命中走 ViaCEP / BrasilAPI 双源降级并永久落库缓存 → 均失败才入人工异常），禁止高并发裸调第三方免费接口。</li>
+          <li><b>多实例 A1 证书热重载</b>：中台缓存 <code>KeyStore</code> 必须以 <code>(cnpj + cert_version)</code> 为键，换证时递增版本号并强校验证书 CNPJ == 主体 CNPJ，避免多节点脏缓存。</li>
+          <li><b>兼容 2026 字母数字 CNPJ &amp; 多平台扩展</b>：所有表 <code>cnpj</code> 字段用 <code>VARCHAR(18)</code>；规则表与记录表均保留 <code>platform</code> 字段（一期 <code>TIKTOK</code>）。</li>
+          <li><code>order_db.order_user_info</code> 省/市/区/门牌在 5,645 笔巴西单中 <b>100% 为空</b>，且历史表缺 <code>cpf_name</code> 与 <code>channel_entity_national_registry_id</code>，开票前须调 <code>GET /order/202309/orders</code> 实时补齐或落库。</li>
+<li>收货地址取自订单实际 <code>recipient_address</code>。各站点保留原行，按验证通过的街道、门牌、社区映射解析。仓库地址示例不可直接套用到买家。CEP 与州冲突、关键字段脱敏或缺失转人工。</li>
+<li>按 4.2.1 关联平台订单、包裹与商品原始行。每次补查只更新匹配的当前包裹，处理平台重复通知和旧版本回调。</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>4.1 ERP 字段与 SEFAZ NF-e 4.00 XML 映射表</h2>
+          <span class="hint">基于 6,306 笔真实巴西单库表实测 + 2026-12-10 生产开票实测</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>SEFAZ XML 节点 / 用途</th><th>ERP 来源表与路径</th><th>处理规则</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><code>infIntermed/CNPJ</code><br><code>infIntermed/idCadIntTran</code></td>
+                <td><code>order.channel_entity_national_registry_id</code>（实测 <code>33.333.330/0001-13</code>）<br><code>idCadIntTran</code> 读取店铺已核对的中介商户标识</td>
+<td>平台主体登记号按原字段读取。中介商户标识按店铺与平台资料核对，原报文中 <code>TIKTOK_SHOP</code> 仅作该笔样例。任务去重始终使用平台店铺 ID，严禁混用。</td>
+              </tr>
+              <tr>
+                <td><code>emit/CNPJ</code>、<code>emit/IE</code><br><code>emit/enderEmit</code>（6字段）</td>
+                <td><b>新建</b>：<code>br_invoice_account</code>（主体表）</td>
+                <td>CNPJ <code>VARCHAR(18)</code> 兼容 14 位字母数字；直连 SEFAZ <b>必传完整 <code>&lt;enderEmit&gt;</code></b>（UF/CEP/xMun/7位cMun/xLgr/nro/xBairro）。</td>
+              </tr>
+              <tr>
+                <td><code>ide/serie</code>、<code>ide/nNF</code><br>44 位 <code>Id="NFe{chNFe}"</code></td>
+                <td><b>新建</b>：<code>br_invoice_seq</code>（分布式锁发号表）</td>
+                <td>按 <code>(cnpj, env, mod, serie)</code> 行锁递增发号并预存 44 位 <code>chNFe</code>（实测切自研启新 <code>Serie=20</code> 与 UpSeller <code>6/11</code> 完全隔离）。</td>
+              </tr>
+              <tr>
+                <td>任务触发与样品单判定</td>
+                <td><code>GET /order/202309/orders</code>（<code>yh-tiktok-api</code>）<br><code>status</code> + <code>need_upload_invoice</code> + <code>is_on_hold_order</code> + <code>is_sample_order</code></td>
+                <td>锁库后预报前触发，按 <code>(平台+店铺+package_id)</code> 约束最多 1 张有效正向票 + <code>line_item_id</code> 二次防重；<code>is_sample_order=true</code> 路由样品税模。</td>
+              </tr>
+              <tr>
+                <td><code>dest/CPF</code>、<code>dest/xNome</code><br><code>dest/enderDest</code></td>
+                <td>实时接口 <code>cpf</code> + <b><code>cpf_name</code>（法定全名）</b><br><code>recipient_address.address_detail</code> / <code>address_line1</code> / <code>postal_code</code></td>
+<td>保留原始收货地址，按当前授权返回样本核验 <code>address_detail</code> 与各 <code>address_line</code> 的具体含义后映射。校验 CPF、街道和门牌，按 CEP 核对 UF 与 7 位 IBGE。不能唯一确定时先补资料。</td>
+              </tr>
+              <tr>
+                <td>商品行、统一 NCM 与 4 场景 CFOP</td>
+                <td><code>line_items</code> + 主体统一 NCM/单位/原产地 + 双税模</td>
+                <td>按 4.2.1 归集同包裹下属性一致的原始行；按 <code>dest.UF vs emit.UF</code> + 自然人/法人自动路由 <code>5102/6108/6102</code>（常规）与 <code>5910/6910</code>（样品）；实测 TikTok <code>Get Product(202309)</code> 不返回 NCM，故由页面统一配置。</td>
+              </tr>
+              <tr>
+                <td>开票单价、总额与运费</td>
+                <td><code>original_price</code> / <code>seller_discount</code> / <code>platform_discount</code> / <code>shipping_fee</code> + 店铺 4 项金额配置</td>
+                <td>优先取行级折扣、整单券按原价占比分摊并末行补差；<code>vUnCom</code> 保留 <b>4 位小数</b>、<code>vProd=round(vUnCom×qCom,2)</code>（单行/样品 0 元兜底 <code>R$ 0,01</code>）；开「计入运费」时原额写 <code>vFrete</code>（拆包全归首包）；全量留存快照。</td>
+              </tr>
+              <tr>
+                <td><code>pag/detPag</code><br>（付款方式与金额块）</td>
+                <td>按订单类型（常规转售 vs 样品订单）自动生成</td>
+                <td><b>常规销售单</b>：固定 <code>indPag=0</code>、<code>tPag=99</code>（Outros 平台代收）、<code>vPag = vNF</code>；<b>样品订单</b>：固定 <code>tPag=90</code>（Sem Pagamento）且不传 <code>vPag</code>（或 <code>0.00</code>），杜绝 <code>cStat=866/902</code> 拒签。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card section-anchor" id="orchestration">
+        <div class="card-head">
+          <h2>4.2 中台 <code>yh-brazil-tax-api</code> 与 SEFAZ / TikTok 接口编排</h2>
+          <span class="hint">2026-12-10 生产订单 <code>900000000000077890</code> 已完成 SP SEFAZ <code>cStat=100</code> + TikTok 上传 <code>INVOICE_UPLOADED</code> 实测闭环</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>步骤</th><th>内部中台 / 外部官方接口</th><th>关键动作与实测状态</th></tr></thead>
+            <tbody>
+              <tr><td>1. 主体资质自检</td><td>中台 <code>POST /brazil-tax/nfe/check-account</code><br>→ SEFAZ <code>NFeStatusServico4</code> + <code>CadConsultaCadastro4</code></td><td>校验 A1 证书、TLS 1.2 连通（<code>cStat=107</code>）及 <code>indCredNFe=1</code>，自动反填地址/税制 <span class="tag ok">实测通过</span></td></tr>
+<tr><td>2. 订单取数</td><td><code>GET /order/202309/orders</code></td><td>用店铺授权和 <code>ids</code> 获取平台订单、包裹、商品行、地址、发票要求及样品标识。关联方式见 4.2.1。</td></tr>
+              <tr><td>3. 同步直连开票</td><td>中台 <code>POST /brazil-tax/nfe/issue</code><br>→ SEFAZ <code>NFeAutorizacao4 (indSinc=1)</code></td><td>XSD 校验 + A1 签名 + TLS 1.2 提交，~2.2s 返回 <code>cStat=100</code>、15 位 <code>nProt</code> 与合法 <code>nfeProc.xml</code> <span class="tag ok">实测通过</span></td></tr>
+              <tr><td>4. 超时补偿查票</td><td>中台 <code>GET /brazil-tax/nfe/query?chNFe=…</code><br>→ SEFAZ <code>NFeConsultaProtocolo4</code></td><td>XXL-Job 定时按原 44 位 <code>chNFe</code> 核实税局状态，严禁换号重开 <span class="tag ok">实测通过</span></td></tr>
+<tr><td>5. 归档与上传</td><td>私有 OSS 和 <code>POST /fulfillment/202502/invoice/upload</code></td><td>按原票归档 <code>nfeProc.xml</code> 和 SHA256。逐包记上传批次，解析顶层及明细错误。遇取消终止上传，按 R6 核对。</td></tr>
+<tr><td>6. 验票与放行</td><td><code>INVOICE_STATUS_CHANGE</code> 回调及订单接口补查</td><td>回调验签去重，超过 3 分钟无结果补查。仅当本包有验票依据且无拦截才允许 <code>Ship Package</code>。按渠道获取 <code>GetPackageShippingDocument</code> 并复核后交运。</td></tr>
+<tr><td>7. 取消或实退</td><td>TikTok、WMS 和税局原票查询<br><code>POST /brazil-tax/nfe/cancel</code> 或退货开票</td><td>按 R6 对照授权时点与交运事实。提交取消事件前互斥冻结交运，按回执结案。逾期交财务，已交运禁止直接取消。只有核实实退及凭证责任后方可开退货入库票。</td></tr>
+              <tr><td>8. 断号巡检 &amp; 废号</td><td>断号巡检池 → 中台 <code>POST /brazil-tax/nfe/inutilizar</code><br>→ SEFAZ <code>NFeInutilizacao4</code></td><td>自动巡检，责任人核实未使用并复核后按原时限报备废号区间（返回 <code>cStat=102</code>）并落库留存 <code>procInutNFe.xml</code>。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+<div class="card section-anchor" id="gate"><div class="card-head"><h2>4.2.1 逐包验票与发运判断</h2><span class="tag blue">研发 · 测试</span></div>
+<div class="vbody"><p><b>订单到包裹。</b>在 <code>GET /order/202309/orders</code> 用店铺授权与 <code>ids</code> 查找 <code>data.orders[].id</code>，读取 <code>packages[].id</code>。同一订单下，按 <code>line_items[].package_id</code> 关联包裹，保留 <code>line_items[].id</code>、<code>sku_id</code> 和原行金额。平台按件拆行时，按唯一行 ID 去重计数。行未分包、换包或多个包裹争用同一行时暂停签发。</p>
+<p><b>包裹到上传。</b>用店铺对应 <code>shop_cipher</code> 调 <code>POST /fulfillment/202502/invoice/upload</code>。每项填 <code>invoices[].package_id</code>、关联的 <code>order_ids[]</code>、<code>file_type=XML</code> 和 <code>file</code>。文件取该包授权归档 XML 的 Base64。禁止跨店铺混传。ERP 合箱沿用各平台包裹的发票关系，不因合箱合并原票。平台确为一包多单时按平台关系保存完整订单集合，上线前以真实样本验证。</p></div>
+<div class="table-wrap"><table><thead><tr><th>观察结果</th><th>系统处理</th><th>是否允许预报</th></tr></thead><tbody>
+<tr><td>签发超时或授权后归档失败</td><td>前者按原 Key 补查，后者补存原始 XML 并核验哈希。即使重复收到锁库事件，也不再领号。</td><td>暂停</td></tr>
+<tr><td>上传无响应，或顶层 <code>code ≠ 0</code></td><td>保存批次、平台请求号、摘要与原因。按失败性质补查或修正，结果不明时不盲目重传。</td><td>本批未核实包裹暂停</td></tr>
+<tr><td><code>code = 0</code> 且 <code>data.errors[]</code> 非空</td><td>用 <code>detail.package_id</code> 匹配当前店铺和批次，并用 <code>detail.order_ids[]</code> 复核归属。示例 <code>10007014</code> 先查原上传。无错误项的包裹进入待验票。错误无法定位时保留待核清单。</td><td>逐包等待证据</td></tr>
+<tr><td>有效回调或超时补查</td><td>对 <code>INVOICE_STATUS_CHANGE</code> 校验签名、去重，匹配店铺、订单、平台包裹及本次上传记录。无有效回调 3 分钟后补查 <code>data.orders[].need_upload_invoice</code>。只有可以证明当次包裹已验票时才确认成功。</td><td>通过的包裹逐个放行</td></tr>
+<tr><td>外部已传、无需上传或缺字段</td><td><code>INVOICE_UPLOADED</code> 先查归属、补档，禁止重开。<code>NO_NEED</code> 仍核实应备凭证。缺失、过期、未知状态及无法定位多包时触发补查并保留人工入口。</td><td>证据完整才通过</td></tr>
+<tr><td>取消、已交运、旧成功回调晚到</td><td>取消优先于成功回调。用任务版本与交运状态做条件更新，终态不倒退。已交运走售后流程。</td><td>禁止重新放行</td></tr></tbody></table></div>
+<div class="vbody"><p class="vnote"><b>同批两包示例</b>　A 和 B 同时上传，返回顶层成功，只有 A 出现在错误数组。A 显示“上传待核实”，B 显示“待验票”。B 回调成功时只放行 B。A 核实失败后重传原 XML，原票 Key 不变。可在原型中打开“查上传结果”复现。</p>
+<p><b>事件与补查约定</b>　原稿中的事件 36 和 <code>SUCCESS</code> 保留为待核对的对接约定。使用当前授权应用的回调样本验证事件编码与字段。上传批次为系统内部关联信息。回调无法唯一对应本次提交时继续补查。补查按店铺限速、退避并设置人工接管时限，记录每次证据。</p>
+<p><b>两个主体独立运行</b>　按店铺冻结开票主体、规则版本、证书版本、原始行和渠道。关联键约束单包只存在一条有效或待决正向任务。任务提交与待发送事件同事务保存，消费端按业务键去重。故障主体暂停新签发，另一主体继续，原任务查票、归档及回调照常运行。审计记录操作者、触发入口、前后状态和脱敏请求号。</p></div></div>
+
+      <div class="card section-anchor" id="return-map">
+        <div class="card-head">
+          <h2>4.3 退票（NF-e de Devolução）反向 XML 字段映射</h2>
+          <span class="hint">其余买家 CPF、地址、商品明细与原开票单价直接复用原正向票快照，0 人工手填</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>SEFAZ XML 字段</th><th>原正向销售票</th><th>退票（Devolução）取值</th><th>说明</th></tr></thead>
+            <tbody>
+<tr><td><code>biz_key</code></td><td><code>BR_{shop_id}_{plat_package_id}</code></td><td>原票 Key + 退货业务单号 + 退货批次</td><td>按原票行与退货行锁定数量。同一批提交重用任务，仅新批次分配新号和新 Key。</td></tr>
+              <tr><td><code>ide/tpNF</code></td><td><code>1</code>（销售出库 Saída）</td><td><b><code>0</code>（退货入库 Entrada）</b></td><td>表示商品退回卖家入库。</td></tr>
+              <tr><td><code>ide/finNFe</code></td><td><code>1</code>（正常 Normal）</td><td><b><code>4</code>（退货冲红 Devolução）</b></td><td>SEFAZ 退票法定标识。</td></tr>
+              <tr><td><code>ide/natOp</code></td><td><code>VENDA DE MERCADORIA</code></td><td><b><code>Devolucao de venda de mercadoria</code></b></td><td>交易性质改为销售退货。</td></tr>
+              <tr><td><code>ide/NFref/refNFe</code></td><td>不传</td><td><b>原票 44 位 <code>chNFe</code></b></td><td>SEFAZ 强校验，必须关联原正向票 Access Key。</td></tr>
+              <tr><td><code>det/prod/CFOP</code></td><td>同州 <code>5102</code> / 跨州 <code>6102</code></td><td><b>同州 <code>1202</code> / 跨州 <code>2202</code></b></td><td>销售 <code>5xxx/6xxx</code> 严格对称转为退货 <code>1xxx/2xxx</code>。</td></tr>
+<tr><td><code>det/prod/qCom</code></td><td>原票行数量</td><td>本次确认入库且需开票的数量</td><td>按原行锁定可退量，扣除已退和待决占用。使用原行单价与分摊金额，保证累计不超原票。</td></tr>
+              <tr><td><code>ICMS CSOSN/CST</code></td><td>原票税码（如 <code>102</code>）</td><td><b>读取主体税种可配项（默认沿用原票 / 可选 <code>900</code>）</b></td><td>会计确认后在页面切换配置即生效，无需改代码发版。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5：接口与 XML 报文示例 ==================== -->
+    <section class="pane section-anchor" id="payloads" data-pane="json">
+      <div class="card">
+        <div class="card-head">
+          <h2>5. 中台 <code>yh-brazil-tax-api</code> 请求 JSON &amp; 实测 SEFAZ 生产 <code>nfeProc.xml</code></h2>
+<span class="hint">原版报文供核对历史取值，逐包上传为新增模拟示例</span>
+        </div>
+        <div class="code-bar">
+          <div class="seg" role="group" aria-label="报文示例切换">
+            <button type="button" class="active" data-sample="simples">常规销售 · Simples</button>
+            <button type="button" data-sample="sampleOrder">样品订单 · CSOSN 400</button>
+            <button type="button" data-sample="normal">Regime Normal + IBS/CBS</button>
+            <button type="button" data-sample="devolucao">退票 · Devolução</button>
+            <button type="button" data-sample="sefazXml">实测生产 nfeProc.xml</button><button type="button" data-sample="mixed">逐包上传 · 模拟响应</button>
+          </div>
+          <button type="button" class="btn" id="copy-json">复制报文</button>
+        </div>
+        <pre id="json-box"></pre>
+      </div>
+    </section>
+
+    <!-- ==================== 6：核心验收用例清单 ==================== -->
+    <section class="pane section-anchor" id="acceptance">
+      <div class="card">
+        <div class="card-head">
+          <h2>6. 核心验收用例清单</h2>
+          <span class="hint">前置条件 → 操作或事件 → 可观察结果</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:165px;">验收场景</th><th>前置条件 → 操作 → 预期结果</th></tr></thead>
+            <tbody>
+              <tr><td><b>主体与字母数字 CNPJ</b></td><td>输入 14 位字母+数字混合 CNPJ + 匹配 A1 证书 → 校验通过，调 <code>NFeStatusServico4(107)</code> 与 <code>CadConsultaCadastro4(111)</code> 自动反填地址/税制，凭证加密存库无明文。</td></tr>
+              <tr><td><b>识州 CFOP 与 0 元样品兜底</b></td><td>① SP→SP 常规单命中 <code>5102</code>、SP→PI 自然人单命中 <code>6108</code>、跨州法人命中 <code>6102</code>；② 样品单命中 <code>CSOSN 400 / 5910·6910 / tPag=90</code>，且当样品单价或折算为 0 时自动兜底 <code>R$ 0,01</code> 返回 <code>cStat=100</code>。</td></tr>
+              <tr><td><b>金额 4 项配置、4 位守恒与付款块</b></td><td>① 订单 <code>900000000000077890</code>（10%+扣双折+不含运费）→ <code>vProd=vNF=0.96</code>、<code>tPag=99, vPag=0.96</code>；② 3 件除不尽多 SKU 订单按 4 位 <code>vUnCom</code> 与末行补差生成无 <code>629/610</code> 拒签；③ 样品单 <code>tPag=90</code> 且不传非零 <code>vPag</code>，0 元单价兜底 <code>R$ 0,01</code>。</td></tr>
+<tr><td><b>漏单与重试</b></td><td>锁库后丢失建单事件。系统仍可查到包裹。补扫和两次手工补建并发，仅一条任务。漏建数减一，阻塞数保持，验票通过后解除阻塞。</td></tr>
+<tr><td><b>监控口径</b></td><td>默认样本四项为 2、7、4、4，待处理去重后 11 个。依次筛选主体、店铺、日期和状态，点击指标逐项核对。跨日未结保留，结案后移出。</td></tr>
+              <tr><td><b>4 类 XML ZIP 与双模板手工导出</b></td><td>① 按月导出 XML ZIP 含 4 个子目录（正向/取消回执/退票/废号回执）；② 导出 9 列汇总（整退/取消扣量+额、部分退仅扣额且 <code>总销售额 = 有效 + 取消</code>）与 32 列明细台账（44 位 Key / 18 位订单号无科学计数失真）。</td></tr>
+<tr><td><b>同批部分失败</b></td><td>两个包裹共用一批次。顶层成功，错误数组只含 A。B 通过验票后只放行 B。A 先查状态，确认失败后重传同一 Key，重传前后正向票数不变。</td></tr><tr><td><b>回调与拆合包</b></td><td>模拟回调丢失、重复、签名错误、订单取消后旧成功晚到和一单拆两包。只更新证据匹配的包裹。改包后原行存在有效票或待决任务时暂停。</td></tr><tr><td><b>签发结果不明</b></td><td>签发断网保留原 Key，重复事件只查原票。授权后归档失败只补档。查询期间订单取消，查明已授权则停止回传并进入取消核实。</td></tr><tr><td><b>交运与取消并发</b></td><td>23 小时在仓、打单后未确认、已扫描出库、满 24 小时未交运分别验证。打单必须拦截确认。仓库未知暂停，交运与取消不得同时成功。已过期进入财务待办，取得有效回执后才冲减。</td></tr><tr><td><b>仅退款与拒收</b></td><td>只有退款信息时登记处理意见，不产生退货票。拒收在途先等入库。由买方开票时关联凭证并复核，禁止双方重复开具。</td></tr><tr><td><b>部分退货</b></td><td>原票第一行 2 件共 R$ 14,90，第二行 1 件 R$ 5,00。实收不足时以实收为上限。若已全部实收，先退第一行 1 件，冲减 R$ 7,45，余量 1 和 1。再并发提交同一行，最多再退一件。整退合计 R$ 19,90，原票引用一致且各票 Key 独立。</td></tr><tr><td><b>两页签报表</b></td><td>开票汇总中选择时间范围，切换按日、按月。展开公司后，旗下店铺金额之和等于公司金额。点店铺查看明细，只显示本店原票及其关联退货票。返回保留原筛选与展开状态。字段释义与研发注释仍可访问。</td></tr><tr><td><b>跨月与主体隔离</b></td><td>12 月开、次月退。经营汇总归原开票日，退货凭证归实际月。筛选第二主体后导出，文件只含该主体归档票，保留长编号。无权限用户直接请求其他主体也须拒绝。</td></tr><tr><td><b>权限与告警</b></td><td>运营可复检、补建或重传原件，无法换证、改规则或取消票据。财务操作记录审计。证书临期、连续失败和待取消临期可以去重告警并追踪恢复。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+<div class="card section-anchor" id="release"><div class="card-head"><h2>6.1 分店切换与异常回退</h2><span class="tag warn">生产前必验</span></div>
+<div class="vbody"><ol>
+<li><b>按店铺交接。</b>财务按主体和序列核对最后使用号码、待决号与原票清单。运营划定切换时间和包裹范围。旧系统已出票的只接管查询与补档，处理中先核实，确认未开才允许新系统签发。同一范围同时只有一个签发方。</li>
+<li><b>先对比，再小范围启用。</b>先只读比对应开包裹与旧工具结果，再选一个店铺逐单对照。核准设定的订单类型后按店铺放量。验收漏开、重开、跨主体取票、错误放行均为零。跨日未结清单有负责人、下一次核查时间及证据。</li>
+<li><b>按真实集中放单量压测。</b>日均 2,000 单不能代表峰值。按两个主体各自的实际锁库高峰测试，模拟税局中断 30 分钟后恢复并持续新增订单。记录最早积压、恢复耗时、签发至验票 P95/P99 和逾期包裹数。满足平台截止时间才扩大范围。</li>
+<li><b>暂停和恢复。</b>出现重复签发、主体错配、关键数据不一致或无有效凭证放行，冻结受影响范围的新签发和交运。保留原 Key 补查和回调。核对税局、TikTok 和 WMS 后按清单逐包恢复。禁止把已授权或待决包裹重新推给旧工具。</li>
+</ol><p class="vnote">本地 HTML 仅模拟业务操作和数据联动。生产回调、仓库锁、权限隔离、证书、并发及告警需要在实际系统中另行验收。本版未调整开票金额与 CNPJ 规则。</p>
+<p>接口参考　<a href="https://partner.tiktokshop.com/docv2/page/upload-invoice">TikTok 上传发票</a>　<a href="https://partner.tiktokshop.com/docv2/page/br-market-updated-api-workflow-to-support-order-invoice-and-warehouse">巴西发票与仓库流程</a></p>
+<p>SP 取消处理参考　<a href="https://legislacao.fazenda.sp.gov.br/Paginas/RC33455_2026.aspx">州税务答复 33455/2026</a>　<a href="https://portal.fazenda.sp.gov.br/servicos/nfe/Paginas/cancelamentoextemp.aspx">逾期取消办理</a>　<a href="https://legislacao.fazenda.sp.gov.br/Paginas/Portaria-SRE-80-de-2025.aspx">Portaria SRE 80/2025</a>。原型按授权后满 24 小时转人工，财务根据货物流转与适用规则区分授权后 480 小时内和更晚的逾期办理路径。系统不据此延长自动处理窗口。</p></div></div>
+    <div class="card section-anchor" id="field-guide"><div class="card-head"><h2>附录 · 开票字段释义与常用值</h2><a class="btn" href="index.html#gl-tax">查看原型字段释义 ↗</a></div><div class="glossary-body"><section class="ref-card" id="gl-company"><h3>一、开票主体与账号字段释义</h3><p class="ref-intro">对照发票账号的主体、证书和序列号。国内概念仅帮助理解，实际取值按该主体登记资料核对。</p><table class="gloss-table"><thead><tr><th>字段</th><th>对应国内概念</th><th>大白话解释与系统用法</th></tr></thead><tbody><tr><td><b>公司名称</b><small>emit/xNome</small></td><td>营业执照公司全称</td><td>填写巴西公司的法定注册全称（Razão Social）。发票用这个名称，同一主体下不同店铺的别名不影响它。</td></tr><tr><td><b>开票 CNPJ</b><small>emit/CNPJ</small></td><td>企业税号 / 信用代码</td><td>开票主体的 14 位企业登记号，如 <code>11.111.110/0001-91</code>。按文本保存，保留前导零。主体、A1 证书与店铺绑定关系须相符。</td></tr><tr><td><b>公司类型</b><small>Matriz / Filial</small></td><td>总公司 / 分公司</td><td><code>Matriz</code> 为总部，<code>Filial</code> 为分支机构。旧版常见示例为 <code>0001</code> 和 <code>0002</code>。以登记资料核对，当前表单未单列此项。</td></tr><tr><td><b>税制 CRT</b><small>emit/CRT</small></td><td>小规模或一般纳税人（类比）</td><td><code>1</code> Simples Nacional 为简易税制，<code>2</code> 为简易税制超过州限额的情形，<code>3</code> Regime Normal 为一般税制。根据主体登记确定，影响税码、税率等字段的选择。</td></tr><tr><td><b>州税号 IE</b><small>emit/IE</small></td><td>流转税开票资格号</td><td>州级 ICMS 登记号。按主体和开票州核对，保留前导零。与联邦登记号 CNPJ 分开保存。</td></tr><tr><td><b>开票州 UF 与注册地址</b><small>emit/enderEmit</small></td><td>公司注册省市街道</td><td><code>UF</code> 为开票州，<code>CEP</code> 为 8 位邮编，<code>xMun</code> 为城市，<code>cMun</code> 为 7 位 IBGE 城市码。<code>xLgr</code>、<code>nro</code>、<code>xBairro</code> 分别为街道、门牌号和社区。用 <code>CadConsultaCadastro4</code> 返回的登记资料核对。</td></tr><tr><td><b>A1 证书与密码</b><small>A1 · .pfx / .p12</small></td><td>电子 UKey / 发票章</td><td>证书用于 XML 数字签名和与 SEFAZ 双向认证。密码用于解锁私钥。核对证书主体及有效期，后端加密保存，页面和日志禁止明文回显。</td></tr><tr><td><b>序列号与下一编号</b><small>ide/serie · ide/nNF</small></td><td>发票系列与下一可用票号</td><td><code>Série</code> 区分发票序列，<code>nNF</code> 为该序列内的票号。按环境、主体、票种和序列独立递增。例：上一张为 2580，下一编号填 <code>2581</code>。切换系统先核对在途号。</td></tr></tbody></table></section><section class="ref-card" id="gl-tax"><h3>二、税种管理（公共默认配置）字段释义</h3><p class="ref-intro">同一主体下的店铺共用主体税种配置，按常规转售、样品订单分别读取。标注“旧版条件项”的字段在当前表单中未单列。下表为示例，不能直接写成所有店铺的默认值。</p><table class="gloss-table"><thead><tr><th>字段</th><th>对应国内概念</th><th>大白话解释与电商常用值</th></tr></thead><tbody><tr><td><b>默认 NCM（8位）</b><small>prod/NCM</small></td><td>商品分类码 / HS 码</td><td>前 6 位对应国际 HS 编码，后 2 位为巴西细分码。表单中的“统一 NCM”由主体维护，按文本保留 8 位，分类以会计确认结果为准。</td></tr><tr><td><b>法定计量单位</b><small>prod/uCom</small></td><td>发票计量单位</td><td>商品在票面上按什么单位计数。<code>UN</code> 表示件或个，<code>KIT</code> 表示套，<code>KG</code> 表示千克。旧版字段 <code>unidade_comercial</code>。数量和单价须使用同一单位。</td></tr><tr><td><b>商品来源（0~8）</b><small>ICMS/orig</small></td><td>商品产地/进口属性</td><td>标记货源和进口方式。<code>0</code> 巴西本土产，<code>1</code> 公司直接进口，<code>2</code> 在巴西境内购入进口商品。其他编码详见表单。旧版字段 <code>icms_origem</code>。</td></tr><tr><td><b>同州 / 跨州 CFOP</b><small>prod/CFOP</small></td><td>业务类型 + 流向码</td><td>按开票州、收货州、买家及交易类型选码。原型常规销售同州 <code>5102</code>，跨州个人 <code>6108</code>，跨州公司 <code>6102</code>。样品同州 <code>5910</code>、跨州 <code>6910</code>。退货入库示例为同州 <code>1202</code>、跨州 <code>2202</code>。</td></tr><tr><td><b>ICMS CST/CSOSN</b><small>ICMS/CST · CSOSN</small></td><td>州级增值税计税码</td><td>简易税制示例使用 3 位 CSOSN，如常规销售 <code>102</code>、样品 <code>400</code>。一般税制示例使用 2 位 CST，如 <code>00</code>。按字符串处理，<code>00</code> 不能变成 <code>0</code>。</td></tr><tr><td><b>PIS / COFINS CST</b><small>PIS/CST · COFINS/CST</small></td><td>联邦附加税计税码</td><td>两种联邦税分别配置、分别写入。旧版简易税制示例 <code>49</code> 或 <code>99</code>，一般税制示例 <code>01</code>。是否填税率取决于税码及具体场景。</td></tr><tr><td><b>CEST（7位·选填）</b><small>prod/CEST</small><span class="legacy">旧版条件项</span></td><td>代扣税特殊目录码</td><td>标记纳入相应目录的商品，如部分美妆或汽配。按商品和 ST 适用情况核实，适用时保留 7 位。与 NCM 分开。</td></tr><tr><td><b>ICMS 计税基数模式</b><small>ICMS/modBC</small><span class="legacy">旧版条件项</span></td><td>计税价格依据</td><td>描述按哪种价格计算 ICMS。旧版 Regime Normal 示例 <code>3</code> 表示实际交易金额。字段代表模式，不能将其当作金额或税率。</td></tr><tr><td><b>ICMS / PIS / COFINS 税率 %</b><small>pICMS · pPIS · pCOFINS</small><span class="legacy">旧版条件项</span></td><td>各税种税率百分比</td><td>原型示例依次为 <code>18%</code>、<code>1.65%</code>、<code>7.60%</code>。每项单独配置，以会计按主体、州和业务场景提供的参数为准。测试需区分空值和零税率。</td></tr><tr><td><b>交易性质</b><small>ide/natOp</small></td><td>业务类型说明</td><td>以葡语描述本次业务。例如常规转售使用 <code>Venda de mercadoria</code>，退货使用 <code>Devolucao de venda</code>。与同一张票的 CFOP 及业务方向相符。</td></tr><tr><td><b>退货入库票 CSOSN</b><small>devCsosn</small></td><td>退货时的州税处理码</td><td>本方需要开退货票时读取此设置。原型有“沿用原票”和 <code>900</code> 两种选项。仅对退货票生效，保留原销售票及其引用关系。</td></tr><tr><td><b>IBS / CBS 纳税类型</b><small>IBSCBS/CST</small></td><td>税务处理类型</td><td>原型在一般税制下展示的税务分类，例如 <code>000</code> 全额应税、<code>200</code> 减免税率。保留前导零，并和下方的应税场景一起校验。</td></tr><tr><td><b>应税场景</b><small>cClassTrib</small></td><td>具体交易的税收分类</td><td>说明所选 IBS / CBS 类型下具体适用哪类业务。按当前主体已确认的分类填写。测试覆盖应填却缺失、组合不匹配和不适用三种情况。</td></tr></tbody></table><div class="ref-tip"><b>Simples Nacional 速查</b>　旧版示例包括 8 位 NCM、单位 <code>UN</code>、来源 <code>1</code> 或 <code>2</code>、常规销售 CSOSN <code>102</code>、PIS 与 COFINS <code>49 / 49</code>。新版演示税模使用 <code>99 / 99</code>，跨州销售区分个人和公司。旧版下半区共五项，含 CEST、计税基数模式和三项税率，不适用时留空。</div></section><section class="ref-card" id="gl-xml"><h3>XML 与 DANFE 区别及归档规范</h3><p class="ref-intro">上传平台使用授权 XML，财务查看使用 DANFE，仓库按渠道核对面单及发票标。三者分开验收。</p><table class="gloss-table"><thead><tr><th>字段</th><th>对应国内概念</th><th>大白话解释与系统用法</th></tr></thead><tbody><tr><td><b>文件性质</b><small>nfeProc.xml</small></td><td>电子发票及授权凭证</td><td>XML 保存票面数据、签名和 SEFAZ 授权协议。取消事件、退货票、废号回执分别归档。</td></tr><tr><td><b>给谁用</b><small>Upload Invoice</small></td><td>平台验票与财务核账</td><td>用已授权的 XML 上传 TikTok。财务按主体和月份核对正向票、取消回执、退货入库票和废号回执。</td></tr><tr><td><b>系统怎么用</b><small>chNFe · nProt</small></td><td>发票识别码与授权回执号</td><td><code>chNFe</code> 是 44 位发票访问键，<code>nProt</code> 是授权协议号。按原 Key 追溯授权记录。确认上传失败时复用原 XML。</td></tr><tr><td><b>是否必须保留</b><small>XML / DANFE</small></td><td>电子归档与辅助查看</td><td>按项目留存策略将授权 XML 及回执存入私有存储，原方案要求至少 5 年。DANFE 可由 XML 重新生成，不能替代原文件。</td></tr><tr><td><b>DANFE A4</b><small>PDF</small></td><td>纸质查看件</td><td>用于财务或客服按需查看和核验票面信息。扫码可关联原电子发票。下载 PDF 不表示平台已验票。</td></tr><tr><td><b>物流面单与发票标</b><small>SHIPPING_LABEL · INVOICE_LABEL</small></td><td>快递面单与随货凭证</td><td><code>SHIPPING_LABEL</code> 用于物流发货，<code>INVOICE_LABEL</code> 用于渠道所需的发票标。交运前按渠道确认随货凭证是否齐备。</td></tr></tbody></table></section></div></div>
+</section>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    const samples = {
+mixed: `{
+  "code": 0,
+  "data": {
+    "errors": [
+      {
+        "code": 10007014,
+        "detail": {
+          "package_id": "9100000000004942201",
+          "order_ids": ["900000000000077912"]
+        }
+      }
+    ]
+  }
+}`,
+      simples: `// POST https://tax-api.example.invalid/brazil-tax/nfe/issue
+// 说明：2026-12-10 真实生产单 900000000000077890（标识及地址已替换为演示值 · 常规销售 · Simples Nacional · SP→PI · CFOP 6108）
+// 金额规则：10% 比例 + 扣卖家折扣(7.00) + 扣平台折扣(0.32) + 不计运费 → (16.90 - 7.00 - 0.32) × 10% = R$ 0,96
+{
+  "bizKey": "BR_9000000000000000002_9100000000004942146",
+  "platform": "TIKTOK",
+  "orderType": "NORMAL",
+  "tpAmb": "1",
+  "tpEmis": "1",
+  "serie": 20,
+  "nNF": 1,
+  "dhEmi": "2026-12-10T07:35:01-03:00",
+  "natOp": "VENDA DE MERCADORIA",
+  "tpNF": "1",
+  "finNFe": "1",
+  "idDest": "2",
+  "emit": {
+    "cnpj": "11111110000191",
+    "xNome": "AURORA FERRAMENTAS LTDA (DEMO)",
+    "ie": "000000000001",
+    "crt": "1",
+    "uf": "SP",
+    "cep": "01001000",
+    "cMun": "3550308",
+    "xMun": "SAO PAULO",
+    "xLgr": "RUA EXEMPLO A",
+    "nro": "93",
+    "xBairro": "BAIRRO DEMO"
+  },
+  "intermed": {
+    "indIntermed": "1",
+    "cnpj": "33333330000113",
+    "idCadIntTran": "TIKTOK_SHOP"
+  },
+  "dest": {
+    "cpf": "000*****000",
+    "xNome": "CLIENTE DEMO 01",
+    "indIEDest": "9",
+    "xBairro": "BAIRRO MODELO",
+    "xLgr": "RUA *** BAIRRO MODELO (地址脱敏)",
+    "nro": "S/N",
+    "cMun": "2211001",
+    "xMun": "TERESINA",
+    "uf": "PI",
+    "cep": "64000000"
+  },
+  "totals": {
+    "vProd": "0.96",
+    "vFrete": "0.00",
+    "vDesc": "0.00",
+    "vNF": "0.96"
+  },
+  "payment": {
+    "indPag": "0",
+    "tPag": "99",
+    "vPag": "0.96"
+  },
+  "items": [
+    {
+      "nItem": 1,
+      "cProd": "TT00000000000-1pcs",
+      "xProd": "Folha Artificial Decorativa 6pcs",
+      "ncm": "67029000",
+      "cfop": "6108",
+      "uCom": "UN",
+      "qCom": "1.0000",
+      "vUnCom": "0.9600",
+      "vProd": "0.96",
+      "orig": "0",
+      "csosn": "102",
+      "pisCst": "99",
+      "cofinsCst": "99"
+    }
+  ]
+}`,
+      sampleOrder: `// POST https://tax-api.example.invalid/brazil-tax/nfe/issue
+// 说明：TikTok 达人样品订单（is_sample_order=true），命中「样品订单税模」CSOSN 400 / CFOP 5910·6910 / tPag=90
+// 兜底规则：样品单价 = original_price × 店铺比例；若原价或折算结果为 0，统一兜底 R$ 0,01 防 SEFAZ 拒收
+{
+  "bizKey": "BR_9000000000000000002_9200000000008228356",
+  "platform": "TIKTOK",
+  "orderType": "SAMPLE",
+  "tpAmb": "1",
+  "tpEmis": "1",
+  "serie": 20,
+  "nNF": 2,
+  "dhEmi": "2026-12-10T10:35:00-03:00",
+  "natOp": "Bonificacao - Sem finalidade de Revenda",
+  "tpNF": "1",
+  "finNFe": "1",
+  "idDest": "1",
+  "tPag": "90",
+  "emit": {
+    "cnpj": "11111110000191",
+    "xNome": "AURORA FERRAMENTAS LTDA (DEMO)",
+    "ie": "000000000001",
+    "crt": "1",
+    "uf": "SP",
+    "cep": "01001000",
+    "cMun": "3550308",
+    "xMun": "SAO PAULO",
+    "xLgr": "RUA EXEMPLO A",
+    "nro": "93",
+    "xBairro": "BAIRRO DEMO"
+  },
+  "dest": {
+    "cpf": "00000000000",
+    "xNome": "CREATOR SAMPLE DEST",
+    "indIEDest": "9",
+    "xBairro": "Bela Vista",
+    "xLgr": "Avenida Paulista",
+    "nro": "1000",
+    "cMun": "3550308",
+    "xMun": "SAO PAULO",
+    "uf": "SP",
+    "cep": "01310100"
+  },
+  "totals": {
+    "vProd": "0.01",
+    "vFrete": "0.00",
+    "vDesc": "0.00",
+    "vNF": "0.01"
+  },
+  "payment": {
+    "tPag": "90",
+    "vPag": "0.00"
+  },
+  "items": [
+    {
+      "nItem": 1,
+      "cProd": "SAMPLE-SKU-001",
+      "xProd": "Produto Amostra Gratis TikTok (0元兜底0.01示例)",
+      "ncm": "67029000",
+      "cfop": "5910",
+      "uCom": "UN",
+      "qCom": "1.0000",
+      "vUnCom": "0.0100",
+      "vProd": "0.01",
+      "orig": "0",
+      "csosn": "400",
+      "pisCst": "99",
+      "cofinsCst": "99"
+    }
+  ]
+}`,
+      normal: `// POST https://tax-api.example.invalid/brazil-tax/nfe/issue
+// 说明：Regime Normal（CRT=3）含 2026 巴西税改 IBS/CBS 字段与 14 位字母数字混合 CNPJ 示例
+{
+  "bizKey": "BR_9000000000000000002_9200000000008228348",
+  "platform": "TIKTOK",
+  "orderType": "NORMAL",
+  "tpAmb": "2",
+  "serie": 20,
+  "nNF": 3,
+  "natOp": "VENDA DE MERCADORIA",
+  "emit": {
+    "cnpj": "12ABC678000195",
+    "xNome": "HORIZONTE COMERCIO LTDA",
+    "ie": "987654321098",
+    "crt": "3",
+    "uf": "PR",
+    "cep": "80010010",
+    "cMun": "4106902",
+    "xMun": "CURITIBA",
+    "xLgr": "RUA XV DE NOVEMBRO",
+    "nro": "300",
+    "xBairro": "CENTRO"
+  },
+  "totals": { "vProd": "143.00", "vFrete": "0.00", "vNF": "143.00" },
+  "items": [
+    {
+      "nItem": 1,
+      "cProd": "DEMO-007",
+      "xProd": "Ferramenta Exemplo Profissional",
+      "ncm": "82055900",
+      "cfop": "5102",
+      "uCom": "UN",
+      "qCom": "1.0000",
+      "vUnCom": "143.0000",
+      "vProd": "143.00",
+      "orig": "0",
+      "icmsCst": "00",
+      "icmsModBc": "3",
+      "pICMS": "18.00",
+      "pisCst": "01",
+      "pPIS": "1.65",
+      "cofinsCst": "01",
+      "pCOFINS": "7.60",
+      "ibsCbsCst": "000",
+      "cClassTrib": "000001"
+    }
+  ]
+}`,
+      devolucao: `// POST https://tax-api.example.invalid/brazil-tax/nfe/issue
+// 说明：超 24h 或已发走退货票（Devolução）；复用原票快照，必传 refNFe，不上传 TikTok
+{
+  "bizKey": "BR_9000000000000000002_9200000000008228345_DEV",
+  "platform": "TIKTOK",
+  "orderType": "RETURN",
+  "tpAmb": "2",
+  "serie": 20,
+  "nNF": 4,
+  "natOp": "Devolucao de venda de mercadoria",
+  "tpNF": "0",
+  "finNFe": "4",
+  "refNFe": "35261211111110000191550990000000021000000002",
+  "totals": { "vProd": "19.99", "vFrete": "0.00", "vNF": "19.99" },
+  "items": [
+    {
+      "nItem": 1,
+      "cProd": "DEMO-RETURN-001",
+      "ncm": "85044090",
+      "cfop": "2202",
+      "uCom": "UN",
+      "qCom": "1.0000",
+      "vUnCom": "19.9900",
+      "vProd": "19.99",
+      "orig": "1",
+      "csosn": "102",
+      "pisCst": "49",
+      "cofinsCst": "49"
+    }
+  ]
+}`,
+      sefazXml: `<!-- 2026-12-10 圣保罗州 SEFAZ 生产授权回包结构示例（已替换标识） · 订单 900000000000077890（已传 TikTok INVOICE_UPLOADED） -->
+<?xml version="1.0" encoding="UTF-8"?>
+<nfeProc versao="4.00" xmlns="http://www.portalfiscal.inf.br/nfe">
+  <NFe xmlns="http://www.portalfiscal.inf.br/nfe">
+    <infNFe Id="NFe35261211111110000191550200000000011000000001" versao="4.00">
+      <ide>
+        <cUF>35</cUF><natOp>VENDA DE MERCADORIA</natOp><mod>55</mod>
+        <serie>20</serie><nNF>1</nNF><dhEmi>2026-12-10T07:35:01-03:00</dhEmi>
+        <tpNF>1</tpNF><idDest>2</idDest><tpAmb>1</tpAmb><finNFe>1</finNFe>
+      </ide>
+      <emit>
+        <CNPJ>11111110000191</CNPJ><xNome>AURORA FERRAMENTAS LTDA (DEMO)</xNome>
+        <IE>000000000001</IE><CRT>1</CRT>
+      </emit>
+      <det nItem="1">
+        <prod><NCM>67029000</NCM><CFOP>6108</CFOP><vProd>0.96</vProd></prod>
+        <imposto><ICMS><ICMSSN102><orig>0</orig><CSOSN>102</CSOSN></ICMSSN102></ICMS></imposto>
+      </det>
+      <total><ICMSTot><vProd>0.96</vProd><vFrete>0.00</vFrete><vNF>0.96</vNF></ICMSTot></total>
+      <infIntermed><CNPJ>33333330000113</CNPJ><idCadIntTran>TIKTOK_SHOP</idCadIntTran></infIntermed>
+    </infNFe>
+    <Signature xmlns="http://www.w3.org/2000/09/xmldsig#">... XMLDSig RSA-SHA1 已验签通过 ...</Signature>
+  </NFe>
+  <protNFe versao="4.00">
+    <infProt>
+      <tpAmb>1</tpAmb>
+      <verAplic>SP_NFE_PL009_V4</verAplic>
+      <chNFe>35261211111110000191550200000000011000000001</chNFe>
+      <dhRecbto>2026-12-10T07:35:11-03:00</dhRecbto>
+      <nProt>100000000000001</nProt>
+      <cStat>100</cStat>
+      <xMotivo>Autorizado o uso da NF-e</xMotivo>
+    </infProt>
+  </protNFe>
+</nfeProc>`
+    };
+
+    let currentSample = 'simples', toastTimer;
+    const jsonBox = document.getElementById('json-box');
+    const tocLinks = Array.from(document.querySelectorAll('.toc-link'));
+    const mobileNav = document.getElementById('mobile-nav');
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function setActiveToc(id) {
+      tocLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + id));
+      const row=document.querySelector('.toc-scroll .toc-link.active');
+      if(row){
+        const nav=row.parentNode, area=nav.getBoundingClientRect(),r=row.getBoundingClientRect();
+        if(r.bottom>area.bottom-5)nav.scrollTop+=r.bottom-area.bottom+8;
+        else if(r.top<area.top+5)nav.scrollTop-=area.top-r.top+8;
+      }
+      if (mobileNav && mobileNav.querySelector(`option[value="#${id}"]`)) {
+        mobileNav.value = '#' + id;
+      }
+    }
+
+    const anchors = tocLinks
+      .map(a => document.querySelector(a.getAttribute('href')))
+      .filter(Boolean);
+
+    if ('IntersectionObserver' in window && anchors.length) {
+      const io = new IntersectionObserver(entries => {
+        const visible = entries.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length) setActiveToc(visible[0].target.id);
+      }, { rootMargin: '-12% 0px -70% 0px', threshold: 0 });
+      anchors.forEach(el => io.observe(el));
+    }
+
+    tocLinks.forEach(a => a.addEventListener('click', () => {
+      const id = a.getAttribute('href').slice(1);
+      setActiveToc(id);
+    }));
+
+    if (mobileNav) {
+      mobileNav.addEventListener('change', () => {
+        const target = document.querySelector(mobileNav.value);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+
+    document.getElementById('print-doc')?.addEventListener('click', () => window.print());
+    document.getElementById('copy-summary')?.addEventListener('click', () => {
+      const summary = [
+        '【TikTok Shop 巴西自动开票 PRD v2.5 · 自研直连 SEFAZ 4.00】',
+        '- 2 个主体，多店日均约 2,000 单。开票金额和 CNPJ 规则沿用原版。',
+        '- 开票记录为首页，监控漏建开票任务、阻塞发货、即将超时与待财务处理。发票报表可查原票。开票设置分账号与店铺规则。',
+        '- 逐包验票，补查原 Key，取消前实时查仓，逾期转财务，实退按原行限制数量。12 月 10 日单笔为历史验证，新增流程待联调。'
+      ].join('\n');
+      navigator.clipboard?.writeText(summary).then(() => toast('已复制 PRD 核心摘要')).catch(() => toast('复制失败，请手动复制'));
+    });
+
+    function renderSample() {
+      jsonBox.textContent = samples[currentSample];
+      document.querySelectorAll('[data-sample]').forEach(b => b.classList.toggle('active', b.dataset.sample === currentSample));
+    }
+    document.querySelectorAll('[data-sample]').forEach(b => b.addEventListener('click', () => { currentSample = b.dataset.sample; renderSample(); }));
+    document.getElementById('copy-json').addEventListener('click', () => {
+      const pure = samples[currentSample].replace(/^\/\/.*\n/gm, '').trim();
+      navigator.clipboard?.writeText(pure).then(() => toast('已复制报文示例')).catch(() => toast('请手动复制代码块'));
+    });
+
+    renderSample();
+  </script>
+</body>
+</html>

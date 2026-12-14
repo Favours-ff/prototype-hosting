@@ -1,0 +1,2523 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>巴西自动开票工作台 · SEFAZ 直连原型（V2.5）</title>
+<style>
+/* ==========================================================================
+   Fiscal Clearing Workbench — Brazil NF-e Direct SEFAZ (v2.5)
+   Palette: Alabaster Canvas #F7F8FA | Pure Ledger #FFFFFF | Slate Ink #111827
+            Enterprise Blue #1677FF | Hairline #E5E7EB
+   ========================================================================== */
+:root {
+  color-scheme: light;
+  --paper: #f7f8fa;
+  --surface: #ffffff;
+  --surface-subtle: #fafbfc;
+  --ink: #111827;
+  --ink-2: #374151;
+  --muted: #64748b;
+  --muted-2: #94a3b8;
+  --line: #e5e7eb;
+  --line-soft: #f1f5f9;
+  --border-input: #d1d5db;
+
+  --accent: #1677ff;
+  --accent-hover: #0958d9;
+  --accent-tint: #eff6ff;
+  --accent-border: #bfdbfe;
+
+  --ok: #15803d;
+  --ok-bg: #f0fdf4;
+  --ok-border: #bbf7d0;
+  --warn: #b45309;
+  --warn-bg: #fffbeb;
+  --warn-border: #fde68a;
+  --bad: #dc2626;
+  --bad-bg: #fef2f2;
+  --bad-border: #fecaca;
+
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas, ui-monospace, monospace;
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 10px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  font: 13.5px/1.55 var(--font-sans);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+[hidden] { display: none !important; }
+h1, h2, h3, h4, p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; min-width: 0; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .48; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12.5px;
+}
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ==========================================================================
+   Application Shell: Crisp White Collapsible Sidebar + Quiet Alabaster Canvas
+   ========================================================================== */
+.app {
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  min-height: 100vh;
+  transition: grid-template-columns .22s var(--ease);
+}
+.app.collapsed { grid-template-columns: 64px minmax(0, 1fr); }
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  padding: 16px 12px;
+  z-index: 20;
+}
+.collapse-btn {
+  position: absolute;
+  top: 52px;
+  right: -12px;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, .08);
+  transition: border-color .15s, color .15s;
+}
+.collapse-btn:hover { border-color: var(--accent-border); color: var(--accent); }
+.collapse-btn svg { transition: transform .2s var(--ease); }
+.app.collapsed .collapse-btn svg { transform: rotate(180deg); }
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 6px 18px;
+  border-bottom: 1px solid var(--line-soft);
+  margin-bottom: 14px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.brand-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.brand-title { font-size: 14.5px; font-weight: 700; color: var(--ink); letter-spacing: -0.2px; line-height: 1.25; }
+.brand-sub { font-size: 11.5px; color: var(--muted); display: block; margin-top: 1px; }
+
+.nav-group-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted-2);
+  padding: 10px 10px 5px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.nav-list { display: grid; gap: 2px; }
+.nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 38px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+  transition: background .14s, color .14s;
+}
+.nav-item:hover { background: var(--line-soft); color: var(--ink); }
+.nav-item[aria-current="page"] {
+  background: var(--accent-tint);
+  color: var(--accent);
+  font-weight: 600;
+}
+.nav-item[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--accent);
+}
+.nav-icon { width: 18px; height: 18px; display: grid; place-items: center; flex: none; }
+.nav-count {
+  margin-left: auto;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--bad-bg);
+  color: var(--bad);
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-grid;
+  place-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.app.collapsed .brand-text,
+.app.collapsed .nav-group-label,
+.app.collapsed .nav-label,
+.app.collapsed .nav-count,
+.app.collapsed .sidebar-foot { display: none; }
+.app.collapsed .brand { justify-content: center; padding-inline: 0; }
+.app.collapsed .nav-item { justify-content: center; padding: 0; }
+.app.collapsed .nav-item[aria-current="page"]::before { left: -12px; }
+
+.sidebar-foot {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 12px;
+  color: var(--muted);
+  display: grid;
+  gap: 6px;
+}
+.sefaz-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink-2);
+  font-weight: 500;
+}
+.pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #16a34a;
+  flex: none;
+}
+
+/* ==========================================================================
+   Top Bar & Workspace Canvas
+   ========================================================================== */
+.workspace { display: flex; flex-direction: column; min-width: 0; }
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: 50px;
+  padding: 0 28px;
+  background: rgba(255, 255, 255, .92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.crumb { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.crumb strong { color: var(--ink); font-weight: 600; }
+.top-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.canvas {
+  width: 100%;
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: 22px 28px 48px;
+}
+
+/* Page Header */
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.page-head h1 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.35px;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.page-head p {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--muted);
+  max-width: 72ch;
+}
+.head-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* ==========================================================================
+   Signature Component 1: Unified Fiscal Metric Rail (Replaces 4 Boxy Cards)
+   ========================================================================== */
+.metric-rail {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+.metric-rail.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.metric-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 15px 20px;
+  border: 0;
+  border-right: 1px solid var(--line-soft);
+  background: transparent;
+  text-align: left;
+  transition: background .14s;
+}
+.metric-cell:last-child { border-right: 0; }
+button.metric-cell:hover { background: var(--surface-subtle); }
+button.metric-cell[aria-pressed="true"] { background: #f5f9ff; }
+button.metric-cell[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--accent);
+}
+.metric-label { font-size: 12.5px; color: var(--muted); font-weight: 500; display: flex; align-items: center; gap: 6px; }
+.metric-val {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.metric-cell.tone-ok .metric-val { color: var(--ok); }
+.metric-cell.tone-bad .metric-val { color: var(--bad); }
+.metric-cell.tone-warn .metric-val { color: var(--warn); }
+.metric-cell.tone-accent .metric-val { color: var(--accent); }
+.metric-hint { font-size: 12px; color: var(--muted-2); }
+
+/* ==========================================================================
+   Ledger Surface: Integrated View Tabs + Filter Strip + Dense Enterprise Table
+   ========================================================================== */
+.sheet {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  margin-bottom: 16px;
+  min-width: 0;
+}
+.sheet-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  flex-wrap: wrap;
+  padding: 0 20px;
+  min-height: 50px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.sheet-title { font-size: 14.5px; font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+.sheet-body { padding: 18px 20px; }
+
+.seg-tabs { display: flex; align-items: center; gap: 2px; margin-bottom: -1px; flex-wrap: nowrap; overflow-x: auto; }
+.seg-tab {
+  position: relative;
+  height: 46px;
+  padding: 0 11px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: color .14s;
+}
+.seg-tab:hover { color: var(--ink); }
+.seg-tab[aria-selected="true"] { color: var(--accent); font-weight: 600; }
+.seg-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 2px;
+  background: var(--accent);
+  border-radius: 2px 2px 0 0;
+}
+.tab-num {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--line-soft);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.seg-tab[aria-selected="true"] .tab-num { background: var(--accent-tint); color: var(--accent); }
+.tab-num.bad { background: var(--bad-bg); color: var(--bad); }
+
+/* Filter Bar */
+.filter-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  padding: 14px 20px;
+  background: var(--surface-subtle);
+  border-bottom: 1px solid var(--line-soft);
+}
+.filter-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.filter-field input,
+.filter-field select { width: auto; min-width: 132px; max-width: 210px; }
+.filter-grow { flex: 1 1 220px; max-width: 300px; }
+.filter-grow input { width: 100%; max-width: none; }
+.filter-actions { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; }
+
+/* Controls & Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 13px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-input);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color .14s, color .14s, background .14s;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #fff; }
+.btn.danger { color: var(--bad); border-color: var(--bad-border); background: var(--surface); }
+.btn.danger:hover { background: var(--bad-bg); border-color: var(--bad); }
+.btn.ghost { border-color: transparent; background: transparent; color: var(--muted); padding: 0 8px; }
+.btn.ghost:hover { background: var(--line-soft); color: var(--ink); border-color: transparent; }
+.btn.sm { height: 28px; padding: 0 10px; font-size: 12px; }
+.btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+.link-btn {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.link-btn:hover { color: var(--accent-hover); text-decoration: underline; }
+.link-btn.danger { color: var(--bad); }
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+select,
+textarea {
+  width: 100%;
+  height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  outline: none;
+  transition: border-color .14s, box-shadow .14s;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(22, 119, 255, .12);
+}
+textarea { height: auto; min-height: 76px; padding: 8px 10px; resize: vertical; }
+input[readonly], input:disabled { background: var(--line-soft); color: var(--muted); }
+input[type="checkbox"] { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); vertical-align: middle; }
+input[type="file"] { font-size: 12.5px; padding: 4px 0; }
+
+/* Table */
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 820px; text-align: left; }
+th, td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line-soft);
+  vertical-align: middle;
+  font-size: 13px;
+}
+th {
+  background: var(--surface-subtle);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+}
+th:first-child, td:first-child { padding-left: 20px; }
+th:last-child, td:last-child { padding-right: 20px; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr { transition: background .1s; }
+tbody tr:hover { background: #f8fafc; }
+tbody tr.row-alert { background: #fffcfc; }
+tbody tr.row-alert:hover { background: #fef5f5; }
+tbody tr.row-total td { background: var(--surface-subtle); font-weight: 600; border-bottom: 1px solid var(--line); }
+
+.cell-main { font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+.cell-link {
+  border: 0;
+  background: none;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent);
+  text-align: left;
+}
+.cell-link:hover { text-decoration: underline; }
+.cell-sub { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); line-height: 1.4; white-space: nowrap; }
+.cell-err { display: block; margin-top: 4px; font-size: 12px; color: var(--bad); line-height: 1.4; }
+.amount-col { text-align: right; font-family: var(--font-mono); font-size: 13px; white-space: nowrap; }
+.row-ops { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.copy-mini {
+  border: 0;
+  background: transparent;
+  color: var(--muted-2);
+  padding: 2px;
+  border-radius: 4px;
+  display: inline-grid;
+  place-items: center;
+}
+.copy-mini:hover { color: var(--accent); background: var(--accent-tint); }
+
+/* ==========================================================================
+   Signature Component 2: Visual 2-Stage Clearing Pipeline (SEFAZ › TikTok)
+   ========================================================================== */
+.pipeline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+.stage {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.stage-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; flex: none; }
+.stage.ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-border); }
+.stage.blue { background: var(--accent-tint); color: var(--accent); border-color: var(--accent-border); }
+.stage.warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border); }
+.stage.bad { background: var(--bad-bg); color: var(--bad); border-color: var(--bad-border); }
+.stage.idle { background: var(--line-soft); color: var(--muted); border-color: var(--line); }
+.pipe-sep { color: var(--muted-2); font-size: 12px; user-select: none; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--line-soft);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.badge.ok { background: var(--ok-bg); color: var(--ok); }
+.badge.warn { background: var(--warn-bg); color: var(--warn); }
+.badge.bad { background: var(--bad-bg); color: var(--bad); }
+.badge.blue { background: var(--accent-tint); color: var(--accent); }
+
+.sheet-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 20px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Notices & Banners */
+.notice {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--accent-border);
+  background: var(--accent-tint);
+  color: #1e3a8a;
+  font-size: 12.5px;
+  line-height: 1.55;
+  margin-bottom: 14px;
+}
+.notice.warn { border-color: var(--warn-border); background: var(--warn-bg); color: #78350f; }
+.notice.bad { border-color: var(--bad-border); background: var(--bad-bg); color: #991b1b; }
+.notice code {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  background: rgba(255, 255, 255, .75);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+/* Forms inside Modals & Drawers */
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+.form-grid .span-2 { grid-column: span 2; }
+.field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.field-label { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+.field-label.req::after { content: " *"; color: var(--bad); }
+.field-hint { font-size: 11.5px; color: var(--muted); }
+.form-section {
+  margin: 18px 0 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.check-row { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+.check-item { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--ink); cursor: pointer; }
+
+/* Live Pricing Simulator Card inside Rule Modal */
+.sim-box {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--surface-subtle);
+}
+.sim-head { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+.sim-nums { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.sim-formula { font-size: 12px; color: var(--ink-2); }
+.sim-result { font-family: var(--font-mono); font-size: 17px; font-weight: 700; color: var(--accent); }
+
+/* Charts (Clean Horizontal Bars for Reports) */
+.bar-list { display: grid; gap: 10px; }
+.bar-row { display: grid; grid-template-columns: 112px minmax(80px, 1fr) 96px; align-items: center; gap: 12px; font-size: 12.5px; }
+.bar-track { height: 8px; border-radius: 999px; background: var(--line-soft); overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 999px; background: var(--accent); }
+
+/* Key-Value Ledger Summary & Timeline */
+.kv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; }
+.kv-item { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.kv-item.full { grid-column: span 2; }
+.kv-k { font-size: 11.5px; color: var(--muted); }
+.kv-v { font-size: 13px; color: var(--ink); font-weight: 500; word-break: break-all; }
+
+.timeline { list-style: none; margin: 0; padding: 0 0 0 8px; }
+.timeline li { position: relative; padding: 0 0 14px 18px; border-left: 1px solid var(--line); }
+.timeline li:last-child { padding-bottom: 0; border-color: transparent; }
+.timeline li::before {
+  content: "";
+  position: absolute;
+  left: -4.5px;
+  top: 5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--surface);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.timeline li.done::before { background: #22c55e; box-shadow: 0 0 0 1px #22c55e; }
+.timeline li.bad::before { background: var(--bad); box-shadow: 0 0 0 1px var(--bad); }
+.tl-title { font-size: 13px; font-weight: 600; color: var(--ink); }
+.tl-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* Dialogs & Right-side Drawers */
+dialog {
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--ink);
+  width: min(620px, calc(100vw - 24px));
+  max-height: calc(100dvh - 32px);
+  box-shadow: 0 20px 50px rgba(15, 23, 42, .16);
+}
+dialog::backdrop { background: rgba(15, 23, 42, .42); backdrop-filter: blur(2px); }
+.dlg-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line-soft);
+}
+.dlg-head h2 { font-size: 16px; font-weight: 700; color: var(--ink); }
+.dlg-head p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.dlg-close {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.dlg-close:hover { background: var(--line-soft); color: var(--ink); }
+.dlg-body { padding: 18px 20px; }
+.dlg-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 20px;
+  background: var(--surface);
+  border-top: 1px solid var(--line-soft);
+}
+
+.drawer {
+  inset: 0 0 0 auto;
+  width: min(760px, 100vw);
+  height: 100dvh;
+  max-height: none;
+  max-width: none;
+  margin: 0;
+  border-radius: 0;
+  border: 0;
+  border-left: 1px solid var(--line);
+}
+.drawer-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 0 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+}
+.drawer-scroll {
+  padding: 18px 20px 28px;
+  background: var(--paper);
+  min-height: calc(100dvh - 115px);
+}
+.drawer-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  margin-bottom: 14px;
+}
+.drawer-card:last-child { margin-bottom: 0; }
+.drawer-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.drawer-card-head h3 { font-size: 14px; font-weight: 600; color: var(--ink); }
+
+/* Annotations (Quiet Opt-in Layer for Dev/QA) */
+.anno-pin {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  height: 18px;
+  padding: 0 6px;
+  margin-left: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 700;
+  vertical-align: middle;
+}
+body.anno-on .anno-pin { display: inline-flex; }
+.anno-item {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 13px 15px;
+  margin-bottom: 10px;
+}
+.anno-item.focus { box-shadow: 0 0 0 2px rgba(22, 119, 255, .25); background: #f8fbff; }
+.anno-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.anno-head strong { font-size: 13.5px; color: var(--ink); }
+.anno-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 12.5px; color: var(--ink-2); }
+.role-chip {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  margin-right: 6px;
+}
+.role-fe { background: var(--accent-tint); color: var(--accent); }
+.role-be { background: var(--ok-bg); color: var(--ok); }
+.role-qa { background: var(--warn-bg); color: var(--warn); }
+
+/* Toast */
+.toast {
+  position: fixed;
+  z-index: 1200;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(460px, calc(100vw - 32px));
+  background: var(--ink);
+  color: #fff;
+  padding: 9px 16px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, .22);
+}
+.toast:empty { display: none; }
+
+.empty-state {
+  text-align: center;
+  padding: 44px 20px;
+  color: var(--muted);
+}
+.empty-state strong { display: block; color: var(--ink); font-size: 14px; margin-bottom: 4px; }
+
+@media (max-width: 860px) {
+  .metric-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .metric-cell { border-bottom: 1px solid var(--line-soft); }
+  .canvas { padding: 18px 16px 36px; }
+  .topbar { padding: 0 16px; }
+}
+@media (max-width: 780px) {
+  .app, .app.collapsed { display: block; }
+  .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 12px; }
+  .collapse-btn, .sidebar-foot, .nav-group-label { display: none; }
+  .brand { padding-bottom: 10px; margin-bottom: 8px; }
+  .nav-list { display: flex; flex-wrap: wrap; gap: 4px; }
+  .nav-item { width: auto; height: 34px; padding: 0 10px; }
+  .nav-item[aria-current="page"]::before { display: none; }
+  .form-grid, .kv-grid { grid-template-columns: 1fr; }
+  .form-grid .span-2, .kv-item.full { grid-column: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+
+:root{--paper:#f4f7fb;--ink:#182a40;--accent:#176bea;--muted:#586d85;--line:#e1e8f0;--muted-2:#677b92;--line-soft:#e9eef5;--font-sans:"Microsoft YaHei UI","Segoe UI",sans-serif}
+body{font-family:var(--font-sans)}
+.app{grid-template-columns:196px minmax(0,1fr)}.canvas{max-width:1800px;padding:22px 24px}.topbar{padding:0 24px}.page-head{align-items:center;margin-bottom:16px}.page-head p{font-size:12px;line-height:1.5;margin-top:6px}.sidebar-foot{font-size:12px}
+.metgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.met{background:white;padding:16px 19px;display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;gap:5px;border:1px solid var(--line);border-radius:10px;box-shadow:0 2px 5px #1b365607}
+.met .symbol{grid-column:2;grid-row:1/3;display:grid;place-items:center;background:color-mix(in srgb,var(--tone) 9%,white);color:var(--tone);height:41px;width:41px;border-radius:12px}
+.met .m-name{font-weight:550;font-size:14px;color:#394f68}.met strong{font-size:28px;font-weight:650;line-height:1.18;font-family:"Segoe UI",sans-serif;color:var(--ink)}.met small{color:var(--muted);font-size:12px;grid-column:1/-1}.met:hover,.met[aria-pressed=true]{border-color:var(--accent);background:#f8fbff;box-shadow:0 0 0 1px #2c73d922}
+.hint,.range,.moref{color:var(--muted);font-size:12px}.range,.moref:not([hidden]){display:flex;align-items:center;gap:9px;white-space:nowrap}.moref{width:100%}.moref select{width:158px}.range input[type=date]{max-width:145px;color:var(--ink)}
+.searchline{display:grid;grid-template-columns:minmax(170px,1.6fr) minmax(135px,1.1fr) minmax(135px,1fr) minmax(118px,0.88fr) auto auto;gap:10px;align-items:center}.filter-strip{padding:13px 16px}.filter-strip>select{max-width:214px;min-width:0}#record-filter select{max-width:none}.moref{grid-column:1/-1}.sheet-bar{padding:0 16px;min-height:52px;align-items:center;gap:8px}.seg-tab{font-size:13.5px;height:51px;max-width:none}
+.selected{padding:9px 20px;display:flex;align-items:center;gap:13px;font-size:13px;color:#1454a4;background:#eff6ff}.selected button{margin-left:6px}.desk{min-width:998px}.desk th,.desk td{padding:10px 8px;white-space:nowrap;font-size:12.8px}.desk th{background:#f6f8fc;font-size:12px}.desk th:first-child,.desk td:first-child{width:31px;padding-left:15px}.desk .cell-sub{font-size:12px;display:block;margin-top:4px;line-height:1.45;color:#61758d}.desk .cell-link{font-size:13px;font-family:var(--font-mono)}
+.desk tr td:nth-child(4){min-width:174px;width:22%}.desk tr td:nth-child(4) .cell-sub{white-space:normal;overflow-wrap:anywhere;max-width:305px}.desk td.fixed,.desk th.fixed{position:sticky;right:0;box-shadow:-5px 0 9px -9px #61708c;background:white;padding:9px 13px}.desk th.fixed{background:#f6f8fc}.desk .stage{font-size:11.5px;padding:2px 6px}.desk .stage.ok{background:#edf8f3;border-color:#d6ece2;color:#187356}
+.desk .num,.num{text-align:right;font-variant-numeric:tabular-nums}.rowops{display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:117px}.rowops .link-btn{font-size:12.5px}.desk .cell-sub.badtext,.urg{color:#c24831}.near td:first-child{box-shadow:inset 3px 0 #f2a05f}.desk tbody tr:hover td{background:#f5f9ff}.desk .pipeline{flex-wrap:nowrap}.blank{text-align:center;padding:50px!important;color:var(--muted)}
+.settingtabs{padding:0 10px;margin-bottom:16px}.summarytable td,.summarytable th{font-size:12px;padding:13px 9px;white-space:nowrap}.summarytable tbody tr:first-child{font-weight:bold;background:#f5f9ff}.ldg td,.ldg th{white-space:nowrap}.ldg td:first-child,.ldg th:first-child{position:sticky;left:0;background:#f7faff}
+.mini{width:100%;min-width:0;margin:15px 0;table-layout:auto}.mini th,.mini td{padding:8px 5px;font-size:12px;white-space:nowrap}.mini input[type=number]{max-width:70px}.mini td:first-child{font-family:var(--font-mono);overflow-wrap:anywhere;white-space:normal}.notice{gap:12px;line-height:1.6}#modal{width:min(700px,96vw)}#modal-content{font-size:13px}#modal-content>.field{margin-top:14px}#modal-content .field-label{margin-bottom:4px}#modal-content .head-actions{margin:10px 0}.drawer-card .mini{margin-bottom:0}.drawer-card .kv-v{overflow-wrap:anywhere}#drawer-tabs[hidden]{display:none}.form-grid select{min-width:0}
+@media(max-width:1400px){.canvas{padding:18px 17px}.app:not(.collapsed){grid-template-columns:177px minmax(0,1fr)}.met{padding:13px}.seg-tab{padding:0 10px}.desk .cell-sub{font-size:11.5px}.desk td,.desk th{padding:9px 6px}.filter-strip>select{max-width:182px}}
+@media(max-width:1150px){.metgrid{gap:8px}.met{padding:12px}.met .symbol{height:30px;width:30px}.hint{display:none}.searchline{grid-template-columns:1fr 1fr 1fr}.searchline>select{width:100%}.sheet-bar{flex-wrap:wrap}.filter-strip .head-actions{flex-wrap:nowrap}}
+@media(max-width:960px){.app:not(.collapsed){grid-template-columns:64px minmax(0,1fr)}.metgrid{grid-template-columns:1fr 1fr}.crumb span,.top-tools #anno-toggle{display:none}.sidebar .brand-title,.sidebar .nav-label,.sidebar .brand-sub,.sidebar .nav-group-label,.sidebar-foot{display:none}.nav-item{justify-content:center}.nav-item .nav-count{position:absolute;right:0}.brand{padding:10px}.topbar{height:auto;min-height:50px}.canvas{padding:12px}.seg-tabs{max-width:100%}}
+@media(max-width:700px){.searchline{grid-template-columns:1fr 1fr}.met .symbol,.top-tools .badge,.crumb{display:none}.met strong{font-size:22px}.met small{font-size:11px}.moref:not([hidden]),.range{flex-wrap:wrap}.seg-tabs{overflow-x:auto}.filter-strip>select{max-width:100%}.topbar{padding:8px}.met .m-name{font-size:13px}.met{display:block}.met strong,.met small{display:block}.page-head{gap:8px}.page-head h1{font-size:19px}.sheet-bar{padding-bottom:6px}.head-actions{gap:5px}.btn{padding:0 9px}}
+
+
+
+.rchart{padding:12px 20px 4px;border-bottom:1px solid var(--line);font-size:12px}.rchart>div:first-child{display:flex;align-items:center;justify-content:space-between}.rchart span{color:#617189}.rchart i{display:inline-block;width:9px;height:9px;border-radius:2px;background:#4384f7;margin-right:5px}.rchart .d,.rchartline button div div{background:#f9b760}.rchartline{display:flex;overflow:auto;align-items:end;margin-top:10px;height:119px;background:linear-gradient(0deg,transparent 28px,#e8edf4 28px,#e8edf4 29px,transparent 29px)}.rchartline button{border:none;display:flex;flex-direction:column;align-items:center;justify-content:end;cursor:pointer;flex:1 0 72px;height:100%;color:#41516c;font:inherit;background:transparent;padding:0 5px;line-height:24px}.rchartline button:hover{background:#edf5ff}.rchartline button>div{width:42%;max-width:62px;border-radius:3px 3px 0 0;overflow:hidden;background:#4384f7;margin-bottom:5px}.rchartline button span{white-space:nowrap}
+
+
+.ref-card{padding:0 16px 16px;margin-bottom:16px;border-radius:10px;background:white;border:1px solid #dfe6ef;font-size:13px;color:#31445d;scroll-margin-top:12px;overflow:hidden}
+.ref-card h3{font-size:15px;font-weight:650;color:#122945;margin:0 -16px 13px;padding:13px 16px;border-bottom:1px solid #e5ebf3;line-height:1.55}
+.ref-intro,.ref-tip{background:#eff6ff;color:#274c80;line-height:1.7;font-size:12.5px;margin:0 0 12px;border-left:3px solid #4a8be6;border-radius:5px;padding:9px 12px}
+.ref-tip{margin:12px 0 0;background:#fff8ed;color:#87500a;border-color:#eba43e}
+.ref-card .gloss-table{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;text-align:left;font-size:13px}
+.ref-card .gloss-table th,.ref-card .gloss-table td{padding:10px 11px;line-height:1.65;vertical-align:top;white-space:normal;overflow-wrap:anywhere;font-size:13px;border:0;border-bottom:1px solid #e6edf4;color:#31445d;background:transparent;text-align:left}
+.ref-card .gloss-table th{background:#f3f6fa;color:#465c79;font-size:12px;font-weight:600}
+.ref-card .gloss-table th:first-child{width:24%}.ref-card .gloss-table th:nth-child(2){width:20%}
+.ref-card .gloss-table td:first-child b{color:#112844;font-weight:600}.ref-card small{display:block;font-size:11px;color:#536f95;line-height:1.5;margin-top:3px;font-family:ui-monospace,Consolas,monospace}
+.ref-card code{font:600 12px/1.6 ui-monospace,Consolas,monospace;white-space:normal;overflow-wrap:anywhere;color:#1954a7;padding:1px 4px;border-radius:3px;background:#eff5ff}
+.ref-card .legacy{display:inline-block;color:#756049;background:#f6f2ec;border-radius:3px;font-size:11px;padding:1px 5px;margin-top:4px}
+@media(max-width:620px){.ref-card .gloss-table,.ref-card .gloss-table tbody,.ref-card .gloss-table tr,.ref-card .gloss-table td{display:block;width:auto}.ref-card .gloss-table thead{display:none}.ref-card .gloss-table tr{border-bottom:1px solid #dfe6ef;padding:10px 0}.ref-card .gloss-table td{border:none;padding:3px 0}.ref-card .gloss-table td:nth-child(2){font-size:12px;color:#536f95}.ref-card .gloss-table td:nth-child(2)::before{content:'国内类比　'}.ref-card .gloss-table td small{display:inline;margin-left:7px}}
+
+
+#anno-drawer[open]{display:flex;flex-direction:column;width:min(865px,100vw);overflow:hidden}
+#anno-drawer>.dlg-head,#anno-tabs,#ref-tools{flex:none}
+#anno-content{min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain;scroll-padding-top:5px}
+#anno-tabs .seg-tab{white-space:nowrap;flex-shrink:0}
+#ref-tools{padding:10px 20px;align-items:center;justify-content:space-between;display:flex;gap:10px;flex-wrap:wrap;background:white;border-bottom:1px solid var(--line-soft)}
+#ref-tools[hidden],#anno-drawer [hidden]{display:none!important}
+#ref-tools input{height:32px;width:min(280px,100%);padding:4px 11px;border:1px solid var(--line);border-radius:6px;color:var(--ink);font-size:13px;background:#fff}
+#ref-tools input:focus{border-color:var(--accent);outline:2px solid var(--accent-tint)}
+.ref-jumps{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.ref-jumps button{padding:5px 10px;line-height:20px;border-radius:5px;background:#f2f6fc;color:#345788;border:none;cursor:pointer;font-size:12px}
+.ref-jumps button:hover,.ref-jumps button[aria-pressed=true]{background:#e3efff;color:#145ed2;font-weight:600}
+#anno-content .ref-card:last-child{margin-bottom:0}
+.ref-top{display:flex;align-items:center;gap:16px;margin-bottom:12px;flex-wrap:wrap}
+.ref-top .link-btn,.ref-link{display:inline-flex;align-items:center;gap:5px;font-weight:500;font-size:12px;white-space:nowrap}
+.ref-link{margin-left:10px;vertical-align:middle}
+.ref-marker{display:inline-grid;place-items:center;width:15px;height:15px;font-size:11px;line-height:1;border:1px solid currentColor;border-radius:50%;font-weight:600}
+#ref-empty{text-align:center;padding:28px 16px;color:var(--muted);font-size:13px}
+#anno-content .ref-check h3{font-size:15px;margin:16px 0 12px}
+#anno-content .ref-check{scroll-margin-top:12px}
+@media(max-width:660px){#anno-content{padding:10px}#ref-tools{padding:9px 12px;gap:7px}#ref-tools input{width:100%}#anno-tabs{padding:0 10px;gap:0}#anno-tabs .seg-tab{padding:0 9px;font-size:12px}.drawer-card-head{flex-wrap:wrap}}
+
+
+
+.report-sheet .sheet-bar .seg-tab{font-size:14px;padding:0 14px;height:50px}
+.report-sheet .filter-strip{padding:12px 18px}
+.report-sheet .filter-strip select{width:225px;max-width:100%}
+.report-sheet .rchart .bar-title,.summary-label,.subscope,.summary-label>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px}
+.report-sheet .rchart{padding:11px 18px 5px}.report-sheet .bar-title strong,.summary-label strong{font-size:13px;color:var(--ink);font-weight:600}
+.rhythm{display:inline-flex;margin-left:5px;gap:2px;padding:3px;background:#f1f4f9;border-radius:6px}
+.rhythm button{padding:3px 12px;background:transparent;color:#546680;border:0;border-radius:4px;font-size:12px;line-height:18px}
+.rhythm button[aria-pressed=true]{background:#fff;color:var(--accent);font-weight:600;box-shadow:0 1px 3px #1d385c18}
+.rhythm button:hover{color:var(--accent)}
+.report-sheet .rchartline{height:111px;margin-top:2px}.report-sheet .rchartline button[aria-pressed=true]{background:#edf5ff;box-shadow:inset 0 -2px var(--accent)}.rchartline button[aria-pressed=true] span{font-weight:600;color:var(--accent)}
+.summary-label{padding:12px 18px;border-bottom:1px solid var(--line-soft)}.summary-label .hint{font-size:12px}
+.summary-label .link-btn,.summarytable .link-btn,.subscope .link-btn{font-size:12px}
+.focus-tag{background:#edf5ff;color:#1c63d7;border-radius:5px;padding:4px 8px}.focus-tag button{margin-left:5px}
+.report-sheet .summarytable{width:100%;min-width:1000px}
+.report-sheet .summarytable th,.report-sheet .summarytable td{padding:11px 9px;font-size:12.5px;font-variant-numeric:tabular-nums}
+.report-sheet .summarytable th:first-child,.report-sheet .summarytable td:first-child{padding-left:18px;min-width:238px;white-space:normal}
+.report-sheet .summarytable th:last-child,.report-sheet .summarytable td:last-child{padding-right:16px;text-align:right}
+.report-sheet .summarytable .sum-total td{background:#f2f7ff;font-weight:600}
+.report-sheet .summarytable .sum-company td:nth-child(5){font-weight:600;color:#1757ae}
+.company-toggle{display:flex;align-items:center;gap:7px;border:0;background:none;padding:0;cursor:pointer;text-align:left;color:var(--ink);font-size:12.5px;line-height:1.55;max-width:320px}
+.company-toggle svg{flex:none;transition:transform .15s;color:var(--accent)}.company-toggle[aria-expanded=true] svg{transform:rotate(90deg)}.company-toggle:hover b{color:var(--accent)}
+.company-toggle small{display:block;margin-top:2px;color:var(--muted);font-size:11.5px;font-weight:400}
+.sum-shop td{background:#fafcff;color:#405574}.store-branch{padding-left:40px;position:relative;font-weight:500}.store-branch:before{content:'';position:absolute;left:24px;top:0;height:9px;width:9px;border:solid #adc1dd;border-width:0 0 1px 1px}
+.subscope{padding:10px 18px;background:#f1f7ff;font-size:12px;color:#3a5d91}
+.report-sheet .ldg th,.report-sheet .ldg td{font-size:12px;padding:12px}
+@media(max-width:1400px){.report-sheet .summarytable td,.report-sheet .summarytable th{font-size:12px;padding:10px 7px}.report-sheet .filter-strip select{width:195px}}
+@media(max-width:1070px){.report-sheet .filter-strip select{width:160px}.report-sheet .filter-strip{gap:8px}}
+@media(max-width:700px){.report-sheet .sheet-bar{padding:0 12px 8px;gap:8px}.report-sheet .filter-strip select{flex:1 1 140px}.report-sheet .filter-strip{padding:10px}.report-sheet .rchart{padding:12px}.report-sheet .bar-title>span{display:block}}
+
+
+</style>
+</head>
+<body>
+<div class="app" id="app-shell">
+  <aside class="sidebar">
+    <button type="button" class="collapse-btn" id="sider-toggle" aria-label="折叠或展开导航">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-title">巴西开票工作台</div>
+        <span class="brand-sub">TikTok Shop BR</span>
+      </div>
+    </div>
+
+    <div class="nav-group-label">开票管理</div>
+    <nav class="nav-list" aria-label="业务作业">
+      <button type="button" class="nav-item" data-page="records">
+        <span class="nav-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="10" x2="9" y2="20"/></svg></span>
+        <span class="nav-label">开票记录</span>
+        <span class="nav-count" id="nav-abnormal-count">0</span>
+      </button>
+      <button type="button" class="nav-item" data-page="reports">
+        <span class="nav-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
+        <span class="nav-label">发票报表</span>
+      </button>
+      <button type="button" class="nav-item" data-page="settings">
+        <span class="nav-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg></span>
+        <span class="nav-label">开票设置</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="sefaz-pill"><span class="pulse-dot" aria-hidden="true"></span>SEFAZ 4.00 · SP</div>
+      <div>计价币种：BRL（R$）</div>
+      <div>演示环境 · 本地模拟</div>
+    </div>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar">
+      <div class="crumb">
+        <span>财务管理</span>
+        <span aria-hidden="true">/</span>
+        <span>巴西自动开票</span>
+        <span aria-hidden="true">/</span>
+        <strong id="breadcrumb">开票记录</strong>
+      </div>
+      <div class="top-tools">
+        <button type="button" class="btn sm" id="anno-toggle" data-act="toggle-anno">标注气泡：关</button>
+        <button type="button" class="btn sm" data-act="open-anno" data-id="">研发与测试注释</button>
+        <a class="btn sm" href="prd.html">查看 PRD</a>
+        <span class="badge">V2.5 · 演示数据</span>
+      </div>
+    </header>
+    <main class="canvas" id="main"></main>
+  </div>
+</div>
+
+<!-- Slide-over Detail / Settings Drawer -->
+<dialog id="drawer" class="drawer" aria-labelledby="drawer-title">
+  <header class="dlg-head">
+    <div>
+      <h2 id="drawer-title"></h2>
+      <p id="drawer-subtitle"></p>
+    </div>
+    <button type="button" class="dlg-close" aria-label="关闭抽屉" data-act="close-drawer">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </header>
+  <div id="drawer-tabs" class="drawer-tabs"></div>
+  <div id="drawer-content" class="drawer-scroll"></div>
+</dialog>
+
+<!-- Center Modal -->
+<dialog id="modal" aria-labelledby="modal-title">
+  <form id="modal-form">
+    <header class="dlg-head">
+      <div><h2 id="modal-title"></h2></div>
+      <button type="button" class="dlg-close" aria-label="关闭弹窗" data-act="close-modal">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </header>
+    <div id="modal-content" class="dlg-body"></div>
+    <footer class="dlg-foot">
+      <button type="button" class="btn" data-act="close-modal">取消</button>
+      <button type="submit" class="btn primary" id="modal-save">保存变更</button>
+    </footer>
+  </form>
+</dialog>
+
+<!-- Dev/QA Annotation Drawer -->
+<dialog id="anno-drawer" class="drawer" aria-labelledby="anno-title">
+  <header class="dlg-head">
+    <div>
+      <h2 id="anno-title">研发与测试需求注释</h2>
+      <p>供前端、后端和测试核对字段含义、常用值与验收条件。仅在评审原型中展示。</p>
+    </div>
+    <button type="button" class="dlg-close" aria-label="关闭注释" data-act="close-anno">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </header>
+  <div id="anno-tabs" class="drawer-tabs" role="tablist" aria-label="注释分类"></div>
+  <div id="ref-tools" hidden></div>
+  <div id="anno-content" class="drawer-scroll" role="tabpanel" aria-label="注释详情"></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const today = "2026-12-10";
+const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+const money = v => brl.format(v);
+const cents = v => Math.round((v + Number.EPSILON) * 100) / 100;
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const sel = (a, b) => String(a ?? "") === String(b ?? "") ? " selected" : "";
+const chk = v => v ? " checked" : "";
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+const pin = (code, tip = "") => `<button type="button" class="anno-pin" data-act="open-anno" data-id="${esc(code)}" title="注释 ${esc(code)}${tip ? "：" + esc(tip) : ""}">${esc(code)}</button>`;
+const iconCopy = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+
+const ufOptions = "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ").map(x => [x, x]);
+const originOptions = [
+  ["0", "0 - 本国产品（Nacional）"],
+  ["1", "1 - 直接进口（Importação direta）"],
+  ["2", "2 - 境内购入进口品（Mercado interno）"],
+  ["3", "3 - 本国产品（进口成分 40%~70%）"],
+  ["4", "4 - 本国基础工艺品（PPB）"],
+  ["5", "5 - 本国产品（进口成分 ≤ 40%）"],
+  ["6", "6 - 无同类直接进口（CAMEX）"],
+  ["7", "7 - 无同类境内购入进口（CAMEX）"],
+  ["8", "8 - 本国产品（进口成分 > 70%）"]
+];
+const unitOptions = [["UN", "UN - 件/个"], ["PC", "PC - 件/只"], ["KIT", "KIT - 套装"], ["PAR", "PAR - 双/对"], ["CX", "CX - 箱/盒"], ["KG", "KG - 千克"]];
+const pisCofinsOptions = [
+  ["99", "99 - 其他操作（Simples 常用）"],
+  ["49", "49 - 其他出库（Simples 常用）"],
+  ["01", "01 - 常规应税（Regime Normal）"],
+  ["04", "04 - 单阶段征税（Monofásica）"],
+  ["06", "06 - 零税率"],
+  ["07", "07 - 免税"],
+  ["08", "08 - 不征税"]
+];
+const icmsModBcOptions = [
+  ["", "不填（Simples Nacional 适用）"],
+  ["3", "3 - 实际交易金额"],
+  ["0", "0 - 附加值率（MVA）"],
+  ["1", "1 - 法定定价（Pauta）"],
+  ["2", "2 - 最高售价"]
+];
+const ibsCbsOptions = [
+  ["", "不计算（Simples Nacional 留空）"],
+  ["000", "000 - 全额应税"],
+  ["200", "200 - 减免税率"],
+  ["410", "410 - 不征税 / 免税"]
+];
+const devCsosnOptions = [
+  ["", "沿用原正向票税码（默认）"],
+  ["900", "900 - 其他（Simples 退票常用，按会计口径选）"]
+];
+const authorizedShops = [
+  { alias: "TIK901_BR_BT", shopId: "9000000000000000001", name: "Loja Demo A" },
+  { alias: "TIK902_BR_BT", shopId: "9000000000000000002", name: "Loja Demo B" },
+  { alias: "TIK903_BR_BT", shopId: "9000000000000000003", name: "Loja Demo C" },
+  { alias: "TIK904_BR_BT", shopId: "9000000000000000004", name: "Loja Demo D" }
+];
+const cancelPresets = [
+  ["买家发货前取消", "Pedido cancelado pelo comprador antes da expedicao da mercadoria"],
+  ["订单资料有误", "Erro nos dados cadastrais do pedido antes da saida da mercadoria"],
+  ["库存异常取消", "Cancelamento por divergencia de estoque antes da coleta"]
+];
+
+const pageTitles = {
+  records: "开票记录",
+  reports: "发票报表",
+  accounts: "发票账号",
+  rules: "店铺开票规则"
+};
+const docTypes = { normal: "常规转售", sample: "样品订单", returned: "退货入库票", canceled: "已取消原票" };
+const shipStages = {
+  awaiting_shipment: "未安排发货",
+  awaiting_collection: "已打单待揽收（未出仓）",
+  in_transit: "已出库交运"
+};
+const accountTabs = [
+  ["company", "主体与地址"],
+  ["tax", "统一 NCM 与双税模"],
+  ["cert", "A1 证书"],
+  ["series", "序列号"],
+  ["shops", "已绑定店铺"],
+  ["logs", "操作日志"]
+];
+
+const demoAccounts = [
+  {
+    id: "a1",
+    name: "AURORA FERRAMENTAS LTDA (DEMO)",
+    cnpj: "11.111.110/0001-91",
+    ie: "000000000001",
+    crt: "Simples Nacional",
+    kind: "总部（Matriz）",
+    uf: "SP",
+    cep: "01001000",
+    city: "SAO PAULO",
+    ibge: "3550308",
+    street: "RUA EXEMPLO A",
+    number: "93",
+    district: "BAIRRO DEMO",
+    series: 20,
+    next: 2,
+    expiry: "2027-06-19",
+    cert: "aurora-demo-a1.pfx",
+    status: "已开通 NF-e",
+    defaultTax: {
+      natOp: "Venda de mercadoria adquirida ou recebida de terceiros",
+      ncm: "67029000", unit: "UN", origin: "0",
+      same: "5102", crossPf: "6108", crossPj: "6102",
+      cst: "102", pisCst: "99", cofinsCst: "99", devCsosn: "",
+      cest: "", icmsModBc: "", icmsRate: "", pisRate: "", cofinsRate: "",
+      ibsCbsCst: "", cClassTrib: "", taxNote: "常规转售全店共用一套"
+    },
+    sampleTax: {
+      natOp: "Bonificacao - Sem finalidade de Revenda",
+      ncm: "67029000", unit: "UN", origin: "0",
+      same: "5910", crossPf: "6910", crossPj: "6910",
+      cst: "400", pisCst: "99", cofinsCst: "99", devCsosn: "",
+      cest: "", icmsModBc: "", icmsRate: "", pisRate: "", cofinsRate: "",
+      ibsCbsCst: "", cClassTrib: "", taxNote: "样品单税额恒为 0，0 元单价兜底 R$ 0,01"
+    }
+  },
+  {
+    id: "a2",
+    name: "HORIZONTE VAREJO LTDA (DEMO)",
+    cnpj: "22.222.220/0001-02",
+    ie: "DEMO-IE-002",
+    crt: "Simples Nacional",
+    kind: "总部（Matriz）",
+    uf: "SP",
+    cep: "01001000",
+    city: "SAO PAULO",
+    ibge: "3550308",
+    street: "RUA EXEMPLO B",
+    number: "250",
+    district: "BAIRRO DEMO",
+    series: 20,
+    next: 1,
+    expiry: "2026-12-19",
+    cert: "horizonte-demo-a1.pfx",
+    status: "已开通 NF-e",
+    defaultTax: {
+      natOp: "Venda de mercadoria adquirida ou recebida de terceiros",
+      ncm: "67029000", unit: "UN", origin: "0",
+      same: "5102", crossPf: "6108", crossPj: "6102",
+      cst: "102", pisCst: "99", cofinsCst: "99", devCsosn: "",
+      cest: "", icmsModBc: "", icmsRate: "", pisRate: "", cofinsRate: "",
+      ibsCbsCst: "", cClassTrib: "", taxNote: "常规转售全店共用一套"
+    },
+    sampleTax: {
+      natOp: "Bonificacao - Sem finalidade de Revenda",
+      ncm: "67029000", unit: "UN", origin: "0",
+      same: "5910", crossPf: "6910", crossPj: "6910",
+      cst: "400", pisCst: "99", cofinsCst: "99", devCsosn: "",
+      cest: "", icmsModBc: "", icmsRate: "", pisRate: "", cofinsRate: "",
+      ibsCbsCst: "", cClassTrib: "", taxNote: "样品单专用税模"
+    }
+  }
+];
+
+const demoRules = [
+  { id: "r1", account: "a1", shop: "TIK903_BR_BT", shopId: "9000000000000000003", enableNormal: true, enableSample: true, pct: 10, deductSellerDiscount: true, deductPlatformDiscount: true, includeFreight: false },
+  { id: "r2", account: "a1", shop: "TIK902_BR_BT", shopId: "9000000000000000002", enableNormal: true, enableSample: true, pct: 100, deductSellerDiscount: true, deductPlatformDiscount: false, includeFreight: false },
+  { id: "r3", account: "a2", shop: "TIK901_BR_BT", shopId: "9000000000000000001", enableNormal: true, enableSample: false, pct: 100, deductSellerDiscount: true, deductPlatformDiscount: true, includeFreight: true }
+];
+
+const auditLogs = [
+  { accountId: "a1", time: "2026-12-10 18:40", actor: "财务管理员（演示）", action: "调整店铺规则", detail: "TIK903_BR_BT 开票比例 100% 变更为 10%，勾选扣减卖家折与平台折，不计运费" },
+  { accountId: "a1", time: "2026-12-10 11:20", actor: "财务管理员（演示）", action: "更新 A1 证书", detail: "上传 aurora-demo-a1.pfx（有效期至 2027-06-19），全节点证书缓存已热更新" },
+  { accountId: "a2", time: "2026-12-09 16:05", actor: "财务管理员（演示）", action: "配置公共税模", detail: "统一 NCM 67029000，常规 CSOSN 102，样品 CSOSN 400，退票沿用原票" }
+];
+
+// [id,account,shop,shopId,date,type,status,amount,paid,no,snapshot,order,pack,ncm,destUf,destCep,buyerName,cfop,shipStage,sefazTone,sefazTxt,tkTone,tkTxt,origQty,error]
+const demoRows = [
+  ["s1", "a1", "TIK903_BR_BT", "9000000000000000003", "2026-12-10", "normal", "completed", 0.96, 9.58, 1, "比例 10%，扣卖家折与平台折，不含运费", "900000000000079890", "9100000000004948146", "67029000", "PI", "64000000", "CLIENTE DEMO 02", "6108", "awaiting_shipment", "ok", "税局已授权", "ok", "平台已验票", 1, ""],
+  ["s2", "a1", "TIK903_BR_BT", "9000000000000000003", "2026-12-10", "sample", "completed", 2.40, 0, 2, "样品订单（CSOSN 400，原价 × 10%）", "900000000000077901", "9100000000004942188", "67029000", "SP", "01310100", "CLIENTE DEMO 03", "5910", "awaiting_collection", "ok", "税局已授权", "ok", "平台已验票", 2, ""],
+  ["s3", "a1", "TIK902_BR_BT", "9000000000000000002", "2026-12-10", "normal", "upload_failed", 24.90, 24.90, 3, "比例 100%，扣卖家折，不含运费", "900000000000077912", "9100000000004942201", "67029000", "SP", "04000000", "CLIENTE DEMO 04", "5102", "awaiting_shipment", "ok", "税局已授权", "bad", "回传超时", 1, "TikTok 上传接口超时，请点击「仅重传原发票」，严禁重开新票。"],
+  ["s4", "a1", "TIK902_BR_BT", "9000000000000000002", "2026-12-10", "normal", "processing", 0, 128.00, null, "比例 100%，扣卖家折，不含运费", "900000000000077923", "9100000000004942215", "67029000", "RJ", "21000000", "CLIENTE DEMO 05", "6108", "awaiting_shipment", "blue", "等待税局回执", "idle", "待回传", 2, ""],
+  ["s5", "a2", "TIK901_BR_BT", "9000000000000000001", "2026-12-10", "normal", "failed", 0, 99.00, null, "比例 100%，扣双折，含运费", "900000000000077934", "9100000000004942230", "67029000", "MG", "37000000", "CLIENTE DEMO 06", "6108", "awaiting_shipment", "bad", "预检拦截", "idle", "未回传", 1, "邮编 37000000 无法匹配城市编码，请核对收货地址后重试开票（未消耗票号）。"],
+  ["s6", "a2", "TIK901_BR_BT", "9000000000000000001", "2026-12-10", "normal", "ready", 0, 143.00, null, "比例 100%，扣双折，含运费", "900000000000077945", "9100000000004942244", "67029000", "RS", "95000000", "CLIENTE DEMO 07", "6108", "awaiting_shipment", "idle", "待提交税局", "idle", "未回传", 3, ""],
+  ["s7", "a1", "TIK903_BR_BT", "9000000000000000003", "2026-12-10", "normal", "pending_cancel", 18.50, 185.00, 4, "比例 10%，扣卖家折与平台折，不含运费", "900000000000077956", "9100000000004942260", "67029000", "SC", "88010000", "CLIENTE DEMO 08", "6108", "awaiting_collection", "warn", "待 24h 作废", "ok", "平台已取消", 2, "买家已取消订单且当前为已打单待揽收，请核实包裹仍在仓内后尽快在 24 小时内作废。"],
+  ["s8", "a1", "TIK903_BR_BT", "9000000000000000003", "2026-12-08", "normal", "completed", 19.90, 199.00, 5, "比例 10%，扣卖家折与平台折，不含运费", "900000000000077811", "9100000000004941990", "67029000", "PE", "50010000", "CLIENTE DEMO 09", "6108", "in_transit", "ok", "税局已授权", "ok", "平台已验票", 2, ""],
+  ["s9", "a1", "TIK903_BR_BT", "9000000000000000003", "2026-11-29", "sample", "completed", 0.01, 0, 6, "样品订单（0 元单价自动兜底 R$ 0,01）", "900000000000077502", "9100000000004941502", "67029000", "ES", "29010000", "CLIENTE DEMO 10", "6910", "in_transit", "ok", "税局已授权", "ok", "平台已验票", 1, ""],
+  ["s10", "a1", "TIK903_BR_BT", "9000000000000000003", "2026-11-19", "returned", "returned", 25.00, 0, 7, "退货入库冲红票（整单退）", "900000000000077301", "9100000000004941301", "67029000", "RS", "96000000", "CLIENTE DEMO 11", "2202", "in_transit", "warn", "已开退货票", "idle", "无需回传", 2, ""],
+  ["s11", "a2", "TIK901_BR_BT", "9000000000000000001", "2026-11-13", "canceled", "canceled", 76.30, 0, 8, "24 小时内未出仓取消原票", "900000000000077205", "9100000000004941205", "67029000", "SP", "01311000", "CLIENTE DEMO 12", "5102", "awaiting_shipment", "warn", "税局已作废", "idle", "已解绑", 1, ""]
+];
+
+const ledgerHeaders32 = ["发票账号", "公司备注", "CNPJ", "序列号", "发票号", "动作", "订单号", "平台订单号", "店铺名称", "Key", "类型", "CFOP", "客户", "目的地", "邮编", "计税金额", "Base ICMS", "Vlr.ICMS", "Base ST", "Vlr.ST", "Vlr.FCP-ST", "Valr.IPI", "Vlr.IPIDev.", "Vlr.PIS", "Vlr.COFINS", "Vlr.Seguro", "Vlr.Outros", "Vlr.Desconto", "Vlr.Frete", "状态", "日期", "备注"];
+
+const state = {
+  page: "records",
+  accounts: structuredClone(demoAccounts),
+  rules: structuredClone(demoRules),
+  records: demoRows.map(([id, account, shop, shopId, date, type, status, amount, paid, no, snapshot, order, pack, ncm, destUf, destCep, buyerName, cfop, shipStage, sefazTone, sefazTxt, tkTone, tkTxt, origQty, error]) => ({
+    id, account, shop, shopId, date, type, status, amount, paid, no, snapshot, order, pack, ncm, destUf, destCep, buyerName, cfop, shipStage, sefazTone, sefazTxt, tkTone, tkTxt, origQty, error,
+    ref: `BR_${shopId}_${pack}`,
+    key: no ? ("352612111111100001915502000000" + String(no).padStart(4, "0") + "1566782970").slice(0, 44) : "",
+    nProt: no ? `10000000000${String(no).padStart(4, "0")}` : "",
+    cancelReason: ""
+  })),
+  recordTab: "all",
+  recordFilter: { account: "", shop: "", type: "", start: "", end: "", q: "" },
+  report: { view: "summary", grain: "date", account: "", shop: "", start: "2026-12-01", end: "2026-12-12", period: "month" },
+  accountFilter: { q: "", status: "" },
+  ruleFilter: { account: "" },
+  checked: new Set(),
+  accountId: "a1",
+  accountTab: "company",
+  taxKind: "default",
+  drawerMode: ""
+};
+
+const accountById = id => state.accounts.find(a => a.id === id);
+const recordById = id => state.records.find(r => r.id === id);
+const normalizeCnpj = v => String(v || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+const cnpjValid = v => { const c = normalizeCnpj(v); return /^[A-Z0-9]{14}$/.test(c) && new Set(c).size > 1; };
+const expiryDays = a => a.expiry ? Math.ceil((Date.parse(a.expiry) - Date.parse(nowBR)) / 86400000) - 1 : null;
+const cleanNum = v => Number(cents(v)).toString();
+function pushAudit(accountId, action, detail) {
+  auditLogs.unshift({ accountId, time: `${nowBR} ${clock}`, actor: "财务管理员（当前演示）", action, detail });
+}
+function ruleSummary(r) {
+  if (!r) return "未配置";
+  const types = [r.enableNormal ? "常规转售" : "", r.enableSample ? "样品订单" : ""].filter(Boolean).join(" + ") || "未启用";
+  const discs = [r.deductSellerDiscount ? "扣卖家折" : "", r.deductPlatformDiscount ? "扣平台折" : ""].filter(Boolean).join("、") || "不扣折扣";
+  return `${types}｜比例 ${r.pct}%，${discs}，${r.includeFreight ? "含买家运费" : "不含运费"}`;
+}
+
+let toastTimer, modalSubmit;
+function toast(msg) {
+  $("toast").textContent = msg;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $("toast").textContent = ""; }, 3200);
+}
+
+function download(name, mime, data) {
+  const url = URL.createObjectURL(new Blob([data], { type: mime }));
+  const a = document.createElement("a");
+  a.href = url; a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+function exportCsv(filename, headers, rows) {
+  const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+  download(filename, "text/csv;charset=utf-8", "\uFEFF" + [headers, ...rows].map(r => r.map(q).join(",")).join("\r\n"));
+}
+function crc32(bytes) {
+  let crc = 0xffffffff;
+  for (const b of bytes) { crc ^= b; for (let i = 0; i < 8; i++) crc = (crc >>> 1) ^ (-(crc & 1) & 0xedb88320); }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+function makeZip(files) {
+  const bytes = [], idx = [], enc = new TextEncoder();
+  const le = (out, v, n) => { for (let i = 0; i < n; i++) out.push((v >>> (i * 8)) & 255); };
+  for (const [filename, content] of files) {
+    const nm = enc.encode(filename), dt = enc.encode(content), off = bytes.length, c = crc32(dt);
+    le(bytes, 0x04034b50, 4); le(bytes, 20, 2); le(bytes, 2048, 2); le(bytes, 0, 2); le(bytes, 0, 4); le(bytes, c, 4); le(bytes, dt.length, 4); le(bytes, dt.length, 4); le(bytes, nm.length, 2); le(bytes, 0, 2); bytes.push(...nm, ...dt);
+    le(idx, 0x02014b50, 4); le(idx, 20, 2); le(idx, 20, 2); le(idx, 2048, 2); le(idx, 0, 2); le(idx, 0, 4); le(idx, c, 4); le(idx, dt.length, 4); le(idx, dt.length, 4); le(idx, nm.length, 2); le(idx, 0, 2); le(idx, 0, 2); le(idx, 0, 2); le(idx, 0, 2); le(idx, 0, 4); le(idx, off, 4); idx.push(...nm);
+  }
+  const start = bytes.length;
+  bytes.push(...idx); le(bytes, 0x06054b50, 4); le(bytes, 0, 4); le(bytes, files.length, 2); le(bytes, files.length, 2); le(bytes, idx.length, 4); le(bytes, start, 4); le(bytes, 0, 2);
+  return new Uint8Array(bytes);
+}
+const demoXml = x => `<?xml version="1.0" encoding="UTF-8"?>\n<!-- DEMO SEM VALOR FISCAL -->\n<nfeProc versao="4.00"><pedido>${esc(x.order)}</pedido><pacote>${esc(x.pack)}</pacote><chNFe>${esc(x.key)}</chNFe>${x.refKey?`<refNFe>${esc(x.refKey)}</refNFe>`:""}<cfop>${esc(x.cfop)}</cfop><vNF>${x.amount.toFixed(2)}</vNF></nfeProc>`;
+function demoA4Pdf(x) {
+  const lines = ["DANFE A4 (VISUALIZACAO FINANCEIRA)", "SEM VALOR FISCAL", `NF-e: ${x.no}  |  Data: ${x.date}`, `Pedido: ${x.order}`, `CFOP: ${x.cfop}  |  Valor: BRL ${x.amount.toFixed(2)}`];
+  const stream = `BT /F1 13 Tf 36 790 Td ${lines.map((l, i) => `${i ? "0 -22 Td " : ""}(${l}) Tj`).join("\n")} ET\n`;
+  const objs = ["<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids [3 0 R] /Count 1 >>", "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>", "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>", `<< /Length ${stream.length} >>\nstream\n${stream}endstream`];
+  let out = "%PDF-1.4\n", pos = [];
+  objs.forEach((o, i) => { pos.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+  const end = out.length;
+  return out + `xref\n0 6\n0000000000 65535 f \n${pos.map(n => String(n).padStart(10, "0") + " 00000 n ").join("\n")}\ntrailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${end}\n%%EOF\n`;
+}
+
+function field(label, control, cls = "", req = false, hint = "") {
+  return `<label class="field ${cls}"><span class="field-label ${req ? "req" : ""}">${label}</span>${control}${hint ? `<span class="field-hint">${hint}</span>` : ""}</label>`;
+}
+function selectEl(name, options, current, attrs = "") {
+  return `<select name="${name}" ${attrs}>${options.map(([v, l]) => `<option value="${esc(v)}"${sel(v, current)}>${esc(l)}</option>`).join("")}</select>`;
+}
+function checkEl(name, on, label) {
+  return `<label class="check-item"><input type="checkbox" name="${name}"${chk(on)}><span>${label}</span></label>`;
+}
+
+/* ==========================================================================
+   Page 1: 开票记录 (Fiscal Clearing Ledger)
+   ========================================================================== */
+// 演示数据仅在内存中处理。订单源和开票任务分开，工作台从订单源左关联。
+const omsPool=new Map(), defaultShop=()=>[["","全部店铺"],...Array.from(new Set([...state.rules,...state.records].map(x=>x.shop))).map(s=>[s,s])], companies=()=>[["","全部主体"],...state.accounts.map(a=>[a.id,a.name])];
+const nowBR='2026-12-12', clock='14:00', warnMinutes=120, cancelWarn=240;
+const docNo=(a,no,ym=nowBR)=>'35'+ym.slice(2,7).replace('-','')+normalizeCnpj(a.cnpj)+'55'+String(a.series).padStart(3,'0')+String(no).padStart(9,'0')+'1123456780';
+const line=(sku,qty,total)=>({sku,qty,total,done:0,hold:0});
+const init=x=>{
+ const a=accountById(x.account);
+ x.events=[]; x.series=a.series; x.lines=[line('BR-'+x.id.toUpperCase()+'-01',x.origQty||1,x.amount||x.paid)];
+ if(x.no)x.key=docNo(a,x.no,x.date);
+ x.buyerName=x.buyerName.split(' ')[0]+' ***';
+ if(x.date===today)x.date=nowBR;
+ if(x.status==='canceled')x.cancelDate=x.date;
+ if(!['returned','canceled'].includes(x.type))omsPool.set(x.ref,x);
+};
+state.records.forEach(x=>{init(x);x.frozenRule=structuredClone(state.rules.find(t=>t.shopId===x.shopId))});
+function sample(id,base,fields){
+ const x={...recordById(base),id,pack:String(9100000000004943000n+BigInt(id.slice(1))),order:String(900000000000078000n+BigInt(id.slice(1))),date:nowBR,error:'',...fields};
+ x.ref='BR_'+x.shopId+'_'+x.pack;
+ if(x.no)x.nProt='10000000000'+String(x.no).padStart(4,'0');
+ init(x);state.records.push(x);return x;
+}
+const patch=(id,obj)=>Object.assign(recordById(id),obj);
+sample('s12','s11',{type:'normal',status:'overdue',no:10,date:'2026-12-11',age:29,shipStage:'awaiting_shipment',snapshot:'常规转售 · 规则版本 02',tkTxt:'平台已取消',sefazTxt:'已授权',error:'授权已过 29 小时，货物未出库'});
+sample('s13','s8',{no:11,status:'refund',error:'买家仅退款，无退货入库凭证'});
+sample('s14','s8',{no:12,status:'transit',error:'买家拒收，退件运输中',shipStage:'in_transit'});
+sample('s15','s3',{no:13,status:'checking',tkTxt:'待验票',batch:'BR-1212-01',due:238,amount:60,paid:60});
+sample('s16','s8',{no:14,paid:250,amount:25,date:'2026-11-17',order:recordById('s10').order,pack:recordById('s10').pack,status:'full'});
+patch('s10',{original:'s16',refKey:recordById('s16').key,ref:recordById('s16').ref+'_DEV_1'});
+recordById('s16').lines[0].done=2;
+patch('s8',{status:'received',lines:[line('BR-FOLHA-01',2,14.90),line('BR-FOLHA-02',1,5)],error:'已收货，请按原发票逐行核对',proof:'RK-1212-018'});
+patch('s7',{age:22.5,error:'已打面单，需拦截并核实在仓',tkTxt:'平台已取消'});
+patch('s3',{due:60,error:'上传项报错 10007014，先核对原上传结果',batch:'BR-1212-01',tkTxt:'上传待核实'});
+patch('s4',{due:350,no:15,pendingKey:docNo(state.accounts[0],15),amount:128,error:'等待税局回执，只查原 Key'});
+patch('s5',{due:108,error:'邮编无法匹配城市编码，需先修正地址'});
+patch('s6',{due:243});
+patch('s1',{age:6,tkTxt:'已验票'});
+patch('s2',{age:6,tkTxt:'已验票'});
+for(let i=0;i<2;i++){
+ const base=recordById(i?'s6':'s4'),x={...base,id:'m'+i,pack:'910000000000500003'+i,order:'90000000000008901'+i,no:null,key:'',nProt:'',pendingKey:'',due:i?281:43,status:'missing',error:'OMS 已锁库，未找到开票任务',amount:0,tkTxt:'未上传',sefazTxt:'未建任务',events:[],snapshot:'补建前重新核对店铺开票规则'};
+ x.ref='BR_'+x.shopId+'_'+x.pack;omsPool.set(x.ref,x);
+}
+for(let i=0;i<9;i++){
+ const v=[109.5,91.34,125.13,152.19,120,159.99,171.80,116.58,163.79][i],id='s'+(i+21),day='2026-12-'+String(i<7?1+i:i+2).padStart(2,'0');
+ sample(id,i%2?'s3':'s6',{status:'completed',shipStage:'in_transit',no:20+i,paid:v,amount:v,date:day,buyerId:'BR-C'+i,age:120,origQty:1,tkTxt:'已验票',batch:null,buyerName:'DEMO ***'});
+}
+sample('s31','s6',{status:'canceled',type:'normal',shipStage:'awaiting_shipment',no:17,paid:42,amount:42,date:'2026-12-10',buyerId:'DM-AA',tkTxt:'平台已取消',origQty:1,buyerName:'DEMO ***',cancelReason:'Cancelamento da venda antes do envio'});
+recordById('s8').lines.forEach(l=>l.received=l.qty);
+recordById('s8').origQty=3;
+recordById('s14').lines=[line('BR-RET-01',2,19.90)];
+state.accounts[0].next=28;state.accounts[1].next=29;
+const auditEvent=(x,title)=>{x.events.push(title);pushAudit(x.account,title,x.order+' / '+x.pack)};
+const allRows=()=>[...Array.from(omsPool.values()).filter(o=>!state.records.some(t=>t.ref===o.ref)),...state.records];
+const lookup=id=>allRows().find(t=>t.id===id);
+const has=(x,list)=>list.split(' ').includes(x.status);
+const blocked=x=>has(x,'missing failed ready processing checking upload_failed retransmit uncertain');
+const finance=x=>has(x,'pending_cancel overdue refund received reviewing');
+const deadline=x=>x.status==='pending_cancel'?Math.round((24-x.age)*60):blocked(x)?x.due:null;
+const soon=x=>deadline(x)!=null&&deadline(x)>0&&deadline(x)<=(x.status==='pending_cancel'?cancelWarn:warnMinutes);
+const allowed=l=>Math.max(0,Math.min(l.qty,l.received??l.qty)-l.done-l.hold);
+const monitor={missing:x=>x.status==='missing',blocked,soon,finance};
+const isAbnormal=x=>blocked(x)||finance(x);
+const sc={missing:'漏建任务',failed:'预检失败',ready:'待开票',processing:'税局处理中',checking:'待平台验票',upload_failed:'上传待核实',retransmit:'可重传原票',uncertain:'待核对',completed:'已验票',pending_cancel:'待取消原票',overdue:'逾期取消审核',refund:'仅退款待核',transit:'退件在途',received:'实退待核',returned:'退货入库票',full:'已整退',canceled:'原票已取消',closed:'财务已处理',reviewing:'财务跟进中'};
+const groups={all:['全部记录',()=>true],todo:['待处理',isAbnormal],ok:['已验票',x=>x.status==='completed'],reverse:['取消与售后',x=>has(x,'pending_cancel overdue refund transit received returned full canceled closed reviewing')]};
+const cards=[
+ ['missing','漏建开票任务','应开包裹尚未建任务','M5 3h10l4 4v14H5z M12 9v4m0 4h.01','#dc513c'],
+ ['blocked','阻塞发货','含漏建、签发和验票未通过','M2 6h12v11H8m-4 0H2V6m12 4h5l3 4v3h-2m-4 0h-2 M8 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0m12 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0','#cb730c'],
+ ['soon','即将超时','发货剩余 ≤ 2h 或取消 ≤ 4h','M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 6v6l4 2','#be4b1e'],
+ ['finance','待财务处理','原票取消、退款与退货核对','M4 4h16v16H4zM8 8h8M8 12h8M8 16h4','#246ad4']
+];
+function scoped(x,f){
+ return (!f.account||x.account===f.account)&&(!f.shop||x.shop===f.shop)&&(!f.start||x.date>=f.start)&&(!f.end||x.date<=f.end);
+}
+function pool(){const f=state.recordFilter;return allRows().filter(x=>scoped(x,f)&&(!f.status||x.status===f.status)&&(!f.type||x.type===f.type)&&(!f.q||[x.order,x.pack,x.key,x.pendingKey,x.no,x.no?x.series+'-'+x.no:'',x.destUf,x.cfop,x.shop].some(s=>String(s??'').toLowerCase().includes(f.q.trim().toLowerCase()))))}
+function filterRecords(){return pool().filter(monitor[state.recordTab]||groups[state.recordTab][1]).sort((a,b)=>(deadline(a)??(finance(a)?3000:9999))-(deadline(b)??(finance(b)?3000:9999))||b.date.localeCompare(a.date))}
+const bt=(label,act,id='',cls='link-btn')=>`<button type="button" class="${cls}" data-act="${act}" data-id="${esc(id)}">${label}</button>`;
+const head=(title,content='',sub='')=>`<div class="page-head"><div><h1>${title}</h1>${sub?`<p>${sub}</p>`:''}</div><div class="head-actions">${content}</div></div>`;
+const tabs=(groups,current,action)=>`<div class="seg-tabs">${groups.map(([v,l,n])=>`<button type="button" class="seg-tab" role="tab" aria-selected="${current===v}" data-act="${action}" data-id="${esc(v)}">${l}${n===undefined?'':`<span class="tab-num">${n}</span>`}</button>`).join('')}</div>`;
+const dt=f=>`<span class="range"><input aria-label="开始日期" type="date" name="start" value="${f.start}"><span>至</span><input aria-label="结束日期" type="date" name="end" value="${f.end}"></span>`;
+const pick=(f,k,options,label)=>selectEl(k,options,f[k],`aria-label="${label}" title="${label}"`);
+const query=(id)=>`<div class="head-actions"><button class="btn primary" type="submit">查询</button>${bt('重置','reset-'+id+'-filter','','btn')}</div>`;
+function steps(x){
+ const ok=!!x.key&&!has(x,'canceled'),left=x.status==='canceled'?'已取消':ok?'已授权':({missing:'未建任务',failed:'预检失败',processing:'签发中',ready:'待签发'}[x.status]||'待核对');
+ const right=({missing:'未上传',failed:'未上传',ready:'未上传',processing:'未上传',upload_failed:'上传待核实',retransmit:'回传失败',checking:'待验票',returned:'无需上传',pending_cancel:'订单取消',overdue:'订单取消',canceled:'已取消',uncertain:'结果未知'})[x.status]||(x.cancelRequested||x.tkTxt==='平台已取消'?'订单取消':'已验票');
+ return `<div class="pipeline"><span class="stage ${ok?'ok':has(x,'missing failed')?'bad':'idle'}">${left}</span><span class="pipe-sep">›</span><span class="stage ${has(x,'upload_failed retransmit')?'bad':right==='已验票'?'ok':'idle'}">${right}</span></div>`;
+}
+const actions={missing:['补建任务','repair'],failed:['修正地址','retry'],ready:['提交开票','issue'],processing:['查询原票','query-sefaz'],checking:['核对验票','check-tk'],upload_failed:['查上传结果','check-tk'],retransmit:['仅重传原票','reupload-tk'],pending_cancel:['取消原票','cancel-nfe'],overdue:['逾期审核','refer'],refund:['核对退款','refer'],transit:['确认收货','receive'],received:['核对退票','return-nfe'],reviewing:['记录结论','resolve']};
+function op(x,drawer=false){let a=actions[x.status];return a?bt(a[0],a[1],x.id,drawer?'btn primary':'link-btn'):''}
+function dueLabel(x){
+ const d=deadline(x);if(d==null)return `<small class="cell-sub">${x.shipStage==='in_transit'?'已交运':x.status==='completed'?'验票通过':x.status==='overdue'?'已过取消时限':'—'}</small>`;
+ return `<b class="${soon(x)?'urg':''}">${Math.floor(d/60)?Math.floor(d/60)+'时':''}${d%60?d%60+'分':''}</b><span class="cell-sub">${x.status==='pending_cancel'?'取消截止':'发货截止'}</span>`;
+}
+function renderRecords(){
+ const all=pool(),rows=filterRecords(),f=state.recordFilter,tab=state.recordTab;
+ const metrics=cards.map(([k,label,tip,path,color])=>`<button class="met" data-act="record-tab" data-id="${k}" aria-pressed="${k===tab}" style="--tone:${color}"><span class="symbol"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${path}"/></svg></span><span class="m-name">${label}</span><strong>${all.filter(monitor[k]).length}</strong><small>${tip}</small></button>`).join('');
+ const active=cards.find(c=>c[0]===tab),more=f.start||f.end||f.type;
+ const body=rows.map(x=>`<tr class="${soon(x)?'near':''}">
+ <td>${has(x,'missing failed')?`<input type="checkbox" aria-label="选择 ${x.order}" data-check="${x.id}"${chk(state.checked.has(x.id))}>`:''}</td>
+ <td><div class="cell-main">${bt(x.order,'open-record',x.id,'cell-link')}${bt(iconCopy,'copy-text',x.order,'copy-mini')}</div><small class="cell-sub mono">${x.pack}</small></td>
+ <td><b>${esc(x.shop)}</b><span class="cell-sub" title="${esc(accountById(x.account)?.name)}">${esc(accountById(x.account)?.name.split(' ').slice(0,2).join(' '))} · ${x.destUf}</span></td>
+ <td>${steps(x)}<span class="cell-sub ${has(x,'failed missing upload_failed')?'badtext':''}">${esc(x.error|| (x.status==='completed'?shipStages[x.shipStage]:sc[x.status]))}</span></td>
+ <td>${dueLabel(x)}</td><td>${x.no?x.series+'-'+x.no:'—'} · ${docTypes[x.type]}<span class="cell-sub">${x.date}</span></td>
+ <td class="num">${x.key?money(x.amount):'—'}<span class="cell-sub">实付 ${money(x.paid)}</span></td>
+ <td class="fixed"><div class="rowops">${op(x)}${bt('详情','open-record',x.id)}${!op(x)&&x.key?bt('XML','xml',x.id):''}</div></td></tr>`).join('');
+ return head('开票记录'+pin('C1')+pin('C3')+pin('C4'),bt('导出明细台账','export-ledger','','btn')+bt('按月导出 XML','export-xml','','btn')+pin('C6'),'巴西时间 '+nowBR+' '+clock+'　·　按包裹核对，待办含跨日未结记录')+
+ `<div class="metgrid">${metrics}</div>
+
+ <section class="sheet"><div class="sheet-bar">${tabs(Object.entries(groups).map(([k,[name,test]])=>[k,name,all.filter(test).length]),tab,'record-tab')}
+ <div class="head-actions"><span class="hint">同一包裹可命中多项</span><button class="btn sm" data-act="batch-retry" ${!state.checked.size?'disabled':''}>批量处理（${state.checked.size}）</button></div></div>
+ <form id="record-filter" class="filter-strip searchline">
+ <input name="q" type="search" value="${esc(f.q)}" aria-label="查找包裹" placeholder="订单号、包裹号、票号或 Key">
+ ${pick(f,'account',companies(),'开票主体')+pick(f,'shop',defaultShop(),'店铺')+pick(f,'status',[['','全部状态'],...Object.entries(sc)],'处理状态')}
+ <button type="button" class="link-btn" data-act="expand">${state.expand?'收起':more?'已筛选':'更多筛选'} ${state.expand?'⌃':'⌄'}</button>${query('record')}
+ <div class="moref" ${state.expand?'':'hidden'}>记录日期 ${dt(f)} ${pick(f,'type',[['','全部票据类型'],...Object.entries(docTypes)],'票据类型')}</div></form>
+ ${active?`<div class="selected">${active[1]}　<b>${rows.length} 个包裹</b> ${bt('清除 ×','record-tab','all')}</div>`:''}
+ <div class="table-scroll"><table class="desk"><thead><tr><th></th><th>平台订单号 / 包裹号</th><th>店铺 / 主体</th><th>税局签发 › TikTok 验票</th><th>剩余时间</th><th>票号 / 类型</th><th class="num">票面额 (R$)</th><th class="fixed">操作</th></tr></thead><tbody>${body||'<tr><td colspan="8" class="blank">当前条件下没有记录</td></tr>'}</tbody></table></div><div class="sheet-foot">共 ${rows.length} 条　·　按截止时间优先排列 ${pin('C2')}</div></section>`
+}
+
+function buildLedgerRows32(list) {
+  return list.filter(x => x.key).map(x => {
+    const acc = accountById(x.account);
+    const act = x.type === "returned" ? "入库" : "出库";
+    const st = x.status === "canceled" ? "已取消" : x.status === "returned" ? "已退票" : "已开票";
+    return [
+      acc?.name || "", "", normalizeCnpj(acc?.cnpj || ""), x.series ?? acc?.series ?? 20, x.no, act,
+      `YH${x.id.toUpperCase()}`, x.order, x.shop, x.key, x.type,
+      x.cfop || "6108", x.buyerName || "—", x.destUf || "SP", x.destCep || "", cleanNum(x.amount),
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, st, `${x.date} 09:15:00`, x.refKey || x.cancelReason || ""
+    ];
+  });
+}
+
+const archiveRows=()=>state.records.filter(x=>x.key);
+const sumReturns=x=>cents(state.records.filter(r=>r.original===x.id).reduce((s,r)=>s+r.amount,0));
+const debit=x=>x.status==='canceled'?x.amount:sumReturns(x);
+const by=(arr,fn)=>{const m=new Map();for(let x of arr){const k=fn(x);if(!m.has(k))m.set(k,[]);m.get(k).push(x)}return [...m]};
+function total(rows){
+ const n=by(rows,x=>x.shopId+'_'+x.order),a=cents(rows.reduce((v,x)=>v+x.amount,0)),c=cents(rows.reduce((v,x)=>v+debit(x),0)),r=n.filter(([_,items])=>items.every(x=>debit(x)>=x.amount)).length,customers=new Set(rows.map(x=>x.buyerId||x.order)).size;
+ return [n.length,a,n.length-r,cents(a-c),r,c,customers,customers?cents(a/customers):0]
+}
+const summaries={summary:'开票汇总',ledger:'发票明细'};
+const dates={month:['2026-12-01',nowBR],last_month:['2026-11-01','2026-11-30'],year:['2026-01-01',nowBR],last:['2025-01-01','2025-12-31']};
+const hdr9=['日期','总订单量','总销售额','有效订单量','有效销售额','取消订单量','取消订单销售额','客户数','客单价'];
+const drillView={open:new Set(),focus:'',back:null};
+const periodOf=(x,k)=>k==='month'?x.date.slice(0,7):x.date;
+const reportRows=()=>archiveRows().filter(x=>scoped(x,state.report));
+const salesOnly=rows=>rows.filter(x=>x.type!=='returned');
+function selectedSales(){
+  const f=state.report;
+  return salesOnly(reportRows()).filter(x=>!drillView.focus||periodOf(x,f.grain)===drillView.focus);
+}
+function repList(){
+ const f=state.report;
+ if(f.view==='ledger'&&drillView.back){
+  const orig=salesOnly(reportRows()),ids=new Set(orig.map(x=>x.id));
+  return archiveRows().filter(x=>ids.has(x.id)||(x.type==='returned'&&ids.has(x.original)));
+ }
+ return f.view==='summary'?selectedSales():reportRows()
+}
+function sets(k,rows=salesOnly(reportRows())){
+ const pairs=by(rows,x=>k==='company'?x.account:k==='shop'?x.shop:periodOf(x,k));
+ return pairs.sort((a,b)=>k==='date'||k==='month'?b[0].localeCompare(a[0]):total(b[1])[3]-total(a[1])[3])
+}
+function reportShops(acc){
+ const names=new Set([...state.rules,...state.records].filter(x=>!acc||x.account===acc).map(x=>x.shop));
+ return [['','全部店铺'],...[...names].sort().map(n=>[n,n])];
+}
+const displayRange=(f)=>f.start===f.end?(f.start||'全部日期'):(f.start||'最早')+' 至 '+(f.end||'今天');
+function focusRange(f){
+ const period=drillView.focus;
+ if(!period)return [f.start,f.end];
+ if(f.grain==='date')return [period,period];
+ const last=new Date(Date.UTC(+period.slice(0,4),+period.slice(5),0)).toISOString().slice(0,10);
+ return [f.start&&f.start>period+'-01'?f.start:period+'-01',f.end&&f.end<last?f.end:last];
+}
+function reportBars(f){
+ const v=f.grain, bars=sets(v).reverse().map(([key,rows])=>({key,m:total(rows)})),peak=Math.max(.01,...bars.map(b=>b.m[1]));
+ const mode=(k,l)=>`<button type="button" data-act="report-grain" data-id="${k}" aria-pressed="${v===k}">${l}</button>`;
+ const plot=bars.map(({key,m})=>`<button data-act="report-focus" data-id="${key}" type="button" aria-pressed="${key===drillView.focus}" title="${esc(key)} · 有效 ${money(m[3])} · 取消及退票 ${money(m[5])} · 点击筛选下方公司"><b>${money(m[1]).replace('R$','').trim()}</b><div style="height:${Math.max(1,60*m[1]/peak)}px"><div style="height:${m[1]?100*m[5]/m[1]:0}%"></div></div><span>${v==='date'&&f.start&&f.end&&f.start.slice(0,4)===f.end.slice(0,4)?key.slice(5):esc(key)}</span></button>`).join('');
+ return `<div class="rchart"><div class="bar-title"><div class="head-actions"><strong>开票金额趋势</strong><div class="rhythm" role="group" aria-label="时间粒度">${mode('date','按日')}${mode('month','按月')}</div></div><span><i></i>有效销售额　<i class="d"></i>取消及退票金额</span></div>${bars.length?`<div class="rchartline">${plot}</div>`:''}</div>`
+}
+function companySummary(sales){
+ const f=state.report,groups=sets('company',sales),allOpen=groups.length&&groups.every(([id])=>drillView.open.has(id));
+ const cn=['开票主体 / 店铺','总订单量','总销售额','有效订单量','有效销售额','取消订单量','取消及退票金额','客户数','客单价','操作'];
+ const row=(label,rows,kind,account='',shop='')=>`<tr class="sum-${kind}" data-company="${esc(account)}" data-store="${esc(shop)}"><td>${label}</td>${total(rows).map((n,i)=>`<td class="num">${[1,3,5,7].includes(i)?money(n):n}</td>`).join('')}<td><button type="button" class="link-btn" data-act="drill" data-id="${esc(JSON.stringify([account,shop]))}">查看明细</button></td></tr>`;
+ const content=groups.map(([id,items])=>{
+   const a=accountById(id), shops=sets('shop',items),open=drillView.open.has(id);
+   const label=`<button type="button" class="company-toggle" data-act="expand-company" data-id="${esc(id)}" aria-expanded="${open}" title="${open?'收起店铺':'展开店铺'}"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" d="m6 4 4 4-4 4"/></svg><span><b>${esc(a.name)}</b><small>${esc(a.cnpj)}　·　${shops.length} 家店铺</small></span></button>`;
+   return row(label,items,'company',id)+(open?shops.map(([shop,group])=>row(`<span class="store-branch">${esc(shop)}</span>`,group,'shop',id,shop)).join(''):'')
+ }).join('');
+ return `<div class="summary-label"><div><strong>按开票主体汇总</strong><span class="hint">${drillView.focus?`<span class="focus-tag">${drillView.focus} ${bt('清除 ×','report-focus',drillView.focus)}</span>`:displayRange(f)}</span></div>${groups.length?bt(allOpen?'收起全部店铺':'展开全部店铺','expand-companies',allOpen?'close':'open'):''}</div>
+ <div class="table-scroll"><table class="summarytable"><thead><tr>${cn.map((s,i)=>`<th class="${i>0&&i<9?'num':''}">${s}</th>`).join('')}</tr></thead><tbody>${sales.length?row('合计',sales,'total')+content:'<tr><td class="blank" colspan="10">当前范围没有已归档的原票</td></tr>'}</tbody></table></div>`
+}
+function ledgerTable(list){
+ const ledger=buildLedgerRows32(list);
+ const body=ledger.map((r,i)=>`<tr>${r.map((s,j)=>`<td>${j===7?bt(esc(s),'open-record',list[i].id):esc(s)}</td>`).join('')}</tr>`).join('');
+ return `<div class="table-scroll"><table class="ldg"><thead><tr>${ledgerHeaders32.map(s=>`<th>${esc(s)}</th>`).join('')}</tr></thead><tbody>${body||'<tr><td class="blank" colspan="32">当前范围没有已归档的票据</td></tr>'}</tbody></table></div>`
+}
+function renderReports(){
+ const f=state.report,led=f.view==='ledger',list=repList(),sales=salesOnly(list),t=total(sales);
+ const scope=led&&drillView.back;
+ const vals=led?[['归档票据',list.length],['正向票',sales.length],['已取消原票',sales.filter(x=>x.status==='canceled').length],['退货入库票',list.length-sales.length]]:[['有效销售额',money(t[3])],['总销售额',money(t[1])],['取消及退票金额',money(t[5])],['客单价',money(t[7])]];
+ const exp=led?bt('导出明细台账','export-ledger','','btn primary'):bt('导出日度汇总','export-report','','btn primary');
+ const prompt=scope?'按原票开具日期筛选，含关联的跨期退货票。':led?'按每张票的开具日期筛选，退货票单列。':'按原开票日归属，点击柱形图可筛选日期。部分退货只冲减金额。';
+ return head('发票报表'+pin('D1')+pin('D3'),(scope?bt('返回汇总','back-report','','btn'):'')+exp+pin('D2'),'金额按 NF-e 票面统计 · 巴西雷亚尔（BRL）')+
+ `<div class="metric-rail">${vals.map(([l,n],i)=>`<div class="metric-cell ${['tone-accent','','tone-warn',''][i]}"><span class="metric-label">${l}</span><b class="metric-val">${n}</b></div>`).join('')}</div>
+ <section class="sheet report-sheet"><div class="sheet-bar">${tabs(Object.entries(summaries),f.view,'report-view')}<div class="head-actions">${[['last','去年'],['year','今年'],['last_month','上月'],['month','本月']].map(([k,l])=>bt(l,'report-period',k,'btn sm '+(f.period===k?'active':''))).join('')}</div></div>
+ <form class="filter-strip" id="report-filter">${pick(f,'account',companies(),'开票主体')+pick(f,'shop',reportShops(f.account),'店铺')+dt(f)}${query('report')}</form>
+ ${scope?`<div class="subscope"><span>汇总明细　<b>${esc(scope.name)}</b>　·　按原票日期，含关联退货票</span>${bt('退出限定范围','clear-report-drill')}</div>`:''}
+ ${led?ledgerTable(list):reportBars(f)+companySummary(sales)}
+ <div class="sheet-foot">${prompt}${led?' 点击平台订单号可查看票据。':' 订单与客户在当前范围内分别去重。'}</div></section>`
+}
+
+
+const doLedger=()=>{
+ const list=(state.page==='reports'?repList():filterRecords().filter(x=>x.key));
+ if(!list.length)return toast('当前筛选范围内没有已归档的票据');
+ const rows=buildLedgerRows32(list).map(r=>r.map((v,i)=>[2,6,7,9,14].includes(i)?'\t'+v:v));
+ exportCsv('发票明细台账-32列.csv',ledgerHeaders32,rows);toast('已按当前筛选导出 '+list.length+' 条归档票据')
+};
+function zipDialog(){
+ const f=state.recordFilter;
+ openModal('按月导出 XML',`<p class="hint">按下方主体、店铺及凭证发生月份导出。包含正向、取消、退货和废号四类凭证，不受待办状态限制。</p>
+ ${field('开票主体',pick(f,'account',companies(),'主体'))+field('店铺',pick(f,'shop',defaultShop(),'店铺'))+field('凭证发生月份',`<input type="month" name="month" required value="${f.start?.slice(0,7)||'2026-12'}">`)}`,d=>{
+ const roots=['01_授权正向票','02_取消回执','03_退货入库票','04_废号回执'],files=[];
+ for(const x of archiveRows().filter(x=>scoped(x,d))){
+  const name='/'+x.key+'.xml';
+  if(x.date.startsWith(d.month))files.push([roots[x.type==='returned'?2:0]+name,demoXml(x)]);
+  if(x.cancelDate?.startsWith(d.month))files.push([roots[1]+name,`<!-- DEMO --><procEventoNFe><chNFe>${x.key}</chNFe><cStat>135</cStat></procEventoNFe>`]);
+ }
+ if(!files.length)return modalFail('所选范围无已归档文件');
+ const n=files.length;for(const k of roots)if(!files.some(([p])=>p.startsWith(k)))files.push([k+'/说明.txt','当前演示范围无此类凭证']);
+ download('NF-e-'+d.month+'.zip','application/zip',makeZip(files));toast('已打包 '+n+' 份模拟凭证')
+ },'导出 ZIP')
+}
+const ops={};
+function clearReportScope(){
+ drillView.focus='';drillView.back=null;drillView.open.clear();
+ if(state.report.shop)for(const x of reportRows())drillView.open.add(x.account)
+}
+function restoreSummary(){
+ const ctx=drillView.back;
+ if(ctx){
+  Object.assign(state.report,ctx.filters);drillView.focus=ctx.focus;drillView.open=new Set(ctx.open);drillView.back=null;
+ }
+ state.report.view='summary';render();
+ if(ctx){window.scrollTo(0,ctx.y);const plot=document.querySelector('.rchartline');if(plot)plot.scrollLeft=ctx.scroll}
+}
+function submitReport(values){
+ const f=state.report;
+ Object.assign(f,values,{period:Object.keys(dates).find(k=>dates[k][0]===values.start&&dates[k][1]===values.end)||''});
+ clearReportScope();render()
+}
+document.addEventListener('change',e=>{
+ if(!e.target.matches('#report-filter [name="account"]'))return;
+ const shop=e.target.form.elements.shop,prev=shop.value,options=reportShops(e.target.value);
+ shop.replaceChildren(...options.map(([key,l])=>new Option(l,key,false,key===prev)))
+});
+Object.assign(ops,{
+ 'report-view':id=>{
+  if(state.report.view===id)return;
+  if(id==='summary')return restoreSummary();
+  if(drillView.focus)return ops.drill('["",""]');
+  state.report.view='ledger';render()
+ },
+ 'report-period':id=>{
+  const form=$('report-filter'),[start,end]=dates[id];
+  submitReport({account:form.elements.account.value,shop:form.elements.shop.value,start,end})
+ },
+ 'report-grain':id=>{
+  if(state.report.grain===id)return;
+  state.report.grain=id;drillView.focus='';render()
+ },
+ 'report-focus':id=>{
+  const x=document.querySelector('.rchartline').scrollLeft;
+  drillView.focus=drillView.focus===id?'':id;render();
+  document.querySelector('.rchartline').scrollLeft=x
+ },
+ 'expand-company':id=>{
+  const x=document.querySelector('.rchartline')?.scrollLeft||0;
+  if(drillView.open.has(id))drillView.open.delete(id);else drillView.open.add(id);
+  render();const plot=document.querySelector('.rchartline');if(plot)plot.scrollLeft=x;
+ },
+ 'expand-companies':id=>{
+  drillView.open=new Set(id==='open'?selectedSales().map(x=>x.account):[]);render()
+ },
+ 'reset-report-filter':()=>{Object.assign(state.report,{start:dates.month[0],end:nowBR,period:'month',account:'',shop:'',grain:'date'});clearReportScope();render()},
+ drill:raw=>{
+  const f=state.report,[a,s]=JSON.parse(raw),[start,end]=focusRange(f),account=a||f.account,shop=s||f.shop;
+  drillView.back={filters:{...f},open:[...drillView.open],focus:drillView.focus,y:window.scrollY,scroll:document.querySelector('.rchartline')?.scrollLeft||0,name:shop||accountById(account)?.name||'全部主体'};
+  Object.assign(f,{view:'ledger',account,shop,start,end,period:drillView.focus?'':f.period});drillView.focus='';render();window.scrollTo(0,0)
+ },
+ 'back-report':restoreSummary,
+ 'clear-report-drill':()=>{clearReportScope();render()},
+ 'export-ledger':doLedger,'export-xml':zipDialog,
+ 'export-report':()=>{const rows=sets('date',selectedSales()).map(([k,r])=>[k,...total(r)]);if(!rows.length)return toast('暂无可导出的记录');exportCsv('发票日度汇总-9列.csv',hdr9,rows);toast('已导出 '+rows.length+' 个开票日')}
+});
+
+
+function settings(){
+ const isAccount=state.page==='accounts',content=isAccount?renderAccounts():renderRules();
+ return head('开票设置'+(isAccount?pin('A1')+pin('A2')+pin('A3'):pin('B1')+pin('B2')),isAccount?bt('主体与税种释义','show-gloss','company','btn')+bt('添加发票账号','add-account','','btn primary'):bt('绑定新店铺','edit-rule','','btn primary'))+
+ `<div class="sheet settingtabs">${tabs([['accounts','发票账号'],['rules','店铺开票规则']],state.page,'settings')}</div>`+content.replace(/<div class="page-head">[\s\S]*?<\/div>\s*<\/div>/,'');
+}
+ops.settings=id=>{state.page=id;render()};
+
+function renderAccounts() {
+  const f = state.accountFilter;
+  const shown = state.accounts.filter(a => (!f.status || a.status === f.status) && (!f.q || [a.name, a.cnpj, a.ie].join(" ").toLowerCase().includes(f.q.toLowerCase())));
+  const warnList = state.accounts.filter(a => { const d = expiryDays(a); return d !== null && d <= 30; });
+
+  return `
+    <div class="page-head">
+      <div>
+        <h1>发票账号${pin("A1", "主体 14 位字母数字 CNPJ 与注册地址")}${pin("A3", "A1 证书热重载与到期提醒")}</h1>
+        <p>管理巴西开票主体、A1 电子证书、统一 NCM 与常规/样品双税模。SEFAZ 环境与容灾由后端配置中心统一管控，避免前台误操作。</p>
+      </div>
+      <div class="head-actions">
+        <button type="button" class="btn primary" data-act="add-account">添加发票账号</button>
+      </div>
+    </div>
+
+    ${warnList.length ? `<div class="notice warn"><span><strong>证书即将到期：</strong>${esc(warnList[0].name)} 的 A1 证书仅剩 <strong>${expiryDays(warnList[0])} 天</strong>（到期后将自动阻断该主体开票并触发钉钉提醒）。</span><button type="button" class="btn sm" data-act="open-account-tab" data-id="${warnList[0].id}:cert">立即更换证书</button></div>` : ""}
+
+    <div class="metric-rail cols-3">
+      <div class="metric-cell tone-ok">
+        <span class="metric-label">已开通 SEFAZ 直连主体</span>
+        <span class="metric-val">${state.accounts.filter(a => a.status === "已开通 NF-e").length}</span>
+        <span class="metric-hint">按当前授权状态统计</span>
+      </div>
+      <div class="metric-cell tone-accent">
+        <span class="metric-label">已绑定 TikTok BR 店铺</span>
+        <span class="metric-val">${state.rules.length}</span>
+        <span class="metric-hint">每个店铺关联一个开票主体</span>
+      </div>
+      <div class="metric-cell ${warnList.length ? "tone-warn" : ""}">
+        <span class="metric-label">30 天内到期证书</span>
+        <span class="metric-val">${warnList.length}</span>
+        <span class="metric-hint">到期前 30 / 15 / 7 / 1 天自动告警</span>
+      </div>
+    </div>
+
+    <section class="sheet">
+      <form id="account-filter" class="filter-strip">
+        <label class="filter-field filter-grow"><input type="search" name="q" value="${esc(f.q)}" placeholder="搜索公司名称、14 位 CNPJ 或州税号 IE"></label>
+        <label class="filter-field">资质状态${selectEl("status", [["", "全部状态"], ["已开通 NF-e", "已开通 NF-e"], ["待校验", "待校验"]], f.status)}</label>
+        <div class="filter-actions">
+          <button type="button" class="btn sm" data-act="reset-account-filter">重置</button>
+          <button type="submit" class="btn primary sm">查询</button>
+        </div>
+      </form>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>开票主体 / 14 位 CNPJ</th>
+              <th>开票州 / 城市</th>
+              <th>税制 / 州税号 IE</th>
+              <th>序列号 / 下一票号</th>
+              <th>A1 证书状态</th>
+              <th>统一 NCM 与税模</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${shown.map(a => {
+              const days = expiryDays(a);
+              const certTone = days === null ? "idle" : days < 0 ? "bad" : days <= 30 ? "warn" : "ok";
+              const certLabel = days === null ? "未上传" : days < 0 ? "已过期" : `剩余 ${days} 天`;
+              const shopCnt = state.rules.filter(r => r.account === a.id).length;
+              return `<tr>
+                <td><div class="cell-main">${esc(a.name)}</div><span class="cell-sub mono">${esc(a.cnpj)}</span></td>
+                <td><strong>${esc(a.uf)}</strong><span class="cell-sub">${esc(a.city)}</span></td>
+                <td>${esc(a.crt)}<span class="cell-sub mono">${esc(a.ie)}</span></td>
+                <td class="mono">Série ${a.series} / #${a.next}</td>
+                <td><span class="stage ${certTone}"><i class="stage-dot"></i>${certLabel}</span><span class="cell-sub">${esc(a.expiry || "—")}</span></td>
+                <td><span class="mono">NCM ${esc(a.defaultTax?.ncm || "—")}</span><span class="cell-sub">常规 + 样品双税模 · ${shopCnt} 家店</span></td>
+                <td>
+                  <div class="row-ops">
+                    <button type="button" class="link-btn" data-act="open-account-tab" data-id="${a.id}:company">主体设置</button>
+                    <button type="button" class="link-btn" data-act="open-account-tab" data-id="${a.id}:tax">税种配置</button>
+                    <button type="button" class="link-btn" data-act="open-account-tab" data-id="${a.id}:logs">操作日志</button>
+                  </div>
+                </td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+      <div class="sheet-foot">
+        <span>仅「财务管理员」可增改主体、更换证书与配置税模，所有变更自动记入审计日志。</span>
+      </div>
+    </section>
+  `;
+}
+
+/* ==========================================================================
+   Page 4: 店铺开票规则 (Shop Bindings, Order Types & 4 Amount Controls)
+   ========================================================================== */
+function renderRules() {
+  const f = state.ruleFilter;
+  const shown = state.rules.filter(r => !f.account || r.account === f.account);
+  const accountOpts = [["", "全部主体"], ...state.accounts.map(a => [a.id, a.name])];
+
+  return `
+    <div class="page-head">
+      <div>
+        <h1>店铺开票规则${pin("B1", "授权店铺绑定与订单类型开关")}${pin("B2", "4 项金额配置与付款块守恒")}</h1>
+        <p>将已授权 TikTok 巴西店铺绑定至对应 CNPJ 主体，并按需勾选订单类型与 4 项开票金额开关。修改规则仅影响新触发任务。</p>
+      </div>
+      <div class="head-actions">
+        <button type="button" class="btn primary" data-act="edit-rule" data-id="">绑定新店铺</button>
+      </div>
+    </div>
+
+    <section class="sheet">
+      <form id="rule-filter" class="filter-strip">
+        <label class="filter-field">归属主体${selectEl("account", accountOpts, f.account)}</label>
+        <div class="filter-actions">
+          <button type="button" class="btn sm" data-act="reset-rule-filter">重置</button>
+          <button type="submit" class="btn primary sm">查询</button>
+        </div>
+      </form>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>TikTok 巴西店铺 / shop_id</th>
+              <th>开票主体 / CNPJ</th>
+              <th>开启的订单类型</th>
+              <th>开票比例</th>
+              <th>折扣与运费计算规则</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${shown.map(r => {
+              const acc = accountById(r.account);
+              return `<tr>
+                <td><div class="cell-main">${esc(r.shop)}</div><span class="cell-sub mono">${esc(r.shopId)}</span></td>
+                <td>${esc(acc?.name)}<span class="cell-sub mono">${esc(acc?.cnpj)}</span></td>
+                <td>
+                  <div class="pipeline">
+                    ${r.enableNormal ? `<span class="badge blue">常规转售</span>` : ""}
+                    ${r.enableSample ? `<span class="badge ok">样品订单</span>` : `<span class="badge">未开样品</span>`}
+                  </div>
+                </td>
+                <td class="mono"><strong>${r.pct}%</strong></td>
+                <td>
+                  <div class="pipeline">
+                    <span class="badge">${r.deductSellerDiscount ? "扣卖家折扣" : "不扣卖家折"}</span>
+                    <span class="badge">${r.deductPlatformDiscount ? "扣平台折扣" : "不扣平台折"}</span>
+                    <span class="badge ${r.includeFreight ? "blue" : ""}">${r.includeFreight ? "计入实付运费" : "不含运费"}</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="row-ops">
+                    <button type="button" class="link-btn" data-act="edit-rule" data-id="${r.id}">编辑规则</button>
+                    <button type="button" class="link-btn danger" data-act="unbind-rule" data-id="${r.id}">解绑</button>
+                  </div>
+                </td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sheet-foot">
+        <span>金额算式：先扣减勾选折扣再乘以比例写入单价（保留 4 位小数，单行或样品为 0 兜底 R$ 0,01）；开启计入运费时按原额写运费行（一单拆多包归首包）。</span>
+      </div>
+    </section>
+  `;
+}
+
+/* ==========================================================================
+   Drawers: Record Detail Drawer & Account Configuration Drawer
+   ========================================================================== */
+function openRecordDrawer(id) {
+  const x = lookup(id);
+  if (!x) return;
+  const acc = accountById(x.account);
+  const dir = acc && x.destUf ? (acc.uf === x.destUf ? "同州" : "跨州") : "—";
+  state.drawerMode = "record";
+  $("drawer-title").textContent = `订单 ${x.order}`;
+  $("drawer-subtitle").textContent = `平台包裹 ${x.pack} ｜ ${x.shop} ｜ ${docTypes[x.type]}`;
+  $("drawer-tabs").hidden = true;
+
+  const timeline = [{tone:'done',title:x.type==='returned'?'退货入库票关联原票':'OMS 包裹已锁库',meta:x.date+' · '+x.pack}];
+  if(x.key)timeline.push({tone:'done',title:'税局已授权 · XML 已归档',meta:'协议号 '+x.nProt});
+  if(x.status==='completed')timeline.push({tone:'done',title:'当前包裹通过平台验票',meta:'预报与仓库交运前复核订单和票据状态'});
+  if(x.status==='canceled'&&!x.events.length)timeline.push({tone:'done',title:'原票已取消',meta:'取消回执已归档'});
+  x.events.forEach(t=>timeline.push({tone:'done',title:t,meta:nowBR+' '+clock+' · 演示记录'}));
+  const actionBtns=[op(x,true)].filter(Boolean);
+ const linked=state.records.filter(t=>t.original===x.id||x.original===t.id);
+ const grant=x.type==='returned'?'入库凭证，无需发运':has(x,'canceled pending_cancel overdue')||x.cancelRequested||x.tkTxt==='平台已取消'?'停止发运，复核取消状态':x.shipStage==='in_transit'?'货物已交运':blocked(x)?'暂停预报，等待开票或验票通过':x.status==='completed'?'验票通过，交运前复核订单与凭证':'暂停，待核实货物状态';
+  if(x.status==='completed'&&x.shipStage!=='in_transit'&&x.age<24)actionBtns.push(bt('取消原票','cancel-nfe',x.id,'btn danger'));
+  $("drawer-content").innerHTML = `
+    <div class="drawer-card">
+      <div class="drawer-card-head">
+        <h3>${sc[x.status]}${has(x,"pending_cancel overdue received reviewing transit refund")?pin("C5"):has(x,"processing failed")?pin("C7"):""}</h3>${steps(x)}
+      </div>
+      <div class="kv-item full" style="margin-bottom:10px"><span class="kv-k">仓库处理</span><span class="kv-v">${grant}</span></div>
+      ${linked.length?`<div style="margin-bottom:10px">关联票据　${linked.map(t=>bt((t.type==='returned'?'退货票 ':'原票 ')+t.series+'-'+t.no+' · '+money(t.amount),'open-record',t.id)).join('　')}</div>`:''}
+      ${x.error?`<div class="notice">${esc(x.error)}</div>`:''}
+      ${x.proof?`<p>入库凭证　${esc(x.proof)}</p>`:''}
+      ${x.refKey?`<p class="mono">原票 Key　${x.refKey}</p>`:''}
+      ${x.pendingKey?`<p class="mono">待查 Key　${x.pendingKey}</p>`:''}
+      <div class="kv-grid">
+        <div class="kv-item"><span class="kv-k">开票主体</span><span class="kv-v">${esc(acc?.name)}</span></div>
+        <div class="kv-item"><span class="kv-k">主体 CNPJ</span><span class="kv-v mono">${esc(acc?.cnpj)}</span></div>
+        <div class="kv-item"><span class="kv-k">买家与目的地</span><span class="kv-v">${esc(x.buyerName)} · ${esc(x.destUf)}（${dir}）· CEP ${esc(x.destCep)}</span></div>
+        <div class="kv-item"><span class="kv-k">CFOP / 统一 NCM</span><span class="kv-v mono">${esc(x.cfop)} / ${esc(x.ncm)}</span></div>
+        <div class="kv-item"><span class="kv-k">序列号与票号</span><span class="kv-v mono">${x.no ? `Série ${x.series ?? acc?.series ?? 20} / #${x.no}` : "尚未发号"}</span></div>
+        <div class="kv-item"><span class="kv-k">实际票面额 / 订单实付</span><span class="kv-v mono"><strong>${x.key ? money(x.amount) : "—"}</strong> / ${money(x.paid)}</span></div>
+        <div class="kv-item"><span class="kv-k">当前发运状态</span><span class="kv-v">${esc(shipStages[x.shipStage])}</span></div>
+        <div class="kv-item"><span class="kv-k">任务关联键</span><span class="kv-v mono">${esc(x.ref)}</span></div>
+        <div class="kv-item full"><span class="kv-k">开票规则快照</span><span class="kv-v">${esc(x.snapshot)}</span></div>
+      </div>
+      ${x.key&&x.type!=='returned'?`<table class="mini"><thead><tr><th>SKU</th><th>原开</th><th>行额</th><th>已退</th><th>处理中</th><th>可退</th></tr></thead><tbody>${x.lines.map(l=>`<tr><td>${l.sku}</td><td>${l.qty}</td><td>${money(l.total)}</td><td>${l.done}</td><td>${l.hold}</td><td>${x.status==='canceled'?0:allowed(l)}</td></tr>`).join('')}</tbody></table>`:''}
+      ${actionBtns.length ? `<div class="head-actions" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line-soft)">${actionBtns.join("")}</div>` : ""}
+    </div>
+
+    ${x.key ? `<div class="drawer-card">
+      <div class="drawer-card-head">
+        <h3>法定 XML 归档与财务查看${refBtn("xml","XML 与 DANFE")}</h3>
+        <span class="badge ok">已归档</span>
+      </div>
+      <div class="kv-grid">
+        <div class="kv-item full">
+          <span class="kv-k">44 位 Access Key（chNFe）</span>
+          <span class="kv-v mono">${esc(x.key)} <button type="button" class="link-btn" style="margin-left:8px" data-act="copy-text" data-id="${esc(x.key)}">复制</button></span>
+        </div>
+        <div class="kv-item"><span class="kv-k">税局授权协议号（nProt）</span><span class="kv-v mono">${esc(x.nProt)}</span></div>
+        <div class="kv-item"><span class="kv-k">发货贴标口径</span><span class="kv-v">按当前物流渠道核对随货凭证</span></div>
+      </div>
+      <div class="head-actions" style="margin-top:14px">
+        <button type="button" class="btn primary" data-act="xml" data-id="${x.id}">下载 XML 样例</button>
+        <button type="button" class="btn" data-act="danfe" data-id="${x.id}">查看 A4 DANFE（财务辅助）</button>
+      </div>
+    </div>` : ""}
+
+    <div class="drawer-card">
+      <div class="drawer-card-head"><h3>处理与审计时间线</h3></div>
+      <ol class="timeline">
+        ${timeline.map(t => `<li class="${t.tone}"><div class="tl-title">${esc(t.title)}</div><div class="tl-meta">${esc(t.meta)}</div></li>`).join("")}
+      </ol>
+    </div>
+  `;
+  if (!$("drawer").open) $("drawer").showModal();
+}
+
+function openAccountDrawer(id, tab = "company") {
+  const a = accountById(id);
+  if (!a) return;
+  state.accountId = id;
+  state.accountTab = tab;
+  state.drawerMode = "account";
+  $("drawer-title").textContent = a.name;
+  $("drawer-subtitle").textContent = `CNPJ ${a.cnpj} ｜ ${a.crt} ｜ ${a.uf}`;
+  $("drawer-tabs").hidden = false;
+  $("drawer-tabs").innerHTML = accountTabs.map(([k, l]) => `<button type="button" class="seg-tab" role="tab" aria-selected="${tab === k}" data-act="account-tab" data-id="${k}">${l}</button>`).join("");
+
+  let body = "";
+  if (tab === "company") {
+    body = `<form id="account-edit" class="drawer-card">
+      <div class="drawer-card-head"><h3>主体与官方注册地址${refBtn("company")}</h3><span class="stage ${a.status === "已开通 NF-e" ? "ok" : "warn"}"><i class="stage-dot"></i>${esc(a.status)}</span></div>
+      <div class="form-grid">
+        ${field("公司名称（Razão Social）", `<input name="name" value="${esc(a.name)}" required>`, "span-2", true)}
+        ${field("14 位 CNPJ（兼容字母数字）", `<input name="cnpj" value="${esc(a.cnpj)}" required>`, "", true, "兼容巴西 2026-07 字母数字混合 CNPJ")}
+        ${field("州税号 IE", `<input name="ie" value="${esc(a.ie)}" required>`, "", true)}
+        ${field("税制 CRT", selectEl("crt", ["Simples Nacional", "Simples Nacional（超限额）", "Regime Normal"].map(v => [v, v]), a.crt, "required"), "", true)}
+        ${field("开票州 UF", selectEl("uf", ufOptions, a.uf, "required"), "", true)}
+        ${field("邮编 CEP（8 位）", `<input name="cep" value="${esc(a.cep)}" maxlength="8" required>`, "", true)}
+        ${field("7 位 IBGE 城市码", `<input name="ibge" value="${esc(a.ibge)}" maxlength="7" required>`, "", true)}
+        ${field("城市", `<input name="city" value="${esc(a.city)}" required>`, "", true)}
+        ${field("社区", `<input name="district" value="${esc(a.district)}" required>`, "", true)}
+        ${field("街道地址", `<input name="street" value="${esc(a.street)}" required>`, "", true)}
+        ${field("门牌号", `<input name="number" value="${esc(a.number)}" required>`, "", true)}
+      </div>
+      <div class="head-actions" style="margin-top:16px;justify-content:flex-end">
+        <button type="button" class="btn" data-act="check-sefaz">直连 SEFAZ 校验资质</button>
+        <button type="submit" class="btn primary">保存主体信息</button>
+      </div>
+    </form>`;
+  } else if (tab === "tax") {
+    const isSample = state.taxKind === "sample";
+    const isNormal = a.crt === "Regime Normal";
+    const dt = isSample ? a.sampleTax : a.defaultTax;
+    body = `<form id="tax-edit" class="drawer-card">
+      <div class="drawer-card-head">
+        <h3>统一 NCM 与双税模${pin("A5", "全店统一 NCM、识州 CFOP 与退票 CSOSN")}${refBtn("tax")}</h3>
+        <div class="head-actions">
+          <button type="button" class="btn sm ${!isSample ? "active" : ""}" data-act="tax-kind" data-id="default">常规转售税模</button>
+          <button type="button" class="btn sm ${isSample ? "active" : ""}" data-act="tax-kind" data-id="sample">样品订单税模</button>
+        </div>
+      </div>
+      <div class="notice">${isSample
+        ? "TikTok 样品订单自动命中本税模（CSOSN 400 税额恒为 0，付款方式固定 tPag=90）；若原价或折算为 0 自动兜底 R$ 0,01。"
+        : "全主体商品共用一套 NCM、单位与原产地；系统按买家目的州自动匹配同州 5102、跨州个人 6108、跨州法人 6102，付款块固定 tPag=99 且 vPag=vNF。"}</div>
+      <div class="form-grid">
+        ${field("交易性质（natOp）", `<input name="natOp" value="${esc(dt.natOp)}" required>`, "span-2", true)}
+        ${field("统一 NCM（8 位）", `<input name="ncm" value="${esc(dt.ncm)}" maxlength="8" required>`, "", true)}
+        ${field("法定计量单位", selectEl("unit", unitOptions, dt.unit, "required"), "", true)}
+        ${field("商品来源（orig）", selectEl("origin", originOptions, dt.origin, "required"), "", true)}
+        ${field("同州 CFOP", `<input name="same" value="${esc(dt.same)}" maxlength="4" required>`, "", true)}
+        ${field("跨州 CFOP · 个人（CPF）", `<input name="crossPf" value="${esc(dt.crossPf)}" maxlength="4" required>`, "", true)}
+        ${field("跨州 CFOP · 公司（CNPJ）", `<input name="crossPj" value="${esc(dt.crossPj)}" maxlength="4" required>`, "", true)}
+        ${field("ICMS CST / CSOSN", `<input name="cst" value="${esc(dt.cst)}" maxlength="3" required>`, "", true)}
+        ${field("退货入库票（Devolução）CSOSN", selectEl("devCsosn", devCsosnOptions, dt.devCsosn || ""), "", false, "按巴西会计口径切换，无需发版改代码")}
+        ${field("PIS CST", selectEl("pisCst", pisCofinsOptions, dt.pisCst, "required"), "", true)}
+        ${field("COFINS CST", selectEl("cofinsCst", pisCofinsOptions, dt.cofinsCst, "required"), "", true)}
+      </div>
+      <div class="form-section">2026 巴西税改 IBS / CBS（Regime Normal 必填，Simples Nacional 留空）</div>
+      <div class="form-grid">
+        ${field("IBS/CBS 纳税类型", selectEl("ibsCbsCst", ibsCbsOptions, dt.ibsCbsCst || ""), "", isNormal)}
+        ${field("应税场景（cClassTrib）", `<input name="cClassTrib" value="${esc(dt.cClassTrib || "")}" placeholder="Simples 留空">`, "", isNormal)}
+      </div>
+      <div class="head-actions" style="margin-top:16px;justify-content:flex-end">
+        <button type="submit" class="btn primary">保存${isSample ? "样品订单" : "常规转售"}税模</button>
+      </div>
+    </form>`;
+  } else if (tab === "cert") {
+    const days = expiryDays(a);
+    body = `<div class="drawer-card">
+      <div class="drawer-card-head"><h3>A1 电子证书（.pfx / .p12）${refBtn("company")}</h3><span class="stage ${days <= 30 ? "warn" : "ok"}"><i class="stage-dot"></i>剩余 ${days} 天</span></div>
+      <div class="notice">上传证书后后端强校验证书 CNPJ 与主体一致、自动解析到期日、加密落库，并按版本号向全节点热重载 KeyStore，到期前 30 / 15 / 7 / 1 天自动发钉钉告警。</div>
+      <div class="kv-grid">
+        <div class="kv-item"><span class="kv-k">当前证书文件</span><span class="kv-v mono">${esc(a.cert)}</span></div>
+        <div class="kv-item"><span class="kv-k">自动解析到期日</span><span class="kv-v mono">${esc(a.expiry)}</span></div>
+      </div>
+      <div class="head-actions" style="margin-top:16px"><button type="button" class="btn primary" data-act="replace-cert" data-id="${a.id}">更换 A1 证书</button></div>
+    </div>`;
+  } else if (tab === "series") {
+    body = `<form id="series-edit" class="drawer-card">
+      <div class="drawer-card-head"><h3>发票序列号与高并发连号${pin("A4")}${refBtn("company")}</h3></div>
+      <div class="notice">拿号即释放锁保大促吞吐，支持按店铺隔离独立 Série；极少数拒签断号自动进入待报废池，在次月 10 日前统一向税局报备废号（前台不暴露高危废号表单）。</div>
+      <div class="form-grid">
+        ${field("序列号（Série）", `<input type="number" name="series" value="${a.series}" min="1" max="999" required>`, "", true)}
+        ${field("下一可用编号（nNF）", `<input type="number" name="next" value="${a.next}" min="1" max="999999999" required>`, "", true)}
+      </div>
+      <div class="head-actions" style="margin-top:16px;justify-content:flex-end"><button type="submit" class="btn primary">保存序列号</button></div>
+    </form>`;
+  } else if (tab === "shops") {
+    const bound = state.rules.filter(r => r.account === id);
+    body = `<div class="drawer-card">
+      <div class="drawer-card-head"><h3>已绑定店铺（${bound.length}）</h3><button type="button" class="btn primary sm" data-act="edit-rule" data-id="new:${id}">绑定新店铺</button></div>
+      <div class="table-scroll">
+        <table style="min-width:520px">
+          <thead><tr><th>店铺</th><th>当前开票规则</th><th>操作</th></tr></thead>
+          <tbody>
+            ${bound.length ? bound.map(r => `<tr><td><strong>${esc(r.shop)}</strong><span class="cell-sub mono">${esc(r.shopId)}</span></td><td>${esc(ruleSummary(r))}</td><td><button type="button" class="link-btn" data-act="edit-rule" data-id="${r.id}">编辑</button></td></tr>`).join("") : `<tr><td colspan="3" class="muted" style="text-align:center;padding:24px">尚未绑定店铺</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+  } else {
+    const logs = auditLogs.filter(l => l.accountId === id);
+    body = `<div class="drawer-card">
+      <div class="drawer-card-head"><h3>关键财务操作审计日志</h3><span class="badge">仅财务管理员可改配置</span></div>
+      <div class="table-scroll">
+        <table style="min-width:560px">
+          <thead><tr><th>时间</th><th>操作人</th><th>动作</th><th>变更详情</th></tr></thead>
+          <tbody>
+            ${logs.map(l => `<tr><td class="mono">${esc(l.time)}</td><td>${esc(l.actor)}</td><td><span class="badge blue">${esc(l.action)}</span></td><td>${esc(l.detail)}</td></tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+  }
+
+  $("drawer-content").innerHTML = body;
+  if (!$("drawer").open) $("drawer").showModal();
+}
+
+/* ==========================================================================
+   Modals: Rule Editor (with Live Price Simulator), Cancel/Return, XML ZIP
+   ========================================================================== */
+function openModal(title, content, onSubmit, okLabel = "保存变更") {
+  $("modal-title").textContent = title;
+  $("modal-content").innerHTML = content + `<div id="modal-err" class="notice bad" style="margin-top:12px;margin-bottom:0" hidden></div>`;
+  $("modal-save").textContent = okLabel;
+  modalSubmit = onSubmit;
+  if (!$("modal").open) $("modal").showModal();
+}
+function modalFail(msg) {
+  $("modal-err").textContent = msg;
+  $("modal-err").hidden = false;
+  return false;
+}
+
+function openRuleModal(id) {
+  const preAccount = id?.startsWith("new:") ? id.slice(4) : "";
+  const existing = !preAccount ? state.rules.find(r => r.id === id) : null;
+  const r = existing ?? { account: preAccount || state.accounts[0]?.id, shop: "", shopId: "", enableNormal: true, enableSample: true, pct: 10, deductSellerDiscount: true, deductPlatformDiscount: true, includeFreight: false };
+  const taken = new Set(state.rules.filter(x => x !== existing).map(x => x.shop));
+  const shopChoices = [["", "请选择已授权 TikTok 巴西店铺"], ...authorizedShops.filter(s => !taken.has(s.alias) || s.alias === r.shop).map(s => [s.alias, `${s.alias}（${s.name}）`])];
+
+  openModal(existing ? `编辑规则 · ${r.shop}` : "绑定店铺并配置规则", `
+    <div class="form-grid">
+      ${field("开票主体", selectEl("account", state.accounts.map(a => [a.id, a.name]), r.account, "required"), "", true)}
+      ${field("授权店铺", selectEl("shop", shopChoices, r.shop, "required"), "", true)}
+      ${field("开票比例（% · 1~100）", `<input type="number" name="pct" value="${r.pct}" min="0.01" max="100" step="0.01" required>`, "", true, "支持按实际财务策略调整，如 10% 或 100%")}
+    </div>
+    <div class="form-section">勾选支持自动开票的订单类型</div>
+    <div class="check-row">
+      ${checkEl("enableNormal", r.enableNormal, "常规转售订单（5102 / 6108 / 6102）")}
+      ${checkEl("enableSample", r.enableSample, "达人样品订单（5910 / 6910，税额为 0）")}
+    </div>
+    <div class="form-section">开票金额计算开关</div>
+    <div class="check-row">
+      ${checkEl("deductSellerDiscount", r.deductSellerDiscount, "扣减卖家折扣")}
+      ${checkEl("deductPlatformDiscount", r.deductPlatformDiscount, "扣减平台折扣")}
+      ${checkEl("includeFreight", r.includeFreight, "计入买家实付运费（按原额，不打折）")}
+    </div>
+  `, (d, fd) => {
+    if (!d.shop) return modalFail("请选择需要绑定的店铺。");
+    const en = fd.has("enableNormal"), es = fd.has("enableSample");
+    if (!en && !es) return modalFail("请至少勾选一种订单类型（常规转售或样品订单）。");
+    const pct = Number(d.pct);
+    if (!(pct > 0 && pct <= 100)) return modalFail("开票比例须在 0.01 至 100 之间。");
+    const shopObj = authorizedShops.find(s => s.alias === d.shop);
+    const next = { ...r, id: existing?.id || uid("r"), account: d.account, shop: d.shop, shopId: shopObj?.shopId || r.shopId, enableNormal: en, enableSample: es, pct, deductSellerDiscount: fd.has("deductSellerDiscount"), deductPlatformDiscount: fd.has("deductPlatformDiscount"), includeFreight: fd.has("includeFreight") };
+    if (existing) Object.assign(existing, next); else state.rules.push(next);
+    pushAudit(next.account, existing ? "修改店铺规则" : "新增店铺绑定", `${next.shop}：${ruleSummary(next)}`);
+    render();
+    if ($("drawer").open && state.drawerMode === "account") openAccountDrawer(state.accountId, "shops");
+    toast("规则已保存，仅对新触发的开票任务生效。");
+  }, "保存规则");
+
+}
+
+function redraw(x,msg){
+ if(x&&msg)auditEvent(x,msg);render();
+ if($('drawer').open&&state.drawerMode==='record')openRecordDrawer(x.id);
+ if(msg)toast(msg);
+}
+const recheck=x=>{
+ const a=accountById(x.account),r=state.rules.find(t=>t.shopId===x.shopId);
+ if(!r||r.account!==x.account||!r[x.type==='sample'?'enableSample':'enableNormal'])return '店铺与原主体不匹配，或未启用该订单类型';
+ if(!a||a.status!=='已开通 NF-e'||expiryDays(a)<=0)return '请先核实开票资质和证书';
+ if(x.key||x.pendingKey)return '已有发票或签发结果待定，请查原票';
+ if(state.records.some(t=>t!==x&&t.ref===x.ref&&t.status!=='canceled'))return '包裹已有关联任务';
+ return '';
+};
+function numberFor(a){while(state.records.some(t=>t.account===a.id&&t.series===a.series&&t.no===a.next))a.next++;return a.next++}
+function rebuild(x){
+ let err=recheck(x);if(err)return err;
+ if(x.status==='missing'){state.records.push(x);x.frozenRule=structuredClone(state.rules.find(t=>t.shopId===x.shopId));x.snapshot=ruleSummary(x.frozenRule);}
+ x.status='ready';x.error='';auditEvent(x,'预检通过，已加入签发队列');return '';
+}
+function beginIssue(x){
+ const problem=recheck(x);if(problem)return toast(problem);
+ const a=accountById(x.account),r=x.frozenRule||state.rules.find(t=>t.shopId===x.shopId);
+ x.series=a.series;x.no=numberFor(a);x.pendingKey=docNo(a,x.no);x.status='processing';x.error='等待税局回执，只查原 Key';x.snapshot=ruleSummary(r);x.amount=cents(x.paid*r.pct/100);x.lines=[line('BR-'+x.id.toUpperCase(),x.origQty,x.amount)];
+ redraw(x,'已提交签发，等待税局回执');
+}
+function batch(){
+ const rows=filterRecords().filter(x=>state.checked.has(x.id)&&has(x,'missing failed'));
+ if(!rows.length)return;
+ openModal('批量处理',`<p>仅补建缺失任务。地址有误的包裹保留在原清单，请先单独修正。</p>${rows.map(x=>`<p class="mono">${x.order}　${x.status==='missing'?'补建并复检':'跳过 · 地址待修正'}</p>`).join('')}`,()=>{
+ let n=0;for(const x of rows)if(x.status==='missing'&&!rebuild(x))n++;
+ state.checked.clear();render();toast('已补建 '+n+' 条，跳过 '+(rows.length-n)+' 条');
+ },'确认处理')
+}
+function viewTK(x){
+ const failed=x.status==='upload_failed';
+ openModal('核对平台验票结果',`<div class="notice">${failed?'请求已受理，本包裹仍有逐项错误。原发票继续有效。':'核对店铺、平台包裹号及当前上传记录，匹配成功后才能放行。'}</div>
+ <p>上传批次　${x.batch||'BR-1212-02'}　<span class="badge">模拟回执</span></p>
+ <table class="mini"><thead><tr><th>包裹号</th><th>上传结果</th><th>验票状态</th></tr></thead><tbody>${state.records.filter(t=>t===x||(x.batch&&t.batch===x.batch)).map(t=>`<tr><td>${t.pack}${t===x?' · 本包':''}</td><td>${has(t,'upload_failed retransmit')?'10007014':'已受理'}</td><td>${t.status==='completed'?'通过':t.status==='retransmit'?'未通过':'待核实'}</td></tr>`).join('')}</tbody></table>
+ <p class="hint">只更新当前包裹，同一批次其他记录保留原状态。</p>
+ ${field('本包裹补查回执（模拟）',selectEl('result',[[failed?'err':'ok',failed?'确认上传失败，可重传':'当前包裹验票成功'],[failed?'ok':'err',failed?'当前包裹验票成功':'确认上传失败，可重传'],['wait','结果仍未知，继续补查'],['cancel','平台订单已取消']]))}`,d=>{
+ if(!has(x,'upload_failed checking')||!x.key)return modalFail('当前记录已变化，请重新查询');
+ const v={ok:['completed',''],err:['retransmit','已核实回传失败，仅重传原 XML'],wait:['checking','结果不明，继续补查，暂缓发货'],cancel:['pending_cancel','平台订单取消，暂停发运']};
+ [x.status,x.error]=v[d.result];if(d.result==='cancel')x.cancelRequested=true;x.age=x.age??1;
+ redraw(x,d.result==='ok'?'本包裹验票通过，允许预报':x.error)
+ },'更新本包结果');
+}
+function cancelInvoice(x){
+ if(!has(x,'pending_cancel completed')||x.shipStage==='in_transit'||!x.key||x.age==null||x.age>=24)return toast('不符合常规取消条件，请交财务审核');
+ const wh=x.shipStage==='awaiting_collection';
+ openModal('取消已授权原票',`<div class="notice warn">票号 ${x.series}-${x.no}　${money(x.amount)}　授权已过 ${x.age} 小时。取消会停止该包裹发运。</div>
+ ${wh?checkEl('wh',false,'已拦截面单并确认货物仍在仓内'):''}
+ <div class="form-section">快捷原因</div><div class="head-actions">${cancelPresets.map(([s],i)=>bt(s,'fill-preset',i,'btn sm')).join('')}</div>
+ ${field('葡语原因（至少 15 字符）','<textarea name="reason" required minlength="15" id="reason-box"></textarea>')}
+ ${field('提交前仓库回查（模拟）',selectEl('result',[['ok','货物仍在仓库'],['stop','已扫描交运'],['unknown','未取得仓库状态']]))}`,(d,fd)=>{
+ if(wh&&!fd.has('wh'))return modalFail('请核实货物仍在仓内并勾选确认');
+ if(d.reason.trim().length<15)return modalFail('请填写至少 15 字符的取消原因');
+ if(d.result==='unknown')return modalFail('未取得出库状态，暂停取消');
+ if(d.result==='stop'){x.shipStage='in_transit';x.cancelRequested=true;x.status='reviewing';x.error='已交运，原票保留，待财务跟进';redraw(x,'已交运，已拦截取消申请');return}
+ if(x.age>=24||!has(x,'pending_cancel completed')||x.shipStage==='in_transit')return modalFail('状态已变化，请重新查询');
+ x.status='canceled';x.cancelDate=nowBR;x.error='原票已取消 · 停止发运';x.cancelReason=d.reason.trim();redraw(x,'原票已取消，模拟回执已归档');
+ },'核实并取消原票');
+}
+function reviewCase(x){
+ const overdue=x.status==='overdue',res=x.status==='reviewing',received=x.status==='received',inbound=x.status==='transit';
+ const label=inbound?'核实退货入库':overdue?'逾期取消审核':res?'登记财务结论':'仅退款核对';
+ openModal(label,`<div class="notice">${inbound?'核对退件已实际收货及入库凭证。确认后可按原票逐行退货。':overdue?'未发货且已过常规取消窗口。提交财务审核，保留原票，不生成退货入库票。':res?'登记经财务核实的结论。未实际退货不得开入库票。':'只有退款记录，未收到退货。登记财务处理意见，保留原票。'}</div>
+ <p>${x.order}　·　${money(x.amount)}</p>
+ ${res?field('处理结论',selectEl('outcome',[['keep',x.buyerIssued?'已核对买方凭证，结束跟进':'保留原票并结束跟进'],...(x.shipStage!=='in_transit'?[['cancel','已取得税局逾期取消回执']]:[])])):''}
+ ${field(inbound?'入库单号':overdue?'审核说明':res?'财务处理依据或税局回执号':'财务意见或凭证号','<input required name="memo" maxlength="100">','',true)}
+ ${inbound?'<div class="form-section">按原票行核实实收件数</div>'+x.lines.map((l,i)=>field(l.sku+' · 原开 '+l.qty+' 件','<input required name="actual'+i+'" type="number" min="0" max="'+l.qty+'" value="'+l.qty+'" step="1">')).join(''):''}
+ ${inbound?checkEl('receive',false,'实收数量已核对，凭证有效'):''}`,d=>{
+ if(!d.memo.trim()||inbound&&!d.receive)return modalFail('请填写凭证并完成核实');
+ if(inbound){
+ const qty=x.lines.map((l,i)=>Number(d['actual'+i]));
+ if(qty.some((q,i)=>!Number.isInteger(q)||q<0||q>x.lines[i].qty)||!qty.some(q=>q>0))return modalFail('请核实各行入库件数，实收合计须大于零');
+ if(state.records.some(t=>t!==x&&t.proof===d.memo.trim()&&t.account===x.account&&t.type!=='returned'&&t.key===x.key))return modalFail('该凭证已处理');
+ x.lines.forEach((l,i)=>l.received=qty[i]);x.status='received';x.proof=d.memo.trim();x.error='实收已核对，待逐行退票'}
+ else if(overdue){x.status='reviewing';x.error='待财务核实逾期取消结果'}
+ else if(d.outcome==='cancel'&&x.shipStage!=='in_transit'){x.status='canceled';x.cancelDate=nowBR;x.cancelReason=d.memo.trim();x.error='逾期取消回执已登记'}
+ else{x.status='closed';x.error=x.buyerIssued?'买方凭证已核实，未重复开票':'财务已核实，保留原票'}
+ redraw(x,label+' · '+d.memo.trim())
+ },inbound?'确认收货':overdue?'转财务审核':'保存结论');
+}
+function returnInvoice(x){
+ if(x.status!=='received'||!x.proof||!x.key)return toast('请先核实退货与原发票');
+ const available=allowed, refund=(l,q)=>cents(cents(l.total*(l.done+q)/l.qty)-cents(l.total*l.done/l.qty));
+ const parse=()=>x.lines.map((l,i)=>Number($('ret'+i).value));
+ const amount=qs=>cents(qs.reduce((s,q,i)=>s+refund(x.lines[i],q),0));
+ openModal('按原票明细开具退货入库票',`<div class="notice">原票 ${x.series}-${x.no}　·　${money(x.amount)}　·　入库单 ${esc(x.proof)}</div>
+ <table class="mini"><thead><tr><th>平台 SKU</th><th>原行额</th><th>原开</th><th>实收</th><th>已退</th><th>处理中</th><th>可退</th><th>本次退</th></tr></thead><tbody>${x.lines.map((l,i)=>`<tr><td>${l.sku}</td><td>${money(l.total)}</td><td>${l.qty}</td><td>${l.received??l.qty}</td><td>${l.done}</td><td>${l.hold}</td><td>${available(l)}</td><td><input type="number" aria-label="${l.sku} 本次退" id="ret${i}" name="q${i}" min="0" max="${available(l)}" value="0" step="1" required ${available(l)?'':'readonly'}></td></tr>`).join('')}</tbody></table>
+ <div class="sheet-foot">${bt('填入全部可退数量','ret-all')}<b id="ret-total">本次退票 R$ 0,00</b></div>
+ ${field('凭证责任',selectEl('party',[['','请选择核对结果'],['us','财务已确认由我方开具'],['buyer','买方开票，由财务复核']],'','required'))}
+ ${field('说明','<input name="reason" required value="Devolucao de mercadoria referente a NF-e autorizada">')}`,d=>{
+ if(x.status!=='received')return modalFail('退货状态已变化，请重查');
+ if(d.party==='buyer'){x.buyerIssued=true;x.status='reviewing';x.error='买方开票，转财务核验凭证';redraw(x,x.error);return}
+ const qs=parse();if(!qs.some(q=>q>0)||qs.some((q,i)=>!Number.isInteger(q)||q<0||q>available(x.lines[i])))return modalFail('请选择至少一件，数量不能超过各行剩余可退数量');
+ const val=amount(qs);if(val<=0||val+sumReturns(x)>x.amount+.001)return modalFail('超过原票可退金额');
+ const acc=accountById(x.account),no=numberFor(acc),next={...x,id:uid('t'),events:[],date:nowBR,no,series:acc.series,paid:0,status:'returned',type:'returned',key:docNo(acc,no),refKey:x.key,original:x.id,nProt:'1352654438'+String(no).padStart(5,'0'),ref:x.ref+'_DEV_'+no,cfop:x.destUf===acc.uf?'1202':'2202',amount:val,error:'引用原票 '+x.series+'-'+x.no,snapshot:d.reason,lines:x.lines.map((l,i)=>line(l.sku,qs[i],refund(l,qs[i]))).filter(l=>l.qty)};
+ qs.forEach((q,i)=>x.lines[i].done+=q);state.records.unshift(next);
+ if(x.lines.every(l=>l.qty===l.done)){x.status='full';x.error='已全部退回'}else if(x.lines.every(l=>allowed(l)===0)){x.status='closed';x.error='部分已退，本次实收已处理'}else x.error='部分已退，待核余量';
+ redraw(x,'已开退货票 '+next.series+'-'+no+' · '+money(val));
+ },'确认处理');
+ $('modal-content').oninput=()=>{if($('ret-total'))$('ret-total').textContent='本次退票 '+money(amount(parse()))}
+}
+Object.assign(ops,{
+ 'repair':id=>{const x=lookup(id);if(x?.status!=='missing')return;const err=rebuild(x);if(err)return toast(err);state.checked.delete(id);redraw(x,'已补建，进入待开票队列')},
+ 'batch-retry':batch,
+ retry:id=>{const x=lookup(id);openModal('修正地址并重新预检',`<p>${esc(x.error)}</p>${field('邮编 CEP','<input required pattern="[0-9]{8}" name="cep" value="'+esc(x.destCep)+'">') }${field('城市 IBGE 编码','<input required name="ibge" pattern="[0-9]{7}" placeholder="7 位数字">')}${checkEl('checked',false,'已与原订单地址核对一致')}`,d=>{if(!d.checked)return modalFail('请先核实原地址');const err=rebuild(x);if(err)return modalFail(err);x.destCep=d.cep;x.ibge=d.ibge;state.checked.delete(id);redraw(x,'地址已复检，进入待开票队列')},'确认复检')},
+ issue:id=>{const x=lookup(id);if(x.status==='ready')beginIssue(x)},
+ 'query-sefaz':id=>{const x=lookup(id);openModal('查询原票',`<p class="mono">${x.pendingKey}</p>${field('税局查询结果（模拟）',selectEl('result',[['ok','已授权（100）'],['wait','暂未查明'],['cancel','税局已授权，但平台订单已取消']]))}`,d=>{if(d.result==='wait'){redraw(x,'尚未查明，继续保留原 Key');return}if(!x.pendingKey)return modalFail('已处理');x.key=x.pendingKey;x.pendingKey='';x.nProt='1352654438'+String(x.no).padStart(5,'0');x.age=0;if(d.result==='cancel'){x.cancelRequested=true;x.status='pending_cancel';x.error='签发期间平台订单取消，暂停发运';redraw(x,x.error);return}x.error='已上传，等待逐包验票';x.status='checking';redraw(x,'原票已授权并归档，等待平台验票')},'查询原 Key')},
+ 'check-tk':id=>viewTK(lookup(id)),
+ 'reupload-tk':id=>{const x=lookup(id);if(x.status!=='retransmit'||!x.key)return;x.status='checking';x.batch='BR-1212-R'+x.no;x.error='原票已重传，待平台验票';redraw(x,x.error)},
+ 'cancel-nfe':id=>cancelInvoice(lookup(id)), 'return-nfe':id=>returnInvoice(lookup(id)),...Object.fromEntries(['receive','refer','resolve'].map(k=>[k,id=>reviewCase(lookup(id))])),
+ 'ret-all':()=>{$('modal-content').querySelectorAll('input[type=number]').forEach(e=>e.value=e.max);$('modal-content').oninput()},
+ 'fill-preset':i=>{$('reason-box').value=cancelPresets[Number(i)][1]},
+ expand:()=>{state.expand=!state.expand;document.querySelector('.moref').hidden=!state.expand;document.querySelector('[data-act=expand]').textContent=state.expand?'收起 ⌃':(state.recordFilter.start||state.recordFilter.end||state.recordFilter.type?'已筛选 ⌄':'更多筛选 ⌄')},
+ 'record-tab':id=>{state.recordTab=monitor[id]&&id===state.recordTab?'all':id;state.checked.clear();render()},
+ 'reset-record-filter':()=>{state.recordTab='all';state.recordFilter={account:'',shop:'',start:'',end:'',type:'',q:''};state.expand=false;state.checked.clear();render()}
+});
+
+const annoSpecs = [
+  { id: "A1", page: "accounts", title: "14 位字母数字 CNPJ 与主体注册地址", roles: [
+    ["前端", "支持纯数字与 2026-07 字母+数字混合 14 位 CNPJ；必填完整注册地址 6 字段（CEP/城市/IBGE/街道/门牌/社区）。"],
+    ["后端", "CNPJ 存库 VARCHAR(18)；调 CadConsultaCadastro4 自动反填 IE、税制与官方注册地址。"],
+    ["测试", "核验字母数字 14 位 CNPJ 通过、非 14 位拦截；核验 8 位 CEP 与 7 位 IBGE 校验。"]
+  ]},
+  {"id": "A2", "page": "accounts", "title": "SEFAZ 环境与容灾通道", "roles": [["前端", "账号页显示主体开票资质。环境和容灾通道由后端配置。"], ["后端", "按环境设置 tpAmb。生产为 1，测试为 2。按主体开票州选择已核准的 SEFAZ 通道，TLS 及容灾参数集中配置，防止跨环境发号。"], ["测试", "核实环境、证书和序列隔离。模拟一个主体故障，确认另一主体可以继续运行。"]]},
+  { id: "A3", page: "accounts", title: "A1 证书加密热重载与到期钉钉告警", roles: [
+    ["前端", "仅接收 .pfx / .p12，到期日由接口解析回填；30 天内高亮提示更换入口。"],
+    ["后端", "强校验证书 CNPJ == 主体 CNPJ，AES-GCM 加密存库；中台按 (cnpj + cert_version) 热重载 KeyStore；独立监控任务在到期前 30/15/7/1 天发钉钉告警。"],
+    ["测试", "上传错 CNPJ 证书拦截；换证后多节点不重启即可签发新票。"]
+  ]},
+  {"id": "A4", "page": "accounts", "title": "发票序列号与下一编号", "roles": [["前端", "序列号为 1 至 999，下一编号为 1 至 999999999。跳号交管理员核实。"], ["后端", "用 br_invoice_seq 按环境、主体、票种、序列锁定下一号码。保存 Key 后释放锁。只对已确认未使用的号码复核申报，保留 cStat=102 回执。"], ["测试", "验证同主体并发不重号，旧系统待决票先查状态。已授权或已取消的票不能申报废号。"]]},
+  { id: "A5", page: "accounts", title: "全店统一 NCM、识州 CFOP、退票 CSOSN 与样品 0.01 兜底", roles: [
+    ["前端", "按主体切换常规转售与样品订单双税模，内置退货入库票 CSOSN 可配项（默认沿用原票 / 可选 900）。"],
+    ["后端", "预置 5,570 城 IBGE 基础表 + br_cep_cache 缓存（未命中走 ViaCEP/BrasilAPI 降级）；自动命中 5102/6108/6102（常规）与 5910/6910（样品）；样品单 CSOSN 400 + tPag=90，0 元单价兜底 R$ 0,01。"],
+    ["测试", "验证 SP→PI 个人单 6108、样品 0 元单兜底 0.01、退票读取可配 CSOSN。"]
+  ]},
+  { id: "B1", page: "rules", title: "授权店铺绑定与双订单类型开关", roles: [
+    ["前端", "绑定已授权 TikTok BR 店铺，独立勾选常规转售与样品订单；底表保留 platform 扩展多平台。"],
+    ["后端", "商品明细严格取 TikTok 平台原始 line_items（不随 ERP 换货或组合拆子件变更）；手工补发单不自动开票。"],
+    ["测试", "仅勾常规转售时，样品单不自动开票且在 OMS 订单页显式提示阻断预报。"]
+  ]},
+  { id: "B2", page: "rules", title: "4 项金额配置、4 位单价守恒与付款块 detPag", roles: [
+    ["前端", "提供比例、扣卖家折、扣平台折、计入运费 4 项配置。"],
+    ["后端", "行级折扣优先，整单券按原价分摊并末行补差；vUnCom 保留 4 位小数、vProd=round(vUnCom×qCom,2)、vNF=ΣvProd+vFrete（拆包运费归首包）；常规单 tPag=99/vPag=vNF，样品单 tPag=90/vPag=0.00。"],
+    ["测试", "验证 3 件除不尽多 SKU 订单与 10% 开票无 cStat=629/610/866/902 拒签。"]
+  ]},
+  { id: "C1", page: "records", title: "包裹防重 + 订单明细行二次拦截", roles: [
+    ["前端", "大 ID 全量字符串展示并支持一键复制，绝不转 Number 丢精度。"],
+    ["后端", "按 (平台 + 店铺 + 平台包裹 ID) 约束最多 1 张有效正向票；发号前按 order_line_item_id 二次核对，换包裹号/拆合包撞旧票直接转人工。"],
+    ["测试", "同包裹并发仅出一张票；换 package_id 触发明细行拦截。"]
+  ]},
+  {id:'C2',page:'records',title:'OMS 包裹放行',roles:[['前端','显示阻塞原因和可处理动作。'],['后端','自动和手工预报、取面单及交运共用判断。取消优先阻断。'],['测试','订单已取消时，过期成功回调不得放行。']]},
+  {id:'C3',page:'records',title:'TikTok 逐包验票',roles:[['前端','上传待核实与回传失败分开，后者才可重传原票。'],['后端','按 data.errors[].detail.package_id 处理逐项错误。成功回调与当前任务匹配后才放行。'],['测试','同一批次一项失败，其他包裹独立核验。']]},
+  {id:'C4',page:'records',title:'监控卡片与逆向处理',roles:[['前端','点击卡片只显示命中明细，保留当前筛选。'],['后端','应开包裹左关联当前任务。发货预警暂用 2 小时，取消预警 4 小时。逾期未发转财务，退款与实退分开。'],['测试','重复补建只生成一条。部分退后剩余量实时扣减。']]},
+  {"id": "C5", "page": "records", "title": "原票取消与逐行退货", "roles": [["前端", "已打单先确认拦截并核实在仓。已交运禁止直接取消，超时未发转财务。仅退款保留核对入口。"], ["后端", "取消提交前复核 TikTok 与仓库出库事实。实退核对凭证责任，按原票行扣除已退和处理中数量，以未处理实收量为上限。退货票关联原 Key。"], ["测试", "验证无仓库回查结果时拦截取消。同一行 2 件实收 1 件，仅允许退 1 件。重复提交不重复退票。"]]},
+  {"id": "C7", "page": "records", "title": "地址预检、原票补查与断号巡检", "roles": [["前端", "CEP 与城市、州不匹配时标明原因。签发结果未知时只提供查询原票。"], ["后端", "用 8 位 CEP 关联 br_cep_cache 核实 7 位 IBGE 城市码。未命中时补查，冲突转人工。取号前完成资料预检，取号后校验完整 XML。超时用原 chNFe 补查。"], ["测试", "覆盖缓存命中、双源失败、税局授权后断网、重复回调、未决号误入断号池等场景。"]]},
+  { id: "C6", page: "records", title: "按月分 4 目录打包法定 XML ZIP", roles: [
+    ["前端", "按月份手工导出 ZIP，明确列出 4 类法定凭证目录。"],
+    ["后端", "打包 01_授权正向票(nfeProc)、02_取消回执(procEventoNFe)、03_退货入库票(Devolucao)、04_跳号废号回执(procInutNFe)，防会计把已取消原票重复计税。"],
+    ["测试", "核对已取消单同时包含正向票与 cStat=135 取消回执 XML。"]
+  ]},
+  {id:'D3',page:'reports',title:'开票汇总和发票明细',roles:[
+    ['前端','报表仅设两个页签。按日和按月切换趋势，点柱形图选择时间。主体行展开店铺。查看明细后返回应保留选中的时间与展开状态。'],
+    ['后端','汇总按主体 ID 分组，店铺按主体及店铺关联。直接查发票明细按凭证开具日筛选，从汇总进入按原票日期并关联退货票。'],
+    ['测试','同一主体下店铺销售额相加等于该主体销售额。按日期筛选后导出只含对应记录。跨期退货票跟随原票展示，退货金额只冲减一次。']
+  ]},
+  { id: "D1", page: "reports", title: "9 列汇总、部分退票口径与票面额声明", roles: [
+    ["前端", "明确提示金额为 NF-e 票面计税额（BRL）而非平台真实 GMV。"],
+    ["后端", "取消与整退按原开票日扣单量+金额；部分退票仅扣减有效销售额并计入取消销售额（不扣单量），恒等 总销售额 = 有效 + 取消。"],
+    ["测试", "验证部分退票后 9 列总销售额恒等公式与客单价重算准确。"]
+  ]},
+  { id: "D2", page: "reports", title: "双模板页面手工即时导出（9 列 + 32 列）", roles: [
+    ["前端", "不设自动发邮件；提供 9 列汇总与 32 列明细台账即时导出。"],
+    ["后端", "32 列与 56主体发票.xlsx 一字不差，原正向票与退票各占独立行；44 位 Key、18 位订单号、CNPJ、邮编前置文本格式防科学计数法失真。"],
+    ["测试", "用 Excel 打开核验 44 位 Key 与 18 位订单号末尾数字无丢精度。"]
+  ]}
+];
+const annoState = { on: false, tab: "page", focus: "" };
+
+
+const refBlocks={"company": "<section class=\"ref-card\" id=\"gl-company\"><h3>一、开票主体与账号字段释义</h3><p class=\"ref-intro\">对照发票账号的主体、证书和序列号。国内概念仅帮助理解，实际取值按该主体登记资料核对。</p><table class=\"gloss-table\"><thead><tr><th>字段</th><th>对应国内概念</th><th>大白话解释与系统用法</th></tr></thead><tbody><tr><td><b>公司名称</b><small>emit/xNome</small></td><td>营业执照公司全称</td><td>填写巴西公司的法定注册全称（Razão Social）。发票用这个名称，同一主体下不同店铺的别名不影响它。</td></tr><tr><td><b>开票 CNPJ</b><small>emit/CNPJ</small></td><td>企业税号 / 信用代码</td><td>开票主体的 14 位企业登记号，如 <code>11.111.110/0001-91</code>。按文本保存，保留前导零。主体、A1 证书与店铺绑定关系须相符。</td></tr><tr><td><b>公司类型</b><small>Matriz / Filial</small></td><td>总公司 / 分公司</td><td><code>Matriz</code> 为总部，<code>Filial</code> 为分支机构。旧版常见示例为 <code>0001</code> 和 <code>0002</code>。以登记资料核对，当前表单未单列此项。</td></tr><tr><td><b>税制 CRT</b><small>emit/CRT</small></td><td>小规模或一般纳税人（类比）</td><td><code>1</code> Simples Nacional 为简易税制，<code>2</code> 为简易税制超过州限额的情形，<code>3</code> Regime Normal 为一般税制。根据主体登记确定，影响税码、税率等字段的选择。</td></tr><tr><td><b>州税号 IE</b><small>emit/IE</small></td><td>流转税开票资格号</td><td>州级 ICMS 登记号。按主体和开票州核对，保留前导零。与联邦登记号 CNPJ 分开保存。</td></tr><tr><td><b>开票州 UF 与注册地址</b><small>emit/enderEmit</small></td><td>公司注册省市街道</td><td><code>UF</code> 为开票州，<code>CEP</code> 为 8 位邮编，<code>xMun</code> 为城市，<code>cMun</code> 为 7 位 IBGE 城市码。<code>xLgr</code>、<code>nro</code>、<code>xBairro</code> 分别为街道、门牌号和社区。用 <code>CadConsultaCadastro4</code> 返回的登记资料核对。</td></tr><tr><td><b>A1 证书与密码</b><small>A1 · .pfx / .p12</small></td><td>电子 UKey / 发票章</td><td>证书用于 XML 数字签名和与 SEFAZ 双向认证。密码用于解锁私钥。核对证书主体及有效期，后端加密保存，页面和日志禁止明文回显。</td></tr><tr><td><b>序列号与下一编号</b><small>ide/serie · ide/nNF</small></td><td>发票系列与下一可用票号</td><td><code>Série</code> 区分发票序列，<code>nNF</code> 为该序列内的票号。按环境、主体、票种和序列独立递增。例：上一张为 2580，下一编号填 <code>2581</code>。切换系统先核对在途号。</td></tr></tbody></table></section>", "tax": "<section class=\"ref-card\" id=\"gl-tax\"><h3>二、税种管理（公共默认配置）字段释义</h3><p class=\"ref-intro\">同一主体下的店铺共用主体税种配置，按常规转售、样品订单分别读取。标注“旧版条件项”的字段在当前表单中未单列。下表为示例，不能直接写成所有店铺的默认值。</p><table class=\"gloss-table\"><thead><tr><th>字段</th><th>对应国内概念</th><th>大白话解释与电商常用值</th></tr></thead><tbody><tr><td><b>默认 NCM（8位）</b><small>prod/NCM</small></td><td>商品分类码 / HS 码</td><td>前 6 位对应国际 HS 编码，后 2 位为巴西细分码。表单中的“统一 NCM”由主体维护，按文本保留 8 位，分类以会计确认结果为准。</td></tr><tr><td><b>法定计量单位</b><small>prod/uCom</small></td><td>发票计量单位</td><td>商品在票面上按什么单位计数。<code>UN</code> 表示件或个，<code>KIT</code> 表示套，<code>KG</code> 表示千克。旧版字段 <code>unidade_comercial</code>。数量和单价须使用同一单位。</td></tr><tr><td><b>商品来源（0~8）</b><small>ICMS/orig</small></td><td>商品产地/进口属性</td><td>标记货源和进口方式。<code>0</code> 巴西本土产，<code>1</code> 公司直接进口，<code>2</code> 在巴西境内购入进口商品。其他编码详见表单。旧版字段 <code>icms_origem</code>。</td></tr><tr><td><b>同州 / 跨州 CFOP</b><small>prod/CFOP</small></td><td>业务类型 + 流向码</td><td>按开票州、收货州、买家及交易类型选码。原型常规销售同州 <code>5102</code>，跨州个人 <code>6108</code>，跨州公司 <code>6102</code>。样品同州 <code>5910</code>、跨州 <code>6910</code>。退货入库示例为同州 <code>1202</code>、跨州 <code>2202</code>。</td></tr><tr><td><b>ICMS CST/CSOSN</b><small>ICMS/CST · CSOSN</small></td><td>州级增值税计税码</td><td>简易税制示例使用 3 位 CSOSN，如常规销售 <code>102</code>、样品 <code>400</code>。一般税制示例使用 2 位 CST，如 <code>00</code>。按字符串处理，<code>00</code> 不能变成 <code>0</code>。</td></tr><tr><td><b>PIS / COFINS CST</b><small>PIS/CST · COFINS/CST</small></td><td>联邦附加税计税码</td><td>两种联邦税分别配置、分别写入。旧版简易税制示例 <code>49</code> 或 <code>99</code>，一般税制示例 <code>01</code>。是否填税率取决于税码及具体场景。</td></tr><tr><td><b>CEST（7位·选填）</b><small>prod/CEST</small><span class=\"legacy\">旧版条件项</span></td><td>代扣税特殊目录码</td><td>标记纳入相应目录的商品，如部分美妆或汽配。按商品和 ST 适用情况核实，适用时保留 7 位。与 NCM 分开。</td></tr><tr><td><b>ICMS 计税基数模式</b><small>ICMS/modBC</small><span class=\"legacy\">旧版条件项</span></td><td>计税价格依据</td><td>描述按哪种价格计算 ICMS。旧版 Regime Normal 示例 <code>3</code> 表示实际交易金额。字段代表模式，不能将其当作金额或税率。</td></tr><tr><td><b>ICMS / PIS / COFINS 税率 %</b><small>pICMS · pPIS · pCOFINS</small><span class=\"legacy\">旧版条件项</span></td><td>各税种税率百分比</td><td>原型示例依次为 <code>18%</code>、<code>1.65%</code>、<code>7.60%</code>。每项单独配置，以会计按主体、州和业务场景提供的参数为准。测试需区分空值和零税率。</td></tr><tr><td><b>交易性质</b><small>ide/natOp</small></td><td>业务类型说明</td><td>以葡语描述本次业务。例如常规转售使用 <code>Venda de mercadoria</code>，退货使用 <code>Devolucao de venda</code>。与同一张票的 CFOP 及业务方向相符。</td></tr><tr><td><b>退货入库票 CSOSN</b><small>devCsosn</small></td><td>退货时的州税处理码</td><td>本方需要开退货票时读取此设置。原型有“沿用原票”和 <code>900</code> 两种选项。仅对退货票生效，保留原销售票及其引用关系。</td></tr><tr><td><b>IBS / CBS 纳税类型</b><small>IBSCBS/CST</small></td><td>税务处理类型</td><td>原型在一般税制下展示的税务分类，例如 <code>000</code> 全额应税、<code>200</code> 减免税率。保留前导零，并和下方的应税场景一起校验。</td></tr><tr><td><b>应税场景</b><small>cClassTrib</small></td><td>具体交易的税收分类</td><td>说明所选 IBS / CBS 类型下具体适用哪类业务。按当前主体已确认的分类填写。测试覆盖应填却缺失、组合不匹配和不适用三种情况。</td></tr></tbody></table><div class=\"ref-tip\"><b>Simples Nacional 速查</b>　旧版示例包括 8 位 NCM、单位 <code>UN</code>、来源 <code>1</code> 或 <code>2</code>、常规销售 CSOSN <code>102</code>、PIS 与 COFINS <code>49 / 49</code>。新版演示税模使用 <code>99 / 99</code>，跨州销售区分个人和公司。旧版下半区共五项，含 CEST、计税基数模式和三项税率，不适用时留空。</div></section>", "xml": "<section class=\"ref-card\" id=\"gl-xml\"><h3>XML 与 DANFE 区别及归档规范</h3><p class=\"ref-intro\">上传平台使用授权 XML，财务查看使用 DANFE，仓库按渠道核对面单及发票标。三者分开验收。</p><table class=\"gloss-table\"><thead><tr><th>字段</th><th>对应国内概念</th><th>大白话解释与系统用法</th></tr></thead><tbody><tr><td><b>文件性质</b><small>nfeProc.xml</small></td><td>电子发票及授权凭证</td><td>XML 保存票面数据、签名和 SEFAZ 授权协议。取消事件、退货票、废号回执分别归档。</td></tr><tr><td><b>给谁用</b><small>Upload Invoice</small></td><td>平台验票与财务核账</td><td>用已授权的 XML 上传 TikTok。财务按主体和月份核对正向票、取消回执、退货入库票和废号回执。</td></tr><tr><td><b>系统怎么用</b><small>chNFe · nProt</small></td><td>发票识别码与授权回执号</td><td><code>chNFe</code> 是 44 位发票访问键，<code>nProt</code> 是授权协议号。按原 Key 追溯授权记录。确认上传失败时复用原 XML。</td></tr><tr><td><b>是否必须保留</b><small>XML / DANFE</small></td><td>电子归档与辅助查看</td><td>按项目留存策略将授权 XML 及回执存入私有存储，原方案要求至少 5 年。DANFE 可由 XML 重新生成，不能替代原文件。</td></tr><tr><td><b>DANFE A4</b><small>PDF</small></td><td>纸质查看件</td><td>用于财务或客服按需查看和核验票面信息。扫码可关联原电子发票。下载 PDF 不表示平台已验票。</td></tr><tr><td><b>物流面单与发票标</b><small>SHIPPING_LABEL · INVOICE_LABEL</small></td><td>快递面单与随货凭证</td><td><code>SHIPPING_LABEL</code> 用于物流发货，<code>INVOICE_LABEL</code> 用于渠道所需的发票标。交运前按渠道确认随货凭证是否齐备。</td></tr></tbody></table></section>"};
+const refTitles=[['company','主体与账号'],['tax','税种管理'],['checks','校验要点']];
+function refBtn(anchor,txt='字段释义'){
+  return `<button type="button" class="link-btn ref-link" data-act="show-gloss" data-id="${anchor}"><span class="ref-marker" aria-hidden="true">?</span>${txt}</button>`;
+}
+function showGloss(where){
+  openAnno('',where==='xml'?'xml':'dict');
+  if(where!=='xml') goGloss(where);
+}
+function goGloss(key){
+  const search=$('ref-search');if(search){search.value='';filterGloss('')}
+  const parent=$('anno-content'),node=$('gl-'+key);
+  if(!node)return;
+  parent.scrollTop+=node.getBoundingClientRect().top-parent.getBoundingClientRect().top-14;
+  $('ref-tools').querySelectorAll('[data-act=ref-go]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===key)));
+}
+function filterGloss(input){
+  const q=input.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
+  const parent=$('anno-content');let count=0;
+  for(const card of parent.querySelectorAll('.ref-card')){
+    let hits=0;
+    for(const tr of card.querySelectorAll('tbody tr')){
+      const s=tr.textContent.toLocaleLowerCase();
+      tr.hidden=!q.every(word=>s.includes(word));
+      if(!tr.hidden)hits++;
+    }
+    card.hidden=!hits;count+=hits;
+    card.querySelectorAll('.ref-intro,.ref-tip').forEach(el=>el.hidden=!!q.length)
+  }
+  const qa=$('gl-checks');if(qa)qa.hidden=!!q.length;
+  $('ref-empty').hidden=count!==0;
+  $('ref-tools').querySelectorAll('[data-act=ref-go]').forEach(b=>b.setAttribute('aria-pressed','false'));
+  parent.scrollTop=0
+}
+function openAnno(code = "", tab = "") {
+  annoState.focus=code||'';
+  annoState.tab=code?(annoSpecs.some(x=>x.page===state.page&&x.id===code)?'page':'all'):(tab||'page');
+  const v=annoState.tab;
+  const names=[['page','当前页注释'],['dict','主体与税种释义'],['xml','XML 与 DANFE'],['all','全量研发与测试清单']];
+  $('anno-tabs').innerHTML=names.map(([k,l])=>`<button type="button" class="seg-tab" role="tab" aria-controls="anno-content" aria-selected="${v===k}" data-act="anno-tab" data-id="${k}">${l}</button>`).join('');
+  const range=annoSpecs.filter(x=>x.page===state.page);
+  const roleCls={前端:'role-fe',后端:'role-be',测试:'role-qa'};
+  const make=list=>list.map(item=>`<article class="anno-item ${annoState.focus===item.id?'focus':''}" data-anno-card="${item.id}">
+      <div class="anno-head"><strong>${esc(item.title)}</strong><span class="badge blue mono">${item.id}</span></div>
+      <ul class="anno-list">${item.roles.map(([r,t])=>`<li><span class="role-chip ${roleCls[r]||''}">${r}</span>${esc(t)}</li>`).join('')}</ul></article>`).join('');
+  const tools=$('ref-tools'),content=$('anno-content');
+  tools.hidden=v!=='dict';tools.innerHTML='';
+  if(v==='dict'){
+    tools.innerHTML=`<div class="ref-jumps">${refTitles.map(([id,l])=>`<button data-act="ref-go" data-id="${id}" type="button" aria-pressed="${id==='company'}">${l}</button>`).join('')}</div><input type="search" id="ref-search" placeholder="查字段、中文含义或常用值" aria-label="搜索字段释义" autocomplete="off">`;
+    content.innerHTML=refBlocks.company+refBlocks.tax+`<section id="gl-checks" class="ref-check"><h3>三、对应研发与测试校验要点</h3>${make(annoSpecs.filter(x=>x.page==='accounts'))}</section><div id="ref-empty" hidden>未找到对应字段，试试 NCM、州税号或 6108。</div>`;
+    $('ref-search').addEventListener('input',e=>filterGloss(e.target.value))
+  }else if(v==='xml'){
+    content.innerHTML=refBlocks.xml+`<section class="ref-check"><h3>验票、发运与归档校验要点</h3>${make(annoSpecs.filter(x=>['C2','C3','C6'].includes(x.id)))}</section>`;
+  }else{
+    const showAll=v==='all';
+    content.innerHTML=`<div class="ref-top"><span class="hint">${showAll?'全部注释':esc(pageTitles[state.page])} · ${showAll?annoSpecs.length:range.length} 项</span>${refBtn('tax','税种字段释义')}${refBtn('company','主体字段释义')}</div>`+make(showAll?annoSpecs:range);
+  }
+  if(!$('anno-drawer').open)$('anno-drawer').showModal();
+  content.scrollTop=0;
+  if(code)content.querySelector(`[data-anno-card="${code}"]`)?.scrollIntoView({block:'nearest'});
+  if(tab)$('anno-tabs').querySelector('[aria-selected=true]')?.focus({preventScroll:true});
+}
+$('anno-content').addEventListener('scroll',()=>{
+  if(annoState.tab!=='dict'||!$('ref-search')||$('ref-search').value.trim())return;
+  const panel=$('anno-content');
+  const active=panel.scrollHeight-panel.clientHeight-panel.scrollTop<2?'checks':refTitles.filter(([id])=>$('gl-'+id).getBoundingClientRect().top<=panel.getBoundingClientRect().top+35).at(-1)?.[0]||'company';
+  $('ref-tools').querySelectorAll('[data-act=ref-go]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===active)));
+});
+
+
+/* ==========================================================================
+   Main Render & Unified Event Routing
+   ========================================================================== */
+function render() {
+  document.querySelectorAll(".nav-item[data-page]").forEach(btn => {
+    btn.setAttribute("aria-current", btn.dataset.page === (["accounts","rules"].includes(state.page)?"settings":state.page) ? "page" : "false");
+  });
+  $("breadcrumb").textContent = (["accounts","rules"].includes(state.page)?"开票设置 / ":"")+pageTitles[state.page];
+  const abCnt = allRows().filter(isAbnormal).length;
+  const badge = $("nav-abnormal-count");
+  badge.textContent = abCnt;
+  badge.hidden = abCnt === 0;
+
+  if (state.page === "records") $("main").innerHTML = renderRecords();
+  else if (state.page === "reports") $("main").innerHTML = renderReports();
+  else $("main").innerHTML = settings();
+}
+
+const handlers = {
+  "toggle-anno": () => {
+    annoState.on = !annoState.on;
+    document.body.classList.toggle("anno-on", annoState.on);
+    const btn = $("anno-toggle");
+    btn.textContent = `标注气泡：${annoState.on ? "开" : "关"}`;
+    btn.classList.toggle("active", annoState.on);
+    toast(annoState.on ? "已开启原型标注气泡，点击蓝色编号可查看研发与测试注释。" : "已关闭标注气泡，恢复纯业务视图。");
+  },
+  "show-gloss": k => showGloss(k),
+  "ref-go": k => goGloss(k),
+  "open-anno": id => openAnno(id),
+  "anno-tab": id => openAnno("", id),
+  "close-anno": () => $("anno-drawer").close(),
+  "close-drawer": () => $("drawer").close(),
+  "close-modal": () => $("modal").close(),
+  "reset-account-filter": () => { state.accountFilter = { q: "", status: "" }; render(); },
+  "reset-rule-filter": () => { state.ruleFilter = { account: "" }; render(); },
+  "open-record": id => openRecordDrawer(id),
+  "open-account-tab": raw => { const [id, tab] = raw.split(":"); openAccountDrawer(id, tab); },
+  "account-tab": tab => openAccountDrawer(state.accountId, tab),
+  "tax-kind": k => { state.taxKind = k; openAccountDrawer(state.accountId, "tax"); },
+  "edit-rule": id => openRuleModal(id),
+  "unbind-rule": id => {
+    const r = state.rules.find(x => x.id === id);
+    openModal("解除店铺绑定", `<p>确定解除 <strong>${esc(r.shop)}</strong> 的开票绑定？解绑后该店铺新订单将不再自动开票。</p>`, () => {
+      state.rules = state.rules.filter(x => x.id !== id);
+      pushAudit(r.account, "解除店铺绑定", `解绑店铺 ${r.shop}`);
+      render(); toast(`已解绑店铺 ${r.shop}。`);
+    }, "确认解绑");
+  },
+  "add-account": () => {
+    openModal("添加巴西开票主体", `
+      <div class="notice">支持 14 位字母+数字混合 CNPJ；上传 A1 证书后自动校验主体一致性与到期日。</div>
+      <div class="form-grid">
+        ${field("公司名称", `<input name="name" required>`, "span-2", true)}
+        ${field("14 位 CNPJ", `<input name="cnpj" placeholder="支持字母+数字 14 位" required>`, "", true)}
+        ${field("州税号 IE", `<input name="ie" required>`, "", true)}
+        ${field("开票州 UF", selectEl("uf", ufOptions, "SP", "required"), "", true)}
+        ${field("税制 CRT", selectEl("crt", ["Simples Nacional", "Regime Normal"].map(v => [v, v]), "Simples Nacional", "required"), "", true)}
+        ${field("A1 证书（.pfx）", `<input type="file" name="cert" accept=".pfx,.p12" required>`, "", true)}
+        ${field("A1 密码", `<input type="password" name="pwd" required>`, "", true)}
+      </div>`, d => {
+      if (!cnpjValid(d.cnpj)) return modalFail("请输入合法的 14 位 CNPJ（支持字母+数字混合）。");
+      if (!d.cert || !/\.(pfx|p12)$/i.test(d.cert.name)) return modalFail("请选择 .pfx 或 .p12 格式证书。");
+      const row = { ...structuredClone(demoAccounts[0]), id: uid("a"), name: d.name.trim(), cnpj: d.cnpj.trim().toUpperCase(), ie: d.ie.trim(), uf: d.uf, crt: d.crt, series: 20, next: 1, expiry: "2027-12-10", cert: d.cert.name, status: "待校验" };
+      state.accounts.push(row);
+      pushAudit(row.id, "新增开票主体", `${row.name}（${row.cnpj}）`);
+      render(); toast("已添加发票主体，请进入主体设置完成 SEFAZ 资质校验。");
+    }, "添加主体");
+  },
+  "replace-cert": id => {
+    const a = accountById(id);
+    openModal("更换 A1 证书", `
+      <div class="notice">新证书提交后自动校验证书 CNPJ 一致性，并广播所有中台实例热更新 KeyStore。</div>
+      <div class="form-grid">
+        ${field("A1 证书（.pfx / .p12）", `<input type="file" name="cert" accept=".pfx,.p12" required>`, "span-2", true)}
+        ${field("证书密码", `<input type="password" name="pwd" required>`, "span-2", true)}
+      </div>`, d => {
+      if (!d.cert || !/\.(pfx|p12)$/i.test(d.cert.name)) return modalFail("请选择有效的 .pfx 或 .p12 文件。");
+      a.cert = d.cert.name; a.expiry = "2027-12-10";
+      pushAudit(a.id, "更换 A1 证书", `上传 ${a.cert}（有效期至 2027-12-10）`);
+      render(); openAccountDrawer(a.id, "cert");
+      toast("证书已更换并热重载，到期日已更新为 2027-12-10。");
+    }, "上传并生效");
+  },
+  "check-sefaz": () => {
+    const a = accountById(state.accountId);
+    a.status = "已开通 NF-e";
+    render(); openAccountDrawer(a.id, "company");
+    toast("直连 SEFAZ 校验通过：服务在线（cStat=107）且开票资质有效。");
+  },
+  "copy-text": txt => {
+    navigator.clipboard?.writeText(txt).then(() => toast("已复制到剪贴板。")).catch(() => toast("请手动选中复制。"));
+  },
+  xml: id => { const x = recordById(id); download(`NFe-${x.no}-${x.order}.xml`, "application/xml", demoXml(x)); toast("已下载 XML 样例。"); },
+  danfe: id => { const x = recordById(id); download(`DANFE-A4-${x.no}.pdf`, "application/pdf", demoA4Pdf(x)); toast("已下载 A4 DANFE（财务辅助件）。"); },
+  ...ops
+};
+
+document.addEventListener("click", e => {
+  const btn = e.target.closest("button");
+  if (!btn || btn.disabled) return;
+  if (btn.dataset.page) { if(btn.dataset.page==='reports'&&state.page!=='reports'&&drillView.back){Object.assign(state.report,drillView.back.filters);drillView.back=null}
+    state.checked.clear();state.page=btn.dataset.page==='settings'?'accounts':btn.dataset.page;render();window.scrollTo(0,0);return; }
+  if (btn.dataset.act) handlers[btn.dataset.act]?.(btn.dataset.id);
+});
+$("sider-toggle").addEventListener("click", () => $("app-shell").classList.toggle("collapsed"));
+
+$("modal-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  if (modalSubmit?.(Object.fromEntries(fd), fd) !== false) $("modal").close();
+});
+
+
+
+document.addEventListener("submit", e => {
+  const form = e.target;
+  if (form.id === "modal-form") return;
+  e.preventDefault();
+  const v = Object.fromEntries(new FormData(form));
+  if(v.start&&v.end&&v.start>v.end)return toast('开始日期不能晚于结束日期');
+  if (form.id === "record-filter") { state.recordFilter = v;state.expand=!!(v.start||v.end||v.type); state.checked.clear(); render(); }
+  if (form.id === "report-filter") submitReport(v);
+  if (form.id === "account-filter") { state.accountFilter = v; render(); }
+  if (form.id === "rule-filter") { state.ruleFilter = v; render(); }
+  if (form.id === "account-edit") {
+    if (!cnpjValid(v.cnpj)) return toast("请输入合法的 14 位 CNPJ（支持字母+数字混合）。");
+    const a = accountById(state.accountId);
+    Object.assign(a, v, { cnpj: v.cnpj.trim().toUpperCase() });
+    pushAudit(a.id, "修改主体信息", `${a.name}（${a.uf} / ${a.city}）`);
+    render(); openAccountDrawer(a.id, "company"); toast("主体信息已保存。");
+  }
+  if (form.id === "series-edit") {
+    const a = accountById(state.accountId);
+    a.series = Number(v.series); a.next = Number(v.next);
+    pushAudit(a.id, "调整序列号", `Série ${a.series} / 下一号 #${a.next}`);
+    render(); openAccountDrawer(a.id, "series"); toast("序列号配置已保存。");
+  }
+  if (form.id === "tax-edit") {
+    if (!/^\d{8}$/.test(v.ncm.trim())) return toast("统一 NCM 须为 8 位纯数字。");
+    const a = accountById(state.accountId);
+    const isSample = state.taxKind === "sample";
+    if (isSample) a.sampleTax = { ...a.sampleTax, ...v }; else a.defaultTax = { ...a.defaultTax, ...v };
+    pushAudit(a.id, `更新${isSample ? "样品" : "常规"}税模`, `NCM ${v.ncm}，CFOP ${v.same}/${v.crossPf}/${v.crossPj}，退票 CSOSN ${v.devCsosn || "沿用原票"}`);
+    render(); openAccountDrawer(a.id, "tax"); toast("税种配置已保存并记入审计日志。");
+  }
+});
+
+document.addEventListener("change", e => {
+  const el = e.target;
+  if (el.dataset.check) {
+    if (el.checked) state.checked.add(el.dataset.check); else state.checked.delete(el.dataset.check);
+    const elb=document.querySelector('[data-act=batch-retry]');elb.textContent='批量处理（'+state.checked.size+'）';elb.disabled=!state.checked.size;
+  }
+});
+
+render();
+function openReferenceFromHash(){
+ if(location.hash==='#reports'||location.hash==='#invoice-details'){
+   state.page='reports';state.report.view=location.hash==='#reports'?'summary':'ledger';
+   clearReportScope();render();return;
+ }
+ const section=location.hash.slice(4);
+ if(!location.hash.startsWith('#gl-')||!['tax','company','xml'].includes(section))return;
+ if(!$('drawer').open&&section!=='xml'){state.page='accounts';render()}
+ showGloss(section)
+}
+window.addEventListener('hashchange',openReferenceFromHash);
+openReferenceFromHash();
+</script>
+</body>
+</html>
