@@ -1,0 +1,2332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>速卖通国别发品与合规前置 · V2.4 需求文档与交互原型</title>
+<style>
+  :root {
+    --primary: #1677ff;
+    --primary-hover: #4096ff;
+    --primary-active: #0958d9;
+    --primary-bg: #e6f4ff;
+    --primary-border: #91caff;
+    --success: #52c41a;
+    --success-text: #389e0d;
+    --success-bg: #f6ffed;
+    --success-border: #b7eb8f;
+    --warn: #faad14;
+    --warn-text: #d48806;
+    --warn-bg: #fffbe6;
+    --warn-border: #ffe58f;
+    --danger: #ff4d4f;
+    --danger-text: #cf1322;
+    --danger-bg: #fff2f0;
+    --danger-border: #ffccc7;
+    --purple: #722ed1;
+    --purple-bg: #f9f0ff;
+    --purple-border: #d3adf7;
+    --cyan: #0891b2;
+    --cyan-bg: #e6fffb;
+    --cyan-border: #87e8de;
+    --bg-layout: #f5f5f5;
+    --bg-card: #ffffff;
+    --bg-head: #fafafa;
+    --border: #d9d9d9;
+    --border-light: #f0f0f0;
+    --text: rgba(0, 0, 0, 0.88);
+    --text-sub: rgba(0, 0, 0, 0.65);
+    --text-muted: rgba(0, 0, 0, 0.45);
+    --radius: 6px;
+    --radius-lg: 8px;
+    --shadow-card: 0 1px 2px 0 rgba(0,0,0,0.03), 0 1px 6px -1px rgba(0,0,0,0.02);
+    --shadow-pop: 0 6px 16px 0 rgba(0,0,0,0.08), 0 3px 6px -4px rgba(0,0,0,0.12);
+    --font: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%; background: var(--bg-layout); color: var(--text);
+    font-family: var(--font); font-size: 13.5px; line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select, textarea { font-family: inherit; font-size: 13px; }
+  button { cursor: pointer; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px; background: #f5f5f5; color: #1f2937;
+    padding: 1px 5px; border-radius: 4px; border: 1px solid #e8e8e8;
+    overflow-wrap: anywhere;
+  }
+  .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  /* ===== 顶栏（Ant Design Pro 纯白风格 + PRD/原型双模式切换） ===== */
+  .top-header {
+    position: sticky; top: 0; z-index: 50; height: 52px;
+    background: #fff; border-bottom: 1px solid var(--border-light);
+    padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-title { font-size: 15px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mode-switch {
+    display: inline-flex; background: #f0f0f0; padding: 3px; border-radius: 8px; gap: 3px; flex-shrink: 0;
+  }
+  .mode-btn {
+    border: none; background: transparent; color: var(--text-sub);
+    padding: 5px 14px; border-radius: 6px; font-size: 13px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 6px; transition: all .15s; white-space: nowrap;
+  }
+  .mode-btn:hover { color: var(--text); }
+  .mode-btn.active { background: #fff; color: var(--primary); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .header-meta { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+  /* ===== 通用标签与徽章 ===== */
+  .tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 0 7px; height: 22px; border-radius: 4px; font-size: 11.5px; font-weight: 500;
+    white-space: nowrap; border: 1px solid transparent;
+  }
+  .tag-blue { background: var(--primary-bg); color: var(--primary); border-color: var(--primary-border); }
+  .tag-red { background: var(--danger-bg); color: var(--danger-text); border-color: var(--danger-border); }
+  .tag-green { background: var(--success-bg); color: var(--success-text); border-color: var(--success-border); }
+  .tag-warn { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+  .tag-purple { background: var(--purple-bg); color: var(--purple); border-color: var(--purple-border); }
+  .tag-cyan { background: var(--cyan-bg); color: var(--cyan); border-color: var(--cyan-border); }
+  .tag-gray { background: #fafafa; color: var(--text-sub); border-color: var(--border); }
+  .tag-del { background: #f5f5f5; color: var(--text-muted); border-color: #d9d9d9; text-decoration: line-through; }
+
+  /* 证据口径标 */
+  .ev-fact { background: #f0f5ff; color: #1d39c4; border-color: #adc6ff; }
+  .ev-spec { background: #f6ffed; color: #389e0d; border-color: #b7eb8f; }
+  .ev-tbd { background: #fffbe6; color: #d48806; border-color: #ffe58f; }
+
+  /* 按钮 */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    height: 32px; padding: 0 12px; border-radius: var(--radius);
+    border: 1px solid var(--border); background: #fff; color: var(--text);
+    font-size: 13px; white-space: nowrap; transition: all .15s;
+  }
+  .btn:hover { color: var(--primary); border-color: var(--primary); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-sm { height: 26px; padding: 0 9px; font-size: 12px; }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); color: #fff; }
+  .btn-danger-ghost { color: var(--danger-text); border-color: var(--danger-border); background: #fff; }
+  .btn-danger-ghost:hover { background: var(--danger-bg); border-color: var(--danger); }
+  .btn-link { border: none; background: transparent; color: var(--primary); padding: 0 4px; height: auto; font-size: 12.5px; }
+  .btn-link:hover { color: var(--primary-hover); text-decoration: underline; }
+  .btn-link.danger { color: var(--danger-text); }
+
+  /* 开关 */
+  .switch { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; font-size: 12.5px; color: var(--text-sub); }
+  .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .switch-track { width: 32px; height: 18px; border-radius: 999px; background: rgba(0,0,0,.22); position: relative; transition: background .18s; }
+  .switch-track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform .18s; }
+  .switch input:checked + .switch-track { background: var(--primary); }
+  .switch input:checked + .switch-track::after { transform: translateX(14px); }
+
+  /* 视图容器 */
+  .main-view { display: none; }
+  .main-view.active { display: block; }
+
+  /* ===== 视图一：PRD 文档布局 ===== */
+  .prd-shell {
+    max-width: 1360px; margin: 18px auto 64px; padding: 0 20px;
+    display: grid; grid-template-columns: 224px minmax(0, 1fr); gap: 18px; align-items: start;
+  }
+  .toc-card {
+    position: sticky; top: 68px; background: #fff; border-radius: var(--radius-lg);
+    border: 1px solid rgba(0,0,0,.05); box-shadow: var(--shadow-card); padding: 14px 10px;
+  }
+  .toc-head { font-size: 12px; font-weight: 600; color: var(--text-muted); padding: 0 10px 8px; border-bottom: 1px solid var(--border-light); margin-bottom: 8px; }
+  .toc-link {
+    display: block; padding: 6px 10px; border-radius: 6px; color: var(--text-sub);
+    text-decoration: none; font-size: 13px; transition: all .14s;
+  }
+  .toc-link:hover, .toc-link.active { background: var(--primary-bg); color: var(--primary); font-weight: 500; }
+  .toc-link.sub { padding-left: 22px; font-size: 12px; color: var(--text-muted); }
+  .toc-foot { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border-light); font-size: 11.5px; color: var(--text-muted); padding-left: 8px; }
+
+  .prd-content { min-width: 0; }
+  .prd-banner {
+    background: #fff; border-radius: var(--radius-lg); border: 1px solid rgba(0,0,0,.06);
+    border-top: 3px solid var(--primary); padding: 20px 24px; margin-bottom: 16px;
+    box-shadow: var(--shadow-card);
+  }
+  .prd-banner h1 { font-size: 21px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+  .prd-banner .sub { color: var(--text-sub); font-size: 13.5px; margin-bottom: 12px; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  .sec-card {
+    background: #fff; border-radius: var(--radius-lg); border: 1px solid rgba(0,0,0,.05);
+    box-shadow: var(--shadow-card); padding: 20px 24px; margin-bottom: 16px;
+    scroll-margin-top: 66px;
+  }
+  .sec-card h2 {
+    font-size: 16.5px; font-weight: 600; color: var(--text); padding-bottom: 10px;
+    margin-bottom: 14px; border-bottom: 1px solid var(--border-light);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .sec-no {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--primary-bg); color: var(--primary); font-size: 12px; font-weight: 700;
+    padding: 1px 7px; border-radius: 5px; margin-right: 6px;
+  }
+  .sec-card h3 {
+    font-size: 14.5px; font-weight: 600; color: var(--text);
+    margin: 18px 0 9px; padding-left: 9px; border-left: 3px solid var(--primary);
+    display: flex; align-items: center; justify-content: flex-start; gap: 6px; flex-wrap: wrap;
+  }
+  .sec-card h3 > .btn { margin-left: auto; }
+  .sec-card p { margin-bottom: 9px; color: var(--text-sub); }
+  .sec-card ul, .sec-card ol { margin: 4px 0 12px 20px; color: var(--text-sub); }
+  .sec-card li { margin-bottom: 5px; }
+
+  .alert {
+    padding: 10px 14px; border-radius: var(--radius); font-size: 13px;
+    border: 1px solid; margin: 10px 0 14px; line-height: 1.6;
+  }
+  .alert-info { background: var(--primary-bg); border-color: #bae0ff; color: #0958d9; }
+  .alert-danger { background: var(--danger-bg); border-color: var(--danger-border); color: #a8071a; }
+  .alert-warn { background: var(--warn-bg); border-color: var(--warn-border); color: #ad6800; }
+  .alert-ok { background: var(--success-bg); border-color: var(--success-border); color: #237804; }
+
+  .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border-light); border-radius: var(--radius); margin: 10px 0 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; background: #fff; text-align: left; }
+  th, td { padding: 9px 11px; border-bottom: 1px solid var(--border-light); vertical-align: top; }
+  th { background: var(--bg-head); color: var(--text); font-weight: 600; white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: #fafafa; }
+
+  /* 流程图 SVG 容器 */
+  .svg-box {
+    border: 1px solid var(--border-light); border-radius: var(--radius-lg);
+    background: #fcfdff; padding: 12px; overflow-x: auto; margin: 12px 0 14px;
+  }
+  .svg-box svg { display: block; width: 100%; min-width: 720px; height: auto; }
+
+  /* 两列网格 / 红线卡片 */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 10px 0 14px; }
+  .rule-box {
+    border: 1px solid var(--border-light); border-radius: var(--radius);
+    padding: 12px 14px; background: #fff; border-left: 3px solid var(--danger);
+  }
+  .rule-box.warn { border-left-color: var(--warn); }
+  .rule-box h4 { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 5px; display: flex; align-items: center; gap: 6px; }
+  .rule-box p { font-size: 12.5px; margin: 0; color: var(--text-sub); }
+
+  /* 可折叠报文 */
+  details.payload {
+    border: 1px solid var(--border-light); border-radius: var(--radius); margin: 10px 0; background: #fafafa;
+  }
+  details.payload summary {
+    padding: 8px 12px; cursor: pointer; font-weight: 500; font-size: 12.5px; color: var(--text);
+  }
+  details.payload pre {
+    background: #141824; color: #e2e8f0; padding: 12px 14px; font-size: 12px; line-height: 1.5;
+    overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    border-bottom-left-radius: var(--radius); border-bottom-right-radius: var(--radius);
+  }
+
+  /* 标注徽标 */
+  .pin {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 19px; padding: 0 6px; border-radius: 4px; border: none;
+    background: #6d28d9; color: #fff; font-size: 11px; font-weight: 600;
+    vertical-align: middle; margin-left: 4px;
+  }
+  .pin:hover { background: #5b21b6; }
+  body:not(.anno-on) .proto-shell .pin { display: none; }
+
+  /* ===== 视图二：贴合现有 yh-aliexpress 系统的交互原型 ===== */
+  .proto-shell {
+    display: flex; min-height: calc(100vh - 52px); width: 100%; overflow-x: clip;
+  }
+  .proto-sider {
+    width: 196px; flex-shrink: 0; background: #fff; border-right: 1px solid var(--border-light);
+    padding: 12px 10px; display: flex; flex-direction: column; gap: 3px;
+  }
+  .sider-grp { font-size: 11.5px; color: var(--text-muted); padding: 8px 10px 4px; }
+  .sider-btn {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%; height: 36px; padding: 0 10px; border: none; border-radius: 6px;
+    background: transparent; color: var(--text-sub); font-size: 13px; text-align: left;
+  }
+  .sider-btn:hover { background: #f5f5f5; color: var(--text); }
+  .sider-btn.active { background: var(--primary-bg); color: var(--primary); font-weight: 600; }
+  .sider-btn.unchanged { color: var(--text-muted); }
+  .sider-note {
+    margin-top: auto; padding: 10px; border-top: 1px solid var(--border-light);
+    font-size: 11.5px; color: var(--text-muted); line-height: 1.55;
+  }
+
+  .proto-main { flex: 1; min-width: 0; padding: 18px 22px 84px; }
+  .proto-page { display: none; }
+  .proto-page.active { display: block; }
+
+  .p-card {
+    background: #fff; border-radius: var(--radius-lg); border: 1px solid rgba(0,0,0,.05);
+    box-shadow: var(--shadow-card); margin-bottom: 14px; max-width: 100%;
+  }
+  .p-card.delta-new { border: 1px solid var(--primary-border); box-shadow: 0 0 0 2px rgba(22,119,255,.06); }
+  .p-card.delta-del { border: 1px dashed var(--border); background: #fcfcfc; }
+  .p-card-head {
+    padding: 12px 18px; border-bottom: 1px solid var(--border-light);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .p-card-title { font-size: 14.5px; font-weight: 600; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .p-card-body { padding: 16px 18px; }
+
+  .form-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; }
+  .f-item { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .f-item.full { grid-column: 1 / -1; }
+  .f-label { font-size: 12.5px; font-weight: 500; color: var(--text); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .req { color: var(--danger); }
+  .f-help { font-size: 12px; color: var(--text-muted); }
+  .f-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+
+  input[type="text"], input[type="number"], select, textarea {
+    width: 100%; height: 32px; padding: 0 10px;
+    border: 1px solid var(--border); border-radius: var(--radius);
+    background: #fff; color: var(--text); outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(22,119,255,.12); }
+  input[readonly], input:disabled, select:disabled { background: #f5f5f5; color: var(--text-muted); cursor: not-allowed; }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); cursor: pointer; }
+
+  /* 可售国家芯片 */
+  .cont-box { border: 1px solid var(--border-light); border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; background: #fafafa; }
+  .cont-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 12.5px; font-weight: 600; }
+  .chip-wrap { display: flex; flex-wrap: wrap; gap: 7px; }
+  .c-chip {
+    display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px;
+    border-radius: 6px; border: 1px solid var(--border); background: #fff;
+    font-size: 12.5px; cursor: pointer; user-select: none; transition: all .12s;
+  }
+  .c-chip:hover { border-color: var(--primary); }
+  .c-chip.checked { background: var(--primary-bg); border-color: var(--primary); color: var(--primary-active); font-weight: 500; }
+  .c-chip.req-lock { background: #f0f5ff; border-color: #85a5ff; color: #1d39c4; cursor: not-allowed; }
+  .c-chip.dis { background: #f5f5f5; border-color: #e8e8e8; color: rgba(0,0,0,.32); cursor: not-allowed; }
+  .c-chip.ro { cursor: default; opacity: .88; }
+
+  /* AntD Tabs */
+  .tabs { display: flex; gap: 20px; padding: 0 18px; border-bottom: 1px solid var(--border-light); overflow-x: auto; }
+  .tab {
+    position: relative; border: none; background: transparent; padding: 11px 2px;
+    font-size: 13px; color: var(--text-sub); white-space: nowrap;
+  }
+  .tab.active { color: var(--primary); font-weight: 600; }
+  .tab.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--primary); }
+
+  /* 状态点 */
+  .dot { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; font-size: 12.5px; }
+  .dot::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #bfbfbf; }
+  .dot.ok::before { background: var(--success); }
+  .dot.warn::before { background: var(--warn); }
+  .dot.err::before { background: var(--danger); }
+  .dot.run::before { background: var(--primary); }
+
+  /* 列表右侧固定操作列 */
+  #proto-online .table-wrap th:last-child, #proto-online .table-wrap td:last-child {
+    position: sticky; right: 0; background: #fff; box-shadow: -6px 0 10px -6px rgba(0,0,0,.09); z-index: 2; white-space: nowrap;
+  }
+  #proto-online .table-wrap th:last-child { background: var(--bg-head); z-index: 3; }
+  #proto-online .table-wrap tbody tr:hover td:last-child { background: #fafafa; }
+
+  /* 吸底栏 */
+  .sticky-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    background: rgba(255,255,255,.96); backdrop-filter: blur(8px);
+    border-top: 1px solid var(--border-light); padding: 10px 20px;
+    display: none; align-items: center; justify-content: space-between; gap: 12px;
+    box-shadow: 0 -2px 8px rgba(0,0,0,.04);
+  }
+  .sticky-bar.show { display: flex; }
+
+  /* 抽屉与弹窗 */
+  .mask {
+    position: fixed; inset: 0; background: rgba(0,0,0,.42); z-index: 80;
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .mask.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 10px; width: 680px; max-width: 96vw; max-height: 86vh;
+    display: flex; flex-direction: column; box-shadow: var(--shadow-pop);
+  }
+  .drawer-mask {
+    position: fixed; inset: 0; background: rgba(0,0,0,.42); z-index: 85;
+    display: none; justify-content: flex-end;
+  }
+  .drawer-mask.open { display: flex; }
+  .drawer {
+    width: 660px; max-width: 96vw; height: 100vh; background: #fff;
+    display: flex; flex-direction: column; box-shadow: -6px 0 22px rgba(0,0,0,.14);
+  }
+  .dlg-head {
+    padding: 14px 18px; border-bottom: 1px solid var(--border-light);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14.5px; font-weight: 600;
+  }
+  .dlg-body { padding: 16px 18px; overflow-y: auto; flex: 1; }
+  .dlg-foot {
+    padding: 11px 18px; border-top: 1px solid var(--border-light);
+    display: flex; align-items: center; justify-content: flex-end; gap: 8px; background: #fafafa;
+  }
+  .close-x { width: 28px; height: 28px; border: none; background: transparent; border-radius: 5px; color: var(--text-sub); font-size: 15px; }
+  .close-x:hover { background: #f0f0f0; color: var(--text); }
+
+  .toast {
+    position: fixed; top: 62px; left: 50%; transform: translateX(-50%); z-index: 120;
+    background: #fff; color: var(--text); padding: 9px 16px; border-radius: 8px;
+    border: 1px solid var(--border-light); box-shadow: var(--shadow-pop);
+    font-size: 13px; display: none; align-items: center; gap: 8px; max-width: 92vw;
+  }
+  .toast.show { display: inline-flex; }
+  .t-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); flex-shrink: 0; }
+  .toast.ok .t-dot { background: var(--success); }
+  .toast.err .t-dot { background: var(--danger); }
+  .toast.warn .t-dot { background: var(--warn); }
+
+  @media (max-width: 1040px) {
+    .prd-shell { grid-template-columns: minmax(0, 1fr); }
+    .toc-card { position: static; display: flex; flex-wrap: wrap; gap: 4px; padding: 10px; }
+    .toc-head, .toc-foot { display: none; }
+    .grid-2, .form-2 { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 820px) {
+    .proto-sider { width: 156px; }
+    .header-meta .hide-sm { display: none; }
+  }
+#view-prd .sec-card,#view-prd h3{scroll-margin-top:68px}
+#view-prd td,#view-prd code,#view-prd th{overflow-wrap:anywhere;white-space:normal}
+#view-prd .toc-card{max-height:calc(100vh - 88px);overflow:auto}
+#view-prd table th:first-child{min-width:74px}
+#view-prd .table-wrap{margin-bottom:12px}
+#view-prd h3{line-height:1.5}
+.snap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.snap-grid>div{padding:12px 14px;background:#f4f8ff;border:1px solid #dceaff;border-radius:7px;font-size:12px;line-height:1.65;color:#536884}
+.snap-grid b{display:block;color:#164c98;font-size:15px;margin-bottom:4px}
+.todoNote{font-size:12px;color:#ae4900;white-space:normal;max-width:200px;margin-top:5px}
+#dcTabs{flex-wrap:wrap}
+#drawerBody code{overflow-wrap:anywhere;white-space:normal}
+#drawerBody .c-chip:disabled{cursor:default}
+#modalMask{z-index:101}
+#s4-2~.table-wrap td{min-width:76px}
+@media(max-width:800px){.snap-grid{grid-template-columns:1fr}.drawer{max-width:100%}}
+[hidden]{display:none!important} #view-prd .snap-grid div{background:#fff} .prd-content a{color:#1261c2} #dcTabs .tab{padding:9px 7px;font-size:12px} 
+.ae-title{font-size:18px;font-weight:650;line-height:1.45}
+#secF1{border-radius:12px;border-color:#e7e9ed;box-shadow:0 1px 5px #152c4b09}
+.ae-hint,.ae-caution{display:flex;align-items:flex-start;gap:8px;padding:8px 12px;color:#333d4c;background:#eef5ff;border:1px solid #c6dcff;border-radius:5px;margin:9px 0 11px;font-size:13px}
+.ae-hint b,.ae-caution b{flex:none;text-align:center;color:white;background:#1677ff;border-radius:50%;width:16px;height:16px;line-height:16px;margin-top:2px;font-size:12px}
+.ae-hint button,.ae-expand,.ae-group button,.ae-row button,.ae-pill button{border:0;background:none;color:inherit;padding:0;text-align:left}
+.ae-hint button{margin-left:auto;font-size:16px;color:#88909e}
+.ae-field,.ae-line,.ae-search,.ae-tags,.ae-row,.ae-bottom,.ae-pill{display:flex;align-items:center;gap:8px;min-width:0}
+.ae-line{margin-top:7px}.ae-label{font-size:14px}.ae-label span:last-child,.ae-count{color:#8a929d}.ae-count b{color:#25292e;font-weight:500}
+.ae-field,.ae-search{flex:1;border:1px solid #d9dee6;padding:3px 8px;border-radius:6px;background:white;min-height:34px;cursor:pointer}
+.ae-field:hover,.ae-field[aria-expanded=true],.ae-search:focus-within{border-color:#1677ff}
+.ae-field .arr{margin-left:auto}.ae-field[aria-expanded=true] .arr{transform:rotate(180deg)}
+.ae-tags{overflow-x:auto;scrollbar-width:thin;gap:5px;white-space:nowrap}
+.ae-pill{background:#f3f4f6;flex:none;gap:5px;padding:1px 7px;border-radius:4px;font-size:13px}
+.ae-pill button{color:#828892;font-size:15px}
+.ae-pop{margin:6px 0;border:1px solid #ecedf0;box-shadow:0 3px 14px #141f3312;border-radius:8px;padding-top:10px;overflow:hidden}
+.ae-search{margin:0 10px 9px;cursor:text;padding:0 9px}
+.ae-search input[type=search]{outline:none;box-shadow:none;min-width:0;width:100%;border:0;height:31px;padding:0 2px;font-size:13px}
+.ae-panes{display:grid;grid-template-columns:1fr 1fr;height:clamp(245px,42vh,418px)}
+.ae-panes>div{overflow:auto;scrollbar-width:thin}
+.areas{border-right:1px solid #eceef2}
+.ae-row{min-height:35px;padding:5px 12px;cursor:pointer;font-size:13px;color:#242b38}
+.ae-row button{flex:1;align-self:stretch;font-size:inherit}
+.ae-row:hover,.ae-row.here{background:#f2f3f5}
+.ae-row input{width:15px;height:15px;flex:none;margin:0}
+.ae-row small{font-size:12px;color:#89929f;margin-left:auto}
+.unavailable{color:#adb3bc;cursor:default}
+.nations small{background:#f5f5f5;color:#525966;padding:1px 6px;border-radius:4px}
+.ae-bottom{padding:9px 12px;border-top:1px solid #eef0f5;flex-wrap:wrap}
+.ae-bottom span{margin-right:auto}.ae-bottom button:disabled{opacity:.46;cursor:default}
+.drawer{width:min(940px,98vw)}.drawer:has(#cp-qual){width:min(780px,98vw)}
+.drawer .dlg-head{font-size:18px;padding:18px 21px 10px;border:none}
+.drawer .dlg-body{padding:8px 21px 18px}
+.drawer .dlg-foot{background:white}
+.ae-tabs{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0 16px}
+.ae-tabs button{border:0;border-radius:20px;background:#f4f4f5;color:#383d48;padding:6px 14px;line-height:1.5;font-size:13px}
+.ae-tabs .chosen{color:#1677ff;background:#eaf3ff;font-weight:600}
+.slim{max-width:300px;margin:0 0 12px}
+.ae-stat{display:grid;gap:3px;line-height:1.55;justify-items:start}
+.ae-stat span:before{content:"";background:#1677ff;width:6px;height:6px;display:inline-block;border-radius:50%;margin:0 8px 2px 0}
+.ae-stat span:nth-child(2):before{background:#ff8843}
+.ae-stat .btn-link{padding-left:14px}
+.ae-empty{text-align:center;padding:24px;color:#87919e}
+.ae-head,.ae-reasons th{background:#f5f5f6;color:#4a5260;font-weight:600;padding:10px 14px}
+.ae-head{padding-left:45px}.ae-reasons{width:100%;border-collapse:collapse}
+.ae-reasons td,.ae-reasons th{text-align:left;padding:12px 14px;border-bottom:1px solid #eee}
+.ae-group{background:#fafafa;font-weight:500}
+.ae-group .ae-expand{flex:0 0 20px;text-align:center;font-size:17px}
+.ae-child,.ae-group{min-height:42px;border-bottom:1px solid #eee;font-size:14px}
+.ae-child{padding-left:42px}.ae-delta{margin:16px 0;color:#536884;overflow-wrap:anywhere}
+.ae-caution{background:#fff6e8;border-color:#ffdda3;color:#433b30;padding:10px 14px}.ae-caution b{background:#f78213}
+#qualRegions .tabs{padding:0;gap:20px;border-bottom:none}
+#qualRegions .tab{padding:10px 0;font-size:14px}
+.ae-q-section h4{margin:19px 0 6px;font-weight:550;font-size:14px}
+.ae-q-section .f-help{font-size:13px;line-height:1.8;color:#767d89}
+.ae-files{padding:0 22px;background:#f8f9fa;border-radius:9px;margin-top:14px}
+.ae-file{padding:22px 0;font-size:13px;color:#303744}.ae-file b{display:block;font-weight:500}
+.ae-file p{margin-top:12px}
+.ae-upload{display:flex;flex-direction:column;align-items:center;justify-content:center;width:106px;height:106px;border-radius:6px;border:1px dashed #c0c9d6;cursor:pointer;margin:9px 0}
+.ae-upload:hover{color:#1677ff;border-color:#1677ff}.ae-upload strong{font-size:20px;font-weight:400}
+.ae-upload input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+@media(max-width:640px){.ae-row{padding:5px;gap:4px}.areas small{display:none}.ae-panes{grid-template-columns:43% 57%}.ae-count{font-size:12px}.proto-sider{display:none}.proto-main{padding:8px 8px 90px}.ae-tabs button{font-size:12px}}
+
+.market-open .drawer{width:min(900px,100vw);max-width:100vw}
+.market-open #drawerBody{display:flex;flex-direction:column;gap:14px;min-height:0;padding:0 22px 16px}
+.market-open #drawerFoot{background:white;padding:14px 22px;gap:16px}
+.market-open .dlg-head{padding:20px 22px 8px}
+.market-info,.market-filter,.market-tools,.market-buttons,.market-area,.market-area button,.market-place,.market-caption>div,.market-tip{display:flex;align-items:center;gap:10px}
+.market-info,.market-tools,.market-area button,.market-caption>div{justify-content:space-between}
+.market-info,.market-tools,.market-changes{font-size:13px;color:#667387}
+.market-info b{font-size:16px;color:#1677ff}
+.market-tip{background:#eef5ff;border-radius:6px;color:#255281;padding:9px 12px;line-height:1.6;font-size:13px}
+.market-tip b{font-size:12px;color:white;background:#1677ff;border-radius:50%;width:16px;text-align:center;line-height:16px;flex:none}
+.market-filter{flex-wrap:wrap;justify-content:space-between}
+.market-filter .ae-search{min-width:190px;margin:0;max-width:300px}
+#dcFilters{display:flex;gap:3px;flex-wrap:wrap}
+#dcFilters button{border:0;border-radius:5px;font-size:13px;padding:7px 10px;background:transparent;color:#546070}
+#dcFilters button:hover,.market-area:hover,.market-place:hover{background:#f6f8fb}
+#dcFilters [aria-pressed=true],.market-area.here{background:#eaf3ff;color:#1266d7}
+#dcPanel{flex:1;min-height:210px;display:flex;flex-direction:column;border:1px solid #e1e5eb;overflow:hidden;border-radius:8px}
+.market-caption,.market-grid{display:grid;grid-template-columns:36% 64%}
+.market-caption{background:#f6f8fb;border-bottom:1px solid #e8edf4}
+.market-caption>div{padding:10px 15px;font-weight:600;font-size:13px}
+.market-caption small,.market-area span,.market-place small{font-size:12px;color:#8290a3;font-weight:400}
+.market-grid{flex:1;min-height:0;grid-template-rows:100%}
+#dcNations,#dcAreas{overflow:auto;scrollbar-width:thin;min-height:0}
+#dcAreas,.market-caption>div:first-child{border-right:1px solid #e8edf4}
+.market-area,.market-place{padding:0 15px;min-height:42px;border-bottom:1px solid #f0f2f5;font-size:14px}
+.market-area button{border:none;background:transparent;color:inherit;font:inherit;text-align:left;padding:0;flex:1;min-height:42px}
+.market-place{cursor:pointer}.market-place small{margin-left:6px}
+.market-place.off{color:#939ba9;cursor:not-allowed}
+.market-place em{margin-left:auto;background:#f3f4f6;color:#707b8c;border-radius:4px;padding:2px 7px;font-size:12px;font-style:normal}
+.market-place .plus{background:#e8f7ef;color:#168148}.market-place .minus{background:#fff1ea;color:#c35720}
+.market-grid input{width:16px;height:16px;margin:0;flex:none}
+.market-changes{margin-right:auto}.market-tools{font-size:12px}
+.market-open button:disabled{color:#a2adbd;border-color:#e4e8ef;background:#f5f7fa;cursor:not-allowed}
+.review-group{margin-top:14px}.review-group span{display:inline-flex;background:#f3f6fa;padding:4px 8px;margin:6px 5px 0 0;border-radius:4px}
+@media(max-width:740px){.market-open #drawerBody{padding:0 12px 10px;gap:8px}.market-area,.market-place,.market-caption>div{padding:6px 8px;font-size:12px}.market-area span,.market-caption small{display:none}.market-filter .ae-search{max-width:none}#dcFilters button{padding:5px;font-size:12px}.market-open #drawerFoot{padding:9px;gap:4px;flex-wrap:wrap}.market-place em{padding:2px 3px}.market-tools{flex-wrap:wrap}.market-open .dlg-head{padding:12px}}
+</style>
+</head>
+<body class="anno-on">
+
+<div id="toast" class="toast"><span class="t-dot"></span><span id="toastText"></span></div>
+
+<!-- 顶栏：PRD 文档 / 交互原型 一键切换 -->
+<header class="top-header">
+  <div class="brand-wrap">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;">
+      <rect x="4" y="4" width="16" height="16" rx="4" transform="rotate(45 12 12)" stroke="#1677ff" stroke-width="2.2"/>
+      <circle cx="12" cy="12" r="2.8" fill="#ff4d4f"/>
+    </svg>
+    <span class="brand-title">速卖通「国别发品与合规前置」前后端需求文档</span>
+    <span class="tag tag-red hide-sm">公告 #12491 · 01-26 强校验</span>
+  </div>
+
+  <div class="mode-switch" role="tablist">
+    <button class="mode-btn active" id="btnModePrd" onclick="switchTopMode('prd')">需求文档（前后端 PRD）</button>
+    <button class="mode-btn" id="btnModeProto" onclick="switchTopMode('proto')">交互原型（现有系统增量）</button>
+  </div>
+
+  <div class="header-meta">
+    <label class="switch" title="控制原型页上的 F1-F9 需求标注角标显示">
+      <span>需求标注</span>
+      <input type="checkbox" id="chkAnno" checked onchange="document.body.classList.toggle('anno-on', this.checked)" />
+      <span class="switch-track"></span>
+    </label>
+  </div>
+</header>
+
+<!-- ==================== 视图一：前后端 PRD 正文 ==================== -->
+<div id="view-prd" class="main-view active">
+  <div class="prd-shell">
+    <!-- 左侧目录 -->
+    <aside class="toc-card">
+      <div class="toc-head">PRD 目录</div>
+      <a class="toc-link active" href="#s1">01 背景、边界与排期</a>
+      <a class="toc-link" href="#s2">02 业务流程与权限矩阵</a>
+      <a class="toc-link" href="#s3">03 前端改造（F1–F9）</a>
+      <a class="toc-link sub" href="#s3-1">3.1 productAdd 改造</a>
+      <a class="toc-link sub" href="#s3-2">3.2 productOnline 改造</a>
+      <a class="toc-link" href="#s4">04 后端与中台改造</a>
+      <a class="toc-link sub" href="#s4-1">4.1 中台 7 个原接口改动</a><a class="toc-link sub" href="#statusRules">3.3 资质判定顺序</a>
+      <a class="toc-link sub" href="#s4-2">4.2 中台 14 个新接口封装</a>
+      <a class="toc-link sub" href="#s4-3">4.3 业务后端与异步任务</a>
+      <a class="toc-link sub" href="#s4-4">4.4 数据库表扩展建议</a>
+      <a class="toc-link" href="#s5">05 字段红线与错误码</a>
+      <a class="toc-link" href="#s6">06 验收用例（31 条）</a>
+      <a class="toc-link" href="#s7">07 决策与联调与变更记录</a>
+      <div class="toc-foot">
+资料说明<br>
+        <span class="tag ev-fact" style="margin-top:4px;">核对</span> 源码/公告核实<br/>
+        <span class="tag ev-spec" style="margin-top:4px;">需求稿</span> 拟实施规格<br/>
+        <span class="tag ev-tbd" style="margin-top:4px;">待核对</span> 需联调验证
+      </div>
+    </aside>
+
+    <main class="prd-content">
+      <!-- 顶部摘要卡 -->
+      <div class="prd-banner">
+        <h1>速卖通现有刊登系统「国别发品、国别上架合规前置」前后端改造 PRD</h1>
+        <p class="sub">
+          基于现有 <code>yh-aliexpress</code>（刊登与在线商品）和 <code>yh-service-center / yh-aliexpress-api</code> 增量改造。<strong>不重构现有系统菜单、基础配置、刊登列表或审核流程</strong>，仅围绕速卖通开放平台公告 <code>#12491</code>（《国别发品、国别上架合规前置项目-ISV技术手册》）完成合规适配。
+        </p>
+        <div class="meta-row">
+<span class="tag ev-spec">V2.4 · 评审修订版</span>
+          <span class="tag tag-gray">日期：2026-12-15</span>
+          <span class="tag tag-blue">改动页面：productAdd、productOnline</span>
+          <span class="tag tag-purple">改动服务：yh-aliexpress、yh-aliexpress-api</span>
+          <span class="tag tag-red">强校验：2027-01-26</span>
+          <button class="btn btn-primary btn-sm" style="margin-left:auto;" onclick="jumpToProto('proto-add')">直接打开交互原型 →</button>
+        </div><div class="snap-grid"><div><b>01　选择销售国家</b>新发商品只预选平台必选国。可选国由运营主动勾选。</div><div><b>02　跟进待办</b>发品后分别跟进商品资质、说明书、欧代和制造商。</div><div><b>03　核对实际上架</b>按国家查在售结果。点击下架原因，判断下一步处理方式。</div></div>
+<div class="f-row"><a href="https://open.aliexpress.com/announcement/index.htm#/announcement/detail?id=12491&amp;queryid=129" target="_blank" rel="noopener">查看速卖通公告 #12491 ↗</a> · <a href="#statusRules">资质判定</a> · <a href="#s7">本次决策及联调项</a> <button class="btn btn-sm" onclick="jumpToProto('proto-online')">体验在线商品 →</button> <button class="btn btn-primary btn-sm" onclick="demoMarkets()">体验修改售卖范围 →</button></div>
+      </div>
+
+      <!-- 01 背景、边界与排期 -->
+      <section id="s1" class="sec-card">
+        <h2><span><span class="sec-no">01</span>背景、范围边界与排期</span><span class="tag ev-fact">公告 #12491 原文核对</span></h2>
+        <div class="alert alert-danger">
+<strong>平台时间要求</strong>　2026-12-08 开放接口及卖家工作台，12-29 要求 ISV 完成开发。2027-01-26 起，新发未传 <code>saled_country_list</code> 将报错。新流程以商品资质查询替代旧类目资质查询。旧接口实际下线日期以平台通知为准。
+        </div>
+
+        <h3>1.1 本期改动边界（严格不重构现有系统）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>维度</th><th>纳入本期范围</th><th>明确不做（保持原样）</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>业务模式</strong></td>
+<td>跨境 POP 和 POP + 半托管。先按授权店铺及业务模式判断适用范围，再按实际刊登方式选择提交接口。核对 <code>shop_auth.is_trusteeship</code> 的 0、1 与现网店铺分类，不单凭店铺别名判断。</td>
+<td>公告也覆盖全托、海托。本期不调整这两类页面。上线前单独核查其发品调用和责任人，避免遗漏兼容期改造。</td>
+              </tr>
+              <tr>
+                <td><strong>前端页面</strong></td>
+                <td>仅增量改造 2 个现有页面：<br/>1. <code>/yh-aliexpress/productAdd</code>（加可售国、剥离旧资质）<br/>2. <code>/yh-aliexpress/productOnline</code>（加国别/合规两列与双抽屉）</td>
+                <td>现有左侧全部菜单（基础配置、类目配置、售价配置、售价预警、刊登管理、商品审核等）及全托管在售页 <code>aemGoodsList</code> 本期<strong>原样保留不动</strong>。</td>
+              </tr>
+              <tr>
+                <td><strong>中台服务</strong></td>
+<td>核对 7 条既有接口路径，停用新流程中的旧类目查询。规划 14 个中台封装，包含既有平台能力。其他同名接口按实际调用链适配。</td>
+                <td>不改动现有 Token 刷新、商品编辑基础字段、运费模板、图片银行和订单模块接口。</td>
+              </tr>
+              <tr>
+                <td><strong>业务后端</strong></td>
+                <td><code>yh-aliexpress</code> 业务服务：新增草稿/在线可售国落库、商品合规快照表、20 条分批查询与 XXL-Job 增量同步任务。</td>
+                <td>不重构现有草稿状态机、定价规则引擎和商品审批流。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+<h3>1.2 交付安排与切换条件</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>阶段</th><th>优先级</th><th>目标节点</th><th>前端交付</th><th>后端与中台交付</th></tr></thead>
+            <tbody>
+              <tr>
+<td><strong>发品与补交资质</strong></td>
+                <td><span class="tag tag-red">P0 必保</span></td>
+                <td class="num"><strong>2026-12-29</strong></td>
+<td>F1–F3 选国、草稿回显与编辑只读。F4 提供基本状态及待办，F6–F8 支持补交与回查。同步启用店铺权限控制。</td>
+<td>发品、草稿和详情查询、商品资质、说明书、欧代及制造商。支持按商品同步、失败恢复、发布结果校验。12 月 29 日前完成平台要求的接口开发和验证，优先保障上述链路。</td>
+              </tr>
+              <tr>
+<td><strong>批量管理与巡检</strong></td>
+                <td><span class="tag tag-blue">P1 必做</span></td>
+                <td class="num"><strong>2027-01-18</strong></td>
+<td>F4 补齐筛选与国别统计。F5 开放国别详情与修改。F9 批量刷新、查看失败明细。</td>
+<td>上线批量补拉、历史初始化和分批巡检。核对各店铺数据与权限。该日期为内部增强功能上线目标，平台规定时间不变。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div><div class="alert alert-warn"><strong>切换条件</strong>　按店铺验证新发、重开草稿、补交、回查和只读权限。新入口未就绪时，发品结果必须提供商品 ID、店铺和卖家工作台补交指引，并记录待办。兼容期结束后不再回退到缺少国家的旧报文。出现异常时保留草稿，禁止自动反复发布。</div>
+      </section>
+
+      <!-- 02 业务流程与权限矩阵 -->
+      <section id="s2" class="sec-card">
+        <h2><span><span class="sec-no">02</span>业务流程改造与权限矩阵</span><span class="tag ev-spec">需求稿</span></h2>
+        <p>速卖通平台从旧的「发品时填资质 → 全局上架 → 缺资质后置屏蔽」，切换为「发品必选可售国家（与资质解耦） → 发品后异步补交资质/说明书/欧代 → 平台审核通过后按国别独立上架」。</p>
+
+        <div class="svg-box">
+          <svg viewBox="0 0 920 226" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+              </marker>
+              <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#1677ff"/>
+              </marker>
+            </defs>
+            <!-- 旧流程 -->
+            <rect x="8" y="10" width="904" height="72" rx="8" fill="#fafafa" stroke="#e5e7eb"/>
+            <text x="22" y="32" font-size="12" font-weight="700" fill="#64748b">旧流程（2027-01-26 起失效）</text>
+            <rect x="22" y="42" width="196" height="30" rx="5" fill="#fff" stroke="#d9d9d9"/>
+            <text x="120" y="61" font-size="12" text-anchor="middle" fill="#64748b">productAdd 调旧类目资质接口</text>
+            <path d="M218 57 L256 57" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+            <rect x="258" y="42" width="196" height="30" rx="5" fill="#fff" stroke="#d9d9d9"/>
+            <text x="356" y="61" font-size="12" text-anchor="middle" fill="#64748b">发品时不传可售国（全局发布）</text>
+            <path d="M454 57 L492 57" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+            <rect x="494" y="42" width="190" height="30" rx="5" fill="#fff2f0" stroke="#ffccc7"/>
+            <text x="589" y="61" font-size="12" text-anchor="middle" fill="#cf1322">发品后缺资质被动屏蔽，无追踪</text>
+            <text x="706" y="61" font-size="11.5" fill="#cf1322">→ 01-26 后未传可售国直接报错</text>
+
+            <!-- 新流程 -->
+            <rect x="8" y="96" width="904" height="120" rx="8" fill="#f0f7ff" stroke="#bae0ff"/>
+            <text x="22" y="118" font-size="12" font-weight="700" fill="#0958d9">新流程（公告 #12491 增量适配）</text>
+
+            <rect x="22" y="130" width="198" height="72" rx="6" fill="#fff" stroke="#91caff"/>
+            <text x="34" y="150" font-size="12" font-weight="700" fill="#1677ff">STEP 1 · productAdd 发品前</text>
+            <text x="34" y="168" font-size="11.5" fill="#475569">选店铺+叶子类目后调</text>
+            <text x="34" y="185" font-size="11" fill="#0f172a">sale.country.gray / query</text>
+
+            <path d="M220 166 L246 166" stroke="#1677ff" stroke-width="1.8" marker-end="url(#arrBlue)"/>
+
+            <rect x="248" y="130" width="204" height="72" rx="6" fill="#fff" stroke="#91caff"/>
+            <text x="260" y="150" font-size="12" font-weight="700" fill="#1677ff">STEP 2 · 发品（资质解耦）</text>
+            <text x="260" y="168" font-size="11.5" fill="#475569">必传 saled_country_list</text>
+            <text x="260" y="185" font-size="11" fill="#0f172a">POP / 半托管一阶段草稿</text>
+
+            <path d="M452 166 L478 166" stroke="#1677ff" stroke-width="1.8" marker-end="url(#arrBlue)"/>
+
+            <rect x="480" y="130" width="208" height="72" rx="6" fill="#fff" stroke="#91caff"/>
+            <text x="492" y="150" font-size="12" font-weight="700" fill="#1677ff">STEP 3 · productOnline 补合规</text>
+            <text x="492" y="168" font-size="11.5" fill="#475569">资质 4 步（render→submit）</text>
+            <text x="492" y="185" font-size="11" fill="#0f172a">说明书 / 欧代制造商独立交</text>
+
+            <path d="M688 166 L714 166" stroke="#1677ff" stroke-width="1.8" marker-end="url(#arrBlue)"/>
+
+            <rect x="716" y="130" width="184" height="72" rx="6" fill="#f6ffed" stroke="#b7eb8f"/>
+            <text x="728" y="150" font-size="12" font-weight="700" fill="#389e0d">STEP 4 · 分国别上架与调国</text>
+            <text x="728" y="168" font-size="11.5" fill="#475569">列表显在售/下架国数与红标</text>
+            <text x="728" y="185" font-size="11" fill="#0f172a">改国走 sale.country.setting</text>
+          </svg>
+        </div>
+
+        <div class="alert alert-info">
+          <strong>存量商品兼容口径（公告规则）：</strong>存量未设置可售国家的在线商品，平台自动写入最大可售国家列表；调用 <code>offer.product.query</code> 或 <code>findaeproductbyid</code> 时自动返回。<strong>存量已发布商品修改可售国一律走 <code>sale.country.setting</code></strong>，不走商品编辑接口。
+        </div>
+
+        <h3>2.1 角色与权限矩阵（沿用现有权限点，不新增冗余角色）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>角色 / 权限点</th><th>productAdd 选可售国</th><th>在线列表看国别/合规</th><th>修改可售国家</th><th>上传/提交资质、说明书、欧代</th></tr></thead>
+            <tbody>
+              <tr><td>运营人员（有刊登编辑权）</td><td>允许</td><td>允许</td><td>允许（限本人/授权店铺）</td><td>允许（限本人/授权店铺）</td></tr>
+              <tr><td>运营主管 / 管理员</td><td>允许</td><td>允许</td><td>允许（全部授权店铺）</td><td>允许（全部授权店铺）</td></tr>
+              <tr><td>只读 / 审核查看账号</td><td>只读</td><td>仅查看状态与原因</td><td>隐藏按钮 + 后端返 <code>403</code></td><td>隐藏上传/提交/删除 + 后端返 <code>403</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 03 前端改造需求 -->
+      <section id="s3" class="sec-card">
+        <h2><span><span class="sec-no">03</span>前端页面改造需求（精确到现有页面控件）</span><button class="btn btn-sm" onclick="jumpToProto('proto-add')">查看交互原型</button></h2>
+
+        <h3 id="s3-1"><span>3.1 添加/编辑商品页（<code>/yh-aliexpress/productAdd</code>）</span><button class="btn btn-sm" onclick="jumpToProto('proto-add')">打开 productAdd 原型</button></h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>标注</th><th>改造位置</th><th>触发时机与规则</th><th>异常与边界处理</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><button class="pin" onclick="jumpToProto('proto-add','F1')">F1</button></td>
+                <td><strong>新增「计划售卖国家/地区设置」区块</strong><br/>位于基础信息之后</td>
+                <td>
+1. 选定店铺和叶子类目后，按授权店铺查灰度和可选国家。新发默认只勾选必选国，草稿回显已选国家。<br/>
+2. 点击「计划售卖国家/地区」展开双栏选择器。按 <code>continent</code> 在左栏分组，点击区域名切换右栏，勾选区域框批量选择或取消。部分已选时显示半选。搜索名称或编码后只操作匹配项。<br/>
+                  3. <code>required=true</code> 的国家默认勾选且锁定不可取消（标「必选」）；<code>disabled=true</code> 的国家置灰不可选，鼠标悬浮展示 <code>disable_reason</code>。<br/>
+4. 收起时单行展示可移除的已选标签与已选数 / 可选总数。分母按可选国家码去重，含必选国，排除禁用国。多余标签横向滚动。提交完整 <code>saled_country_list</code>，不受搜索结果影响。
+                </td>
+                <td>
+                  • 未选店铺或叶子类目时展示空态引导。<br/>
+                  • 若已选集合为空，点击发布前端直接拦截并滚动定位到本区。<br/>
+• 切换店铺或叶子类目时先确认，再取最新选项。保留原选择中的有效项，补齐必选国并提示移除项。旧请求晚返回时丢弃。<br/>
+• 未命中灰度仍展示选国并按新发规范校验。灰度查询失败单独提示并重试。国家清单获取失败、无可用国家或必选与禁用冲突时允许保存草稿，阻止发布。
+                </td>
+              </tr>
+              <tr>
+                <td><button class="pin" onclick="jumpToProto('proto-add','F2')">F2</button></td>
+                <td><strong>编辑存量商品只读态（不改现有区域零售价与常用模板）</strong></td>
+                <td>
+                  1. 现有「区域零售价」与「常用模板」<strong>前端完全保持原样不动，不做强联动</strong>。<br/>
+                  2. 当以「编辑已发布在线商品」模式打开 <code>productAdd</code> 时，F1 可售国家区块切换为<strong>只读展示</strong>，提供快捷链接跳转 <code>productOnline</code> 打开改国抽屉。
+                </td>
+                <td>
+                  • 防止编辑存量商品时误以为在编辑页改了可售国就能生效（平台不支持编辑接口改可售国）。<br/>
+• 先验证完整区域价模板。仅当平台明确拒绝未选国家价格时才过滤本次报文，展示过滤明细并保留模板、草稿原值。无法逐国拆分的区域价先提示处理。<br/>
+                  • 若发布提交返回 <code>CHK_SALE_COUNTRY_NOT_MATCH</code>，标红提示并自动触发重拉 <code>sale.country.query</code>。
+                </td>
+              </tr>
+              <tr>
+                <td><button class="pin" onclick="jumpToProto('proto-add','F3')">F3</button></td>
+                <td><strong>剥离原「资质信息」区块</strong></td>
+                <td>
+                  1. 前端停止调用旧接口 <code>/aliExpressApi/product/category/getCategoryQualifications</code>。<br/>
+                  2. 移除原页面上的类目资质上传控件，发品入参停止组装旧资质字段。<br/>
+3. 发布成功后展示店铺与商品 ID，提供「在线商品 → 合规资质」入口。取得商品 ID 后启动识别，未上架商品也能从平台审核中列表跟进资质。
+                </td>
+                <td>
+                  • 历史草稿中残留的旧资质 JSON 仅只读归档，不阻断草稿重新打开或提交。<br/>• 历史草稿没有国家记录时，须由运营确认国家后才能新发。复制、批量及定时发布同样适用。
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="s3-2"><span>3.2 在线商品页（<code>/yh-aliexpress/productOnline</code>）</span><button class="btn btn-sm" onclick="jumpToProto('proto-online')">打开 productOnline 原型</button></h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>标注</th><th>改造位置</th><th>交互与数据口径</th><th>异常与边界处理</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><button class="pin" onclick="jumpToProto('proto-online','F4')">F4</button></td>
+                <td><strong>不建新页：新增「资质状态」下拉筛选 + 列表 2 个新列</strong></td>
+                <td>
+                  1. 顶部筛选栏新增单选下拉<strong>「资质状态」</strong>（区分 <code>全部 / 需上传(含驳回) / 无需上传 / 审核中 / 已通过 / 平台识别中</code>），由后端异步聚合 <code>render + status</code> 落库枚举 <code>qual_compliance_status</code> 驱动（并保留 <code>missingQuery</code> 辅助标红）。<br/>
+2. 「上架国家/地区」分两行展示已上架和未上架数量。分别取 <code>findproductinfolistquery</code> 返回的 <code>online_country_num</code>、<code>offline_country_num</code>。点击「查看详情」打开抽屉 A。未上架总数不自行累加标签数。<br/>
+3. 「商品资质」列只展示商品资质五态。第二行独立显示待补项、说明书驳回、欧代或制造商缺失。点击对应事项打开抽屉 B 指定页签。未同步显示“—”，失败提示最近成功时间并支持重试。
+                </td>
+                <td>
+                  • 区分口径：平台 <code>missingQuery</code> 仅判断「必填资质是否均未提交」，故用 <code>render + status</code> 聚合枚举才能精确区分「无需上传」「部分漏交」「驳回重传」。<br/>
+                  • 列表操作列固定在右侧，窄屏下无需横滚即可点击「修改售卖范围」与「上传/维护资质」。
+                </td>
+              </tr>
+              <tr>
+                <td><button class="pin" onclick="jumpToProto('proto-online','F5')">F5</button></td>
+                <td><strong>抽屉 A：国别状态 &amp; 修改可售国家</strong></td>
+                <td>
+1. 「查看详情」按平台 <code>tabs[].tab_type</code> 展示五组，可搜索国家或编码。已上架组按区域折叠，勾选后可取消售卖。其他组展示国家、未上架原因和操作。非在线不调国别详情。<br/>
+2. 「修改售卖范围」直接打开常驻双栏。左侧切换区域，右侧勾选国家。可搜索、按已选、可新增、不可售和本次变更筛选。区域复选框仅操作本区匹配项，跨区域批量按钮明确标注范围。切换条件保留已选内容。<br/>3. 从商品详情的 saled_country_list 读取已设置范围。活动期间只锁定原已选国及必选国。未变更时禁用保存。点击「核对并保存」查看新增、移除和前后数量，确认后全量提交。取消售卖仅扣除所选项。<br/>4. 退出有变更的编辑时提示放弃或继续。确认放弃时保留原值。保存后回查，返回进入前的列表或详情。
+                </td>
+                <td>
+                  • 商品处于「平台审核中」或「非在线（已下架/草稿）」时，禁用修改区域与保存按钮并说明原因。<br/>
+• 活动期间锁定原已选国家。只允许新增。必选国禁止取消。国家筛选不改变已设置集合，取消前展示完整移除清单。<br/>
+• 已设置集合发生变化时停止覆盖，刷新并提示重新确认。锁定必选国，禁用不可选国。已选国家从可选列表消失时禁止静默删除。非在线错误刷新商品状态。
+                </td>
+              </tr>
+              <tr>
+                <td><button class="pin" onclick="jumpToProto('proto-online','F6')">F6</button></td>
+                <td><strong>抽屉 B-1：商品资质（4 步闭环）</strong></td>
+                <td>
+1. 打开「上传资质」并行查 Qualification.render 与 Qualification.status。按平台要求生成「全部资质」和适用市场页签，保留说明书和欧代制造商独立入口。<br/>
+2. 识别完成后，按原始 key 匹配单项与组合。按国家、地区或全球要求展示上传卡片、指引、审核态和驳回原因。切换页签保留已选文件，同一 key 只提交一次。<br/>
+                  3. 上传单文件先走 <code>qualification.upload</code>（仅限 <code>jpg/jpeg/png/pdf</code>）拿 URL，提交走 <code>Qualification.submit</code>（增量传 <code>qualification_data</code>，手动清空项传 <code>deleted_qualifications</code>）。
+                </td>
+                <td>
+                  • <strong>核心防错：</strong><code>render.status == "pending"</code> 时隐藏表单、提示“平台算法识别中，请 30 秒后刷新”并<strong>禁用提交按钮</strong>。<br/>
+                  • <code>key</code> 前端只读透传，严禁编辑或大小写变换。<br/>
+• 组合按组判断。文件、文本及选项分别按 <code>type</code> 渲染。提交前核对最新要求，规则或原值变化时提示重新确认。删除需明确确认，禁止同一 key 同时修改和删除。
+                </td>
+              </tr>
+              <tr>
+                <td><button class="pin" onclick="jumpToProto('proto-online','F7')">F7</button></td>
+                <td><strong>抽屉 B-2：商品说明书</strong></td>
+                <td>
+                  1. 调 <code>item.manual.query</code> 回显说明书链接与审核态（<code>-1未提交 / 0待审 / 1通过 / 2拒绝+reject_reason</code>）。<br/>
+                  2. 上传新 PDF 先调 <code>qualification.upload</code> 拿 URL，再调 <code>item.manual.submit</code>。<br/>
+                  3. 点击「删除说明书」弹窗二次确认后，传空字符串 <code>""</code> 调用 <code>item.manual.submit</code>。
+                </td>
+                <td>
+                  • 仅支持 PDF（或平台允许格式），上传失败支持单文件重试。<br/>
+                  • 若 <code>render.needProductManual == false</code>，提示“平台未要求强制提交，可按需上传”。
+                </td>
+              </tr>
+              <tr>
+                <td><button class="pin" onclick="jumpToProto('proto-online','F8')">F8</button></td>
+                <td><strong>抽屉 B-3：欧代 &amp; 制造商</strong></td>
+                <td>
+                  1. 调 <code>item.gpsr.query</code> 回显当前已绑定的欧盟责任人（<code>msr_eu_id</code>）与制造商（<code>manufacturer_id</code>）。<br/>
+                  2. 下拉分别加载店铺级 <code>merchant.msr.list</code> 与既有 <code>merchant.manufacture.list</code>。<br/>
+                  3. 支持单独绑定或解绑欧代/制造商，提交调用 <code>product.bind.brandmanufacturer</code>。
+                </td>
+                <td>
+                  • <code>msr_eu_id == -2</code> 时界面明确展示为「已解绑」（区别于空值「未绑定」）。<br/>
+                  • 仅绑定其中一项时，不覆盖另一项原绑定值。
+                </td>
+              </tr>
+              <tr>
+                <td><button class="pin" onclick="jumpToProto('proto-online','F9')">F9</button></td>
+                <td><strong>工具栏「批量刷新合规状态」与只读态</strong></td>
+                <td>
+1. 勾选商品后按授权店铺分组，逐商品刷新 <code>render + status</code> 并重算五态。辅助查询缺失信号、说明书及绑定信息。未勾选时提示选择商品。<br/>
+2. 区分已受理、处理中和完成。展示成功数、部分失败数及失败明细。重试仅处理失败项。
+                </td>
+                <td>
+• 说明书和绑定查询单店每批最多 20 个。资质要求和审核逐个查询。按商品检查子结果。<br/>
+                  • 遇到 <code>FLOW_LIMIT_EXCEEDED</code> 提示“触发平台限流，请稍后重试”。<br/>
+                  • 只读账号隐藏所有写按钮。
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div><h3>国家/地区详情与处理入口</h3><p>在 <code>aliexpress.product.country.status.detail</code> 用 product_id 查询，取 <code>result.product_country_status.tabs[].countries[]</code> 中的 country_code、country_name 及 offline_reason。处理时带上授权店铺、商品 ID、国家码和原因分类。页面名称参考后台截图，实际分组和提示以平台返回为准。</p>
+<div class="table-wrap"><table><thead><tr><th>平台分类</th><th>页面分组</th><th>点击后的处理</th></tr></thead><tbody><tr><td>ONLINE</td><td>已上架</td><td>按区域展示，复核权限、必选国和活动锁定后允许取消售卖。</td></tr>
+<tr><td>QUALIFICATION_COMPLIANCE</td><td>未上架–资质未合规</td><td>定位相应资质市场。找不到精确对应关系时打开全部资质。说明书与绑定问题按实际原因进入对应页签。</td></tr>
+<tr><td>SELLER_NOT_APPLY</td><td>未上架–商家未申请</td><td>定位该国，运营主动勾选后确认保存。</td></tr>
+<tr><td>CRO_COMPLIANCE</td><td>未上架–风控不通过</td><td>查看具体原因与店铺、商品信息。只能在平台处理的事项引导至卖家工作台。</td></tr>
+<tr><td>PLATFORM_RULE</td><td>未上架–平台管控</td><td>显示平台原因。无有效处理链接时提供核对信息，禁止拼造跳转链接。</td></tr></tbody></table></div>
+<p>选国范围按商品实际候选加载。示例中可选数量、国家清单、材料限制均为模拟数据。正式系统不设国家数量上限，不用截图中的示例数字作为配置。列表汇总取平台计数，单个页签按该组国家去重，原因明细保留。</p><h3 id="statusRules">3.3 商品资质判定顺序</h3>
+<p>先检查数据是否可用。查询失败或缺少关键返回时保留上次有效结果并标记过期。没有历史结果时显示“—”。成功后按下表自上而下取首个命中状态。</p>
+<div class="table-wrap"><table><thead><tr><th>优先级</th><th>商品资质</th><th>判定条件</th><th>运营操作</th></tr></thead><tbody><tr><td>1</td><td>平台识别中</td><td>render.status 为 pending，要求尚未确定。</td><td>暂不提交，稍后刷新。</td></tr>
+<tr><td>2</td><td>无需上传</td><td>finish 后无必填单项，也无必须满足的组合。</td><td>仍需检查说明书与绑定要求。</td></tr>
+<tr><td>3</td><td>需上传</td><td>至少一个必填项漏交、被拒，或某个必填组合内既无通过项也无待审项。</td><td>按国家查看缺失项和驳回原因。</td></tr>
+<tr><td>4</td><td>资质审核中</td><td>全部要求均已提交，仍有单项待审或组合仅有待审项。</td><td>等待审核并自动回查。</td></tr>
+<tr><td>5</td><td>已通过</td><td>所有必填项审核通过，且每个必填组合至少有一项通过。</td><td>按国别结果判断实际上架情况。</td></tr></tbody></table></div>
+<div class="alert alert-info">同组有一项通过时，忽略该组其他选项的驳回。商品审核、商品资质、说明书审核及国别上架分开判断。仅在平台要求相关材料时提示缺少说明书或绑定。平台返回未识别值时提示核对，禁止按通过处理。</div>
+      </section>
+
+      <!-- 04 后端与服务中台改造 -->
+      <section id="s4" class="sec-card">
+        <h2><span><span class="sec-no">04</span>后端与服务中台改造</span><span class="tag ev-fact">中台源码核对 · 表结构为建议</span></h2>
+
+        <div class="alert alert-warn">
+<strong>统一签名</strong>　业务服务按店铺权限传 <code>shopAuthorizeId</code>。中台依授权关系解析对应应用与有效令牌并签名。找不到或不匹配时停止调用。禁用跨应用兜底，密钥不传至页面，不写日志。现有全局应用配置需核对多账号适用性。
+        </div>
+
+<h3 id="s4-1">4.1 既有接口改造与旧入口兼容</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>中台现有控制器与路径（源码）</th><th>速卖通官方 API</th><th>变更类型</th><th>精确改造点</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td><code>ProductController</code><br/><code>/aliExpressApi/product/postProduct</code></td>
+                <td><code>aliexpress.offer.product.post</code></td>
+                <td><span class="tag tag-red">入参新增 P0</span></td>
+                <td>透传 <code>aeop_a_e_product</code> JSON 内新增必填数组 <code>saled_country_list</code>（如 <code>["ES","FR","US"]</code>）；停止传入旧资质字段；解析透出错误码 <code>CHK_SALE_COUNTRY_NOT_MATCH</code>。</td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td><code>ProductController</code><br/><code>/aliExpressApi/product/postAeProduct</code></td>
+                <td><code>aliexpress.postproduct.redefining.postaeproduct</code></td>
+                <td><span class="tag tag-red">入参新增 P0</span></td>
+                <td>老 POP 发布接口同样在 <code>aeop_a_e_product</code> 内透传 <code>saled_country_list</code>（若线上已彻底废弃调用，需先核对调用方再确认是否跳过）。</td>
+              </tr>
+              <tr>
+                <td>3</td>
+                <td><code>ProductController</code><br/><code>/aliExpressApi/product/choicePreProductDraft</code></td>
+                <td><code>aliexpress.offer.pop.choice.draft.post</code></td>
+                <td><span class="tag tag-red">入参新增 P0</span></td>
+                <td><strong>半托管新发一阶段草稿</strong>：透传 <code>aeop_a_e_product</code> 内新增必填字段 <code>saled_country_list</code>。</td>
+              </tr>
+              <tr>
+                <td>4</td>
+                <td><code>ProductController</code><br/><code>/aliExpressApi/product/offerProductQuery</code></td>
+                <td><code>aliexpress.offer.product.query</code></td>
+                <td><span class="tag tag-warn">出参解析 P0</span></td>
+                <td>返回 JSON 新增 <code>saled_country_list</code>（存量未设商品返回最大可售国），中台原样透出，业务侧解析落库。</td>
+              </tr>
+              <tr>
+                <td>5</td>
+                <td><code>ProductController</code><br/><code>/aliExpressApi/product/findAeProductById</code></td>
+                <td><code>aliexpress.postproduct.redefining.findaeproductbyid</code></td>
+                <td><span class="tag tag-warn">出参解析 P0</span></td>
+                <td>返回 JSON 新增 <code>saled_country_list</code>，业务侧同步落库。</td>
+              </tr>
+              <tr>
+                <td>6</td>
+                <td><code>ProductController</code><br/><code>/aliExpressApi/product/getDraftProduct</code></td>
+                <td><code>aliexpress.offer.draftproduct.get</code></td>
+                <td><span class="tag tag-warn">出参解析 P0</span></td>
+                <td>草稿查询返回新增 <code>saled_country_list</code>，支撑半托管草稿回显。</td>
+              </tr>
+              <tr>
+                <td>7</td>
+                <td><code>ProductController</code><br/><code>/aliExpressApi/product/findProductInfoListQuery</code></td>
+                <td><code>aliexpress.postproduct.redefining.findproductinfolistquery</code></td>
+                <td><span class="tag tag-warn">出参解析 P1</span></td>
+                <td>上架商品列表返回新增 <code>online_country_num</code>、<code>offline_country_num</code>，业务侧同步写入在线商品主表。</td>
+              </tr>
+              <tr>
+                <td>8</td>
+                <td><code>CategoryController</code><br/><code>/aliExpressApi/product/category/getCategoryQualifications</code></td>
+                <td><code>aliexpress.category.qualifications.list</code></td>
+                <td><span class="tag tag-del">停用下线</span></td>
+                <td><strong>不再用于新发品流程</strong>，标记 <code>@Deprecated</code> 保留兼容观察期，由下方「商品资质 5 接口」全面替代。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+<h3>调用入口与发布结果</h3>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>取数与校验路径</th></tr></thead><tbody><tr><td>POP 新发</td><td>在 <code>/postProduct</code> 组装 <code>aeop_a_e_product.saled_country_list</code>。核对中台响应内的平台业务码、成功标记和商品 ID。仅有外层成功不能置为发布成功。超时先查发布记录，未确认前禁止重复发布。</td></tr>
+<tr><td>历史入口</td><td>检查 <code>/postAeProduct</code> 的两个请求体参数是否正确绑定。排查旧调用方、定时发布、复制刊登、导入及重试入口。所有新发共用后端国家校验。普通编辑不透传改国字段。</td></tr>
+<tr><td>POP 详情</td><td>在 <code>/offerProductQuery</code> 和 <code>/queryProduct</code> 按商品 ID 查询 <code>aliexpress.offer.product.query</code>，取 <code>saled_country_list</code> 回显已设置国家。保留老查询入口兼容。</td></tr>
+<tr><td>半托管草稿</td><td>在 <code>/choicePreProductDraft</code> 提交国家，保存平台草稿标识与店铺。用 <code>/getDraftProduct</code> 查同店草稿，取 <code>saled_country_list</code> 回显。缺失则提示补选，禁止自动全选。</td></tr>
+<tr><td>半托管二次提交</td><td>在 <code>/confirmChoiceProduct</code> 通过 <code>pop_choice_product</code> 调 <code>aliexpress.pop.choice.product.post</code>。复用原草稿，按现有绑定字段关联。第二阶段失败只重试该阶段。国家子集限制和具体关联字段见第七章。</td></tr>
+<tr><td>半托管列表</td><td>核对 <code>/chiceProductList</code> 调用的 <code>aliexpress.pop.choice.products.list</code> 是否有国别计数。缺失时用已验证能覆盖该商品的 POP 列表或逐品查看国别详情，列表计数显示“—”。</td></tr></tbody></table></div>
+        <h3 id="s4-2">4.2 服务中台新增 14 个接口封装契约（建议新建 <code>ComplianceController</code> + 扩充 <code>ProductController</code>/<code>MerchantController</code>）</h3><p>下表列平台字段。中台路径为拟新增封装。阶段指 ERP 功能启用顺序。渠道卖家参数按第 5 章处理，未列出的通用签名参数由中台补齐。</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>域</th><th>建议中台 Path</th><th>官方 API（Method）</th><th>阶段</th><th>核心入参（注意拼写差异）</th><th>核心出参与约束</th></tr></thead>
+            <tbody>
+              <tr>
+                <td rowspan="4"><strong>可售国家</strong><br/>(ProductController)</td>
+                <td><code>/aliExpressApi/product/saleCountryGray</code></td>
+                <td><code>aliexpress.product.sale.country.gray</code> (GET)</td>
+                <td><span class="tag tag-red">P0</span></td>
+<td><code>business_model</code>，按需传注册国 <code>country_code</code> 和 <code>channel_seller_id</code></td>
+<td>取 <code>response.gray</code> 作为灰度标识，调用失败单独处理。</td>
+              </tr>
+              <tr>
+                <td><code>/aliExpressApi/product/saleCountryQuery</code></td>
+                <td><code>aliexpress.product.sale.country.query</code> (GET)</td>
+                <td><span class="tag tag-red">P0</span></td>
+<td>新发用 <code>category_id</code>，存量用 <code>product_id</code>。传 <code>business_model</code>、<code>lang</code>，注册国按需传。</td>
+<td>按 <code>continent</code> 分组。取 <code>country_code</code>、<code>country_name</code> 展示选项，按 <code>required</code>、<code>disabled</code>、<code>disable_reason</code> 控制可选性。</td>
+              </tr>
+              <tr>
+                <td><code>/aliExpressApi/product/saleCountrySetting</code></td>
+                <td><code>aliexpress.product.sale.country.setting</code> (POST)</td>
+                <td><span class="tag tag-blue">P1</span></td>
+                <td><code>product_id</code>, <code>saled_country_list</code>(全量数组)</td>
+                <td>仅上架商品可调用；活动中只增不减；非在线报 <code>PRODUCT_STATUS_NOT_ONLINE</code></td>
+              </tr>
+              <tr>
+                <td><code>/aliExpressApi/product/countryStatusDetail</code></td>
+                <td><code>aliexpress.product.country.status.detail</code> (GET)</td>
+                <td><span class="tag tag-blue">P1</span></td>
+                <td><code>product_id</code>, <code>lang</code>(zh/en)</td>
+<td>取 <code>result.product_country_status.tabs[].tab_type</code> 分组，取各组 <code>countries[].country_code</code>、<code>country_name</code> 和 <code>offline_reason</code>。</td>
+              </tr>
+              <tr>
+                <td rowspan="5"><strong>商品资质</strong><br/>(ComplianceController)</td>
+                <td><code>/aliExpressApi/compliance/qualificationRender</code></td>
+                <td><code>aliexpress.item.Qualification.render</code> (GET)</td>
+                <td><span class="tag tag-blue">P0</span></td>
+                <td><code>product_id</code>, <code>locale</code>(zh_CN)</td>
+<td>取 <code>status</code> 判断识别进度。取 <code>needProductManual</code>、<code>needManuFactureAndEuRepBind</code> 判断说明书和绑定要求。单项、组合取值见 4.3。</td>
+              </tr>
+              <tr>
+                <td><code>/aliExpressApi/compliance/qualificationStatus</code></td>
+                <td><code>aliexpress.item.Qualification.status</code> (GET)</td>
+                <td><span class="tag tag-blue">P0</span></td>
+                <td><code>product_id</code>, <code>locale</code>(zh_CN)</td>
+<td>取 <code>qualification_audit_info_list.qualification_audit_info[]</code> 下的 <code>key / type / value / status / remark</code>。0 待审，1 通过，2 拒绝。</td>
+              </tr>
+              <tr>
+                <td><code>/aliExpressApi/compliance/qualificationUpload</code></td>
+                <td><code>aliexpress.item.qualification.upload</code> (POST)</td>
+                <td><span class="tag tag-blue">P0</span></td>
+<td><code>file_data</code> 文件字节流，<code>src_file_name</code> 原文件名。支持 jpg、jpeg、png、pdf。</td>
+<td>取 <code>url</code> 绑定本次上传项。核实 SDK 方法名大小写，公告示例和链接拼写有差异。</td>
+              </tr>
+              <tr>
+                <td><code>/aliExpressApi/compliance/qualificationSubmit</code></td>
+                <td><code>aliexpress.item.Qualification.submit</code> (POST)</td>
+                <td><span class="tag tag-blue">P0</span></td>
+<td><code>product_id</code>、<code>qualification_data[]</code> 传变更的 key、type、value，<code>deleted_qualifications[]</code> 仅传明确删除的 key。</td>
+                <td><code>key</code> 必须逐字符原样透传，严禁改大小写/trim</td>
+              </tr>
+              <tr>
+                <td><code>/aliExpressApi/compliance/qualificationMissing</code></td>
+                <td><code>aliexpress.item.Qualification.missingQuery</code> (GET)</td>
+                <td><span class="tag tag-blue">P1</span></td>
+                <td><code>product_id_list</code></td>
+<td>取 <code>item_qualification_missing_list.item_qualification_missing[]</code> 内的 <code>success</code>、<code>product_id</code>、<code>all_required_qualification_missing</code>。只作辅助判断。</td>
+              </tr>
+              <tr>
+                <td rowspan="2"><strong>说明书</strong><br/>(ComplianceController)</td>
+                <td><code>/aliExpressApi/compliance/manualSubmit</code></td>
+                <td><code>aliexpress.item.manual.submit</code> (POST)</td>
+                <td><span class="tag tag-blue">P0</span></td>
+                <td><code>product_id</code>, <code>item_manual_url</code>(传空字符串即删除)</td>
+                <td>提交或删除商品说明书</td>
+              </tr>
+              <tr>
+                <td><code>/aliExpressApi/compliance/manualQuery</code></td>
+                <td><code>aliexpress.item.manual.query</code> (GET)</td>
+                <td><span class="tag tag-blue">P0</span></td>
+                <td><code>product_id_list</code>(<strong>≤20</strong>), <strong><code>local</code>(无 e!)</strong></td>
+<td>取 <code>item_manual_list.item_manual[]</code> 中的 <code>product_id / status / item_manual_url / reject_reason</code>。-1 未提交，0 待审，1 通过，2 拒绝。</td>
+              </tr>
+              <tr>
+                <td rowspan="3"><strong>欧代/制造商</strong><br/>(Merchant/Product/Compliance)</td>
+                <td><code>/aliExpressApi/merchant/msrList</code></td>
+                <td><code>aliexpress.merchant.msr.list</code> (GET/POST)</td>
+                <td><span class="tag tag-blue">P0</span></td>
+                <td><code>accessToken</code></td>
+                <td>店铺欧代列表（配合 <code>MerchantController</code> 既有 <code>getManufactureList</code>）</td>
+              </tr>
+              <tr>
+                <td><code>/aliExpressApi/product/bindBrandManufacturer</code></td>
+                <td><code>aliexpress.product.bind.brandmanufacturer</code> (POST)</td>
+                <td><span class="tag tag-blue">P0</span></td>
+<td>按商品和变更项提交。欧代、制造商的绑定与解绑入参分别验证，禁止照搬查询哨兵值。</td>
+                <td>支持单独绑定或解绑欧代/制造商</td>
+              </tr>
+              <tr>
+                <td><code>/aliExpressApi/compliance/gpsrQuery</code></td>
+                <td><code>aliexpress.item.gpsr.query</code> (GET)</td>
+                <td><span class="tag tag-blue">P0</span></td>
+                <td><code>product_id_list</code>(<strong>≤20</strong>)</td>
+<td>取 <code>item_eurep_manufacturer_list.item_eu_rep_manufacturer[]</code> 内的 <code>product_id / msr_eu_id / manufacturer_id</code>。欧代 -2 表示已解绑。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="s4-3">4.3 业务后端（<code>yh-aliexpress</code>）接口契约、异步同步与限流保护</h3>
+<h4>业务入口与数据来源</h4>
+<div class="table-wrap"><table><thead><tr><th>业务入口</th><th>查询、关联和结果</th></tr></thead><tbody><tr><td>GET /aliexpress/publish/saleCountries</td><td>按 shopId、categoryId、可选 productId 查询灰度和候选国家。类目缓存键包含店铺授权、业务模式、注册国、类目及语种。商品查询另带商品 ID。缓存建议 10 分钟，提交前以最新规则校验。</td></tr>
+<tr><td>GET /aliexpress/online/countryDetail</td><td>在 <code>aliexpress.product.sale.country.query</code> 用 product_id 查可选国家。按相同店铺和商品查 <code>aliexpress.offer.product.query</code>，取 saled_country_list 回显。仅上架商品再查 <code>aliexpress.product.country.status.detail</code> 取实际状态。</td></tr>
+<tr><td>POST /aliexpress/online/saleCountries</td><td>比较打开时和提交前的平台集合，忽略国家排列顺序。冲突时刷新并提示重选。复核可选项、必选国、上下架状态与活动限制。用 product_id 和全量 saled_country_list 调 sale.country.setting。受理后回查确认才更新生效集合，未一致显示“待回查”。</td></tr>
+<tr><td>GET /aliexpress/online/compliance/detail</td><td>在 Qualification.render 用 product_id 查 <code>qualification_module_list.qualification_module[]</code> 单项与 <code>product_qf_collect_groups.product_qf_collect_group[].qualification_module_groups.group_qualification_module[]</code> 组合。单项国家取 countryCode，组国家取 country_code。按同店商品和原始 key 关联 Qualification.status，取 status、remark 按 3.3 判定。同步取说明书和绑定。</td></tr>
+<tr><td>POST /aliexpress/online/compliance/{upload,submit,manual,gpsr}</td><td>逐商品校验授权及写权限。只提交当前页签变更。上传成功只暂存 URL，保存后按模块回查。说明书或欧代变更不得重置商品资质状态。</td></tr>
+<tr><td>POST /aliexpress/online/compliance/batchRefresh</td><td>按 shopId + productId 去重并逐条校验权限。按店铺授权分组，逐品调 render、status。manual.query 与 gpsr.query 各按 20 条拆分。missingQuery 按实测上限分批。按 product_id 对应结果，缺行或单项 success=false 记录失败。</td></tr></tbody></table></div>
+<h4>写入防重与恢复</h4>
+<p>用店铺、商品、动作和本次内容摘要识别相同请求。文件取资质 key 或说明书标识和文件摘要，国家取排序去重集合，资质取变更及删除项，绑定取实际变更字段。上传多份不同材料允许连续执行。相同请求处理中复用原进度，成功后返回原结果。新版本变更允许再次提交。</p>
+<p>平台超时标记“结果待确认”。按模块查回结果，确认未生效后才能重试。日志保留操作人、店铺、商品、动作、变更摘要、业务码和 request_id，不记录令牌或文件内容。超过权限范围时返回 403。</p>
+<h4>同步任务与恢复策略</h4>
+<p><code>aeComplianceSnapshotSyncJob</code> 支持 shopIds、productIds、onlyPending、dryRun。按店铺限速，遇限流退避。以下频率为内部建议，根据配额调整。</p>
+<div class="table-wrap"><table><thead><tr><th>触发条件</th><th>同步范围和频率</th></tr></thead><tbody><tr><td>首次启用</td><td>对已授权店铺分批初始化历史商品。按页保存进度，失败可续跑。覆盖商品审核中及可查询的下架商品。</td></tr>
+<tr><td>发布、改国或补交后</td><td>取得商品 ID 或提交结果后立即回查相关模块。识别中建议 30 秒后首查，再逐步延长。非在线商品跳过国别详情。</td></tr>
+<tr><td>审核中、需上传</td><td>审核中每小时回查。缺失和驳回每天回查。持续跟进超过 7 天的商品。</td></tr>
+<tr><td>已通过、无需上传</td><td>按店铺轮转巡检，建议每周覆盖一次，更新规则变化和新增要求。</td></tr>
+<tr><td>手动刷新</td><td>优先排队并展示逐项回执。单个模块失败保留上次有效值。重新处理失败模块，旧请求不得覆盖新快照。</td></tr></tbody></table></div>
+
+        <h3 id="s4-4">4.4 数据库表扩展建议（大 ID 统一字符串）</h3><p>以下为逻辑表及建议字段。上线前对照实际库表复用字段。用 <code>shop_id + product_id</code> 关联在线商品和合规快照，草稿用同店草稿标识独立保存。平台 ID 在页面与内部传输中使用字符串，向平台提交时按契约无损转换。</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>表对象</th><th>新增 / 调整字段</th><th>建议类型</th><th>说明与索引</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>现有刊登草稿表</strong><br/>(<code>ae_publish_draft</code>)</td>
+                <td><code>saled_country_list</code><br/><span class="tag tag-del">qualification_json</span></td>
+                <td><code>TEXT / JSON</code></td>
+                <td>存已选国家码 JSON 数组（如 <code>["ES","FR","US"]</code>）；旧资质字段停止写入，历史记录只读保留。</td>
+              </tr>
+              <tr>
+                <td><strong>现有在线商品主表</strong><br/>(<code>ae_online_product</code>)</td>
+                <td><code>saled_country_list</code><br/><code>online_country_num</code><br/><code>offline_country_num</code><br/><code>qual_compliance_status</code><br/><code>all_req_qual_missing</code></td>
+<td><code>TEXT NULL</code><br>两个计数均为 <code>INT NULL</code><br><code>VARCHAR(24) NULL</code><br><code>TINYINT(1) NULL</code></td>
+                <td><code>qual_compliance_status</code> 枚举：<code>NEED_SUBMIT / NOT_REQUIRED / AUDITING / APPROVED / PENDING_IDENTIFY</code>；建议对 <code>(shop_id, qual_compliance_status)</code> 建联合索引。</td>
+              </tr>
+              <tr>
+                <td><strong>新建合规快照表</strong><br/>(<code>ae_product_compliance_snapshot</code>)</td>
+                <td><code>shop_id</code> (BIGINT)<br/><code>product_id</code> (<strong>VARCHAR(32)</strong>)<br/><code>render_status</code> (VARCHAR(16))<br/><code>need_eu_rep_mfg</code> (TINYINT(1))<br/><code>need_manual</code> (TINYINT(1))<br/><code>manual_status</code> (TINYINT)<br/><code>manual_url</code> (VARCHAR(512))<br/><code>msr_eu_id</code> (VARCHAR(32))<br/><code>manufacturer_id</code> (VARCHAR(32))<br/><code>last_sync_time</code> (DATETIME)<br/>sync_state、last_attempt_time、error_code、todo_summary、snapshot_version</td>
+                <td>唯一键：<br/><code>uk_shop_product</code><br/>(<code>shop_id, product_id</code>)</td>
+<td>把 render 的 <code>needProductManual</code> 存入 <code>need_manual</code>，把 <code>needManuFactureAndEuRepBind</code> 存入 <code>need_eu_rep_mfg</code>。取说明书 <code>item_manual_url</code> 存入 <code>manual_url</code>。按模块记录最近尝试及最近成功时间，未知值保持 NULL。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <details class="payload">
+          <summary>展开查看：关键接口请求报文示例（新发 <code>saled_country_list</code> 与 <code>Qualification.submit</code>）</summary>
+<pre>{
+  "// 1. 发品接口（postProduct / choicePreProductDraft）增量字段": {
+    "saled_country_list": ["ES", "FR", "DE", "US", "UK", "RU"]
+  },
+  "// 2. Qualification.submit（严禁修改 key 字符，仅传变更与清空项）": {
+    "product_id": "1005013152449497",
+
+    "qualification_data": [
+      {
+        "key": "RoHS_testing_report",
+      "type": "image",
+        "value": "https://ae-pic-a1.aliexpress-media.com/kf/S8a91c2f4e.pdf"
+      },
+      {
+        "key": "seller_self-declaration",
+      "type": "image",
+        "value": "https://ae-pic-a1.aliexpress-media.com/kf/S12bd9a01c.pdf"
+      }
+    ],
+    "deleted_qualifications": []
+  }
+}</pre>
+        </details>
+      </section>
+
+      <!-- 05 字段红线与错误码 -->
+      <section id="s5" class="sec-card">
+        <h2><span><span class="sec-no">05</span>字段约束与异常处理</span><span class="tag ev-fact">公告原文核对</span></h2>
+        <div class="grid-2">
+          <div class="rule-box">
+            <h4><span class="tag tag-red">红线 1</span> 资质 <code>key</code> 全程原样逐字符透传</h4>
+            <p><code>render → status → upload → submit</code> 中 <code>key</code> 是唯一事实来源。严禁大小写转换、trim、改名或跨商品复用，否则平台会删除该资质甚至冲掉历史已通过项。</p>
+          </div>
+          <div class="rule-box">
+            <h4><span class="tag tag-red">红线 2</span> <code>render.status = "pending"</code> 不是无需资质</h4>
+pending 时禁用提交。finish 后按第 3.3 节分别判断单项及组合。另查说明书及绑定要求，不能只看单项列表。
+          </div>
+          <div class="rule-box">
+<h4><span class="tag tag-red">红线 3</span> 按接口处理渠道卖家 ID</h4>
+国别接口的全托和海托按公告传 <code>channel_seller_id</code>。POP 与半托不适用时省略。资质接口逐项核实必填性和取值来源。禁止用 ERP 店铺 ID 代替渠道卖家 ID，禁止给 Long 类型传空字符串。
+          </div>
+          <div class="rule-box">
+            <h4><span class="tag tag-red">红线 4</span> 语种参数名 3 套拼写绝不能混用</h4>
+            <p><code>sale.country.query</code> / <code>country.status.detail</code> 用 <code>lang</code>(<code>zh/en</code>)；<code>render</code> / <code>status</code> 用 <code>locale</code>(<code>zh_CN</code>)；<code>manual.query</code> 官方文档拼写为 <strong><code>local</code>（无 e）</strong>。</p>
+          </div>
+          <div class="rule-box warn">
+            <h4><span class="tag tag-warn">注意 5</span> <code>sale.country.setting</code> 全量覆盖 + 活动限制</h4>
+            <p>入参 <code>saled_country_list</code> 为全量列表，漏传等于取消该国售卖；非在线报 <code>PRODUCT_STATUS_NOT_ONLINE</code>；审核中不可设；<strong>营销活动中只增不减</strong>。</p>
+          </div>
+          <div class="rule-box warn">
+            <h4><span class="tag tag-warn">注意 6</span> 组合多选一资质（<code>at_least_one</code>）</h4>
+            <p><code>product_qf_collect_groups</code> 中 <code>group_type="at_least_one"</code> 代表组内任选 1 项提交即可，前端不得将组内全部子项都标成必填。</p>
+          </div>
+          <div class="rule-box warn">
+            <h4><span class="tag tag-warn">注意 7</span> 批量查询单次上限 20 + 防限流</h4>
+            <p><code>gpsr.query</code> 与 <code>manual.query</code> 的 <code>product_id_list</code> 单次最多 20 个（超限报 <code>PRODUCT_IDS_EXCEED_LIMIT</code>），后端强制 20 条分批。</p>
+          </div>
+          <div class="rule-box warn">
+            <h4><span class="tag tag-warn">注意 8</span> 特殊枚举与删除语义</h4>
+            <p><code>msr_eu_id = -2</code> 代表已解绑（空代表未绑定）；<code>manual.submit</code> 传空 <code>item_manual_url</code> 代表删除说明书；<code>product_id</code> 全链路字符串防精度丢失。</p>
+          </div>
+        </div>
+
+        <h3>5.1 官方新增错误码与系统处理映射</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>平台错误码</th><th>触发接口</th><th>平台含义</th><th>前后端处理策略</th></tr></thead>
+            <tbody>
+              <tr><td><code>CHK_SALE_COUNTRY_NOT_MATCH</code></td><td>新发商品接口</td><td>可售国不在店铺/类目允许范围</td><td>标红定位到 F1 可售国区块，自动重拉 <code>sale.country.query</code> 刷新选项。</td></tr>
+              <tr><td><code>PRODUCT_STATUS_NOT_ONLINE</code></td><td><code>sale.country.setting</code></td><td>商品不在线</td><td>提示“仅已上架商品支持修改可售国家”，并触发同步该商品最新状态。</td></tr>
+              <tr><td><code>FILE_PARAM_ERROR</code> / <code>FILE_UPLOAD_FAILED</code></td><td><code>qualification.upload</code></td><td>格式不符或上传失败</td><td>上传前校验仅允许 <code>jpg/jpeg/png/pdf</code>；失败允许单文件重试。</td></tr>
+              <tr><td><code>SUBMIT_PARAM_ILLEGAL</code></td><td><code>Qualification.submit</code></td><td>资质提交信息有误</td><td>提示标红项并强制重新调用 <code>render</code> 核对最新 <code>key</code>。</td></tr>
+              <tr><td><code>PRODUCT_IDS_EXCEED_LIMIT</code></td><td><code>gpsr.query</code> / <code>manual.query</code></td><td>单次查询超 20 个商品</td><td>后端强制 <code>Lists.partition(ids, 20)</code>，不透出给前端用户。</td></tr>
+              <tr><td><code>FLOW_LIMIT_EXCEEDED</code></td><td>资质/合规相关接口</td><td>触发卖家限流</td><td>定时任务指数退避重试；前端提示“操作频繁，请稍后重试”。</td></tr>
+              <tr><td><code>PERMISSION_CHECK_FAILED</code></td><td>合规/国别接口</td><td>渠道卖家 ID 校验失败</td><td>核查 POP/半托是否误传 <code>channel_seller_id</code>，记录结构化错误日志。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 06 验收用例 -->
+      <section id="s6" class="sec-card">
+        <h2><span><span class="sec-no">06</span>验收用例（前置数据 → 操作或事件 → 可观察结果）</span><span class="tag ev-spec">31 条 · 待执行</span></h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>编号</th><th>场景分类</th><th>前置数据</th><th>操作或事件</th><th>可观察结果</th></tr></thead>
+            <tbody>
+              <tr><td>TC-01</td><td>正常 · POP 新发</td><td>已授权 POP 店 <code>SMT065</code>，选叶子类目（返回必选国 ES、禁用国 BR、多个可选国）。</td><td>在 <code>productAdd</code> 勾选 ES/FR/US 点击发布。</td><td>ES 锁定不可取消，BR 置灰悬浮见原因；发品报文含 <code>saled_country_list:["ES","FR","US"]</code> 且无旧资质字段；发布成功。</td></tr>
+              <tr><td>TC-02</td><td>正常 · 半托管一阶段</td><td>POP+半托店 <code>SMT001</code>，启用半托管发布。</td><td>勾选可售国并配置半托管价后提交。</td><td><code>offer.pop.choice.draft.post</code> 携带 <code>saled_country_list</code>；重开草稿回显一致。二阶段沿用同店草稿，按平台实际校验提交。</td></tr>
+              <tr><td>TC-03</td><td>正常 · 区域价原样兼容</td><td><code>productAdd</code> 勾选部分可售国，同时点击现有「常用模板」一键带入 10 国区域零售价。</td><td>直接点击发布。</td><td>现有区域零售价和常用模板交互无变动；先核验完整模板。仅确认平台拒绝时才预览过滤项并调整报文，原模板和草稿价格不变。</td></tr>
+              <tr><td>TC-04</td><td>边界 · 存量编辑只读</td><td>已有在线商品 <code>1005013152449497</code>。</td><td>点击编辑进入 <code>productAdd</code>。</td><td>F1 可售国区块只读展示并引导去 <code>productOnline</code> 改国；保存编辑不传改国参数。</td></tr>
+              <tr><td>TC-05</td><td>边界 · 资质识别中</td><td>刚发布商品 <code>1005012180983802</code>，<code>render</code> 返回 <code>status="pending"</code>。</td><td>在 <code>productOnline</code> 打开「合规资质」抽屉。</td><td>显示「算法识别中，请 30 秒后刷新」，提交按钮置灰禁用；点刷新后若变 <code>finish</code> 则正常渲染表单。</td></tr>
+              <tr><td>TC-06</td><td>正常 · 4 步资质闭环</td><td>商品 <code>render=finish</code>，含 1 项驳回资质与 1 组 <code>at_least_one</code> 组合资质。</td><td>上传 PDF 替换驳回项，组合资质仅填 1 项后提交。</td><td>先调 <code>upload</code> 换 URL，再调 <code>submit</code>；<code>key</code> 与 <code>render</code> 原文完全一致，历史已通过资质未被覆盖或删除。</td></tr>
+              <tr><td>TC-07</td><td>边界 · 活动中改国</td><td>在售商品处于营销活动，当前可售国 <code>["ES","FR","US","RU"]</code>。</td><td>打开抽屉 A，尝试取消 FR 或新增 DE。</td><td>取消 FR 被拦截提示“活动中只增不减”；新增 DE 后提交 <code>sale.country.setting</code> 传全量 <code>["ES","FR","US","RU","DE"]</code>，待回查一致才更新。</td></tr>
+              <tr><td>TC-08</td><td>失败 · 非在线改国</td><td>商品状态为「已下架」或「平台审核中」。</td><td>打开抽屉 A。</td><td>不提供保存操作并提示原因；并发下若接口报 <code>PRODUCT_STATUS_NOT_ONLINE</code> 则友好提示并刷新状态。</td></tr>
+              <tr><td>TC-09</td><td>边界 · 说明书删除与欧代解绑</td><td>商品已绑说明书及欧代 <code>536</code>。</td><td>点「删除说明书」并选「解绑欧代」保存后刷新。</td><td><code>manual.submit</code> 传空字符串，刷新后 <code>status=-1</code>；欧代刷新后 <code>msr_eu_id=-2</code> 界面显示「已解绑」。</td></tr>
+<tr><td>TC-10</td><td>批量、重复和权限</td><td>同店 35 件商品、只读账号。</td><td>执行刷新、双击相同提交，切换只读账号。</td><td>说明书与绑定各拆成 20+15，逐品重算资质。同请求只处理一次，只读写入返回 403。</td></tr>
+<tr><td>TC-11</td><td>历史草稿</td><td>旧草稿无国家。</td><td>从定时发布或复制刊登进入。</td><td>保留原信息，提示补选并确认。未确认前不向平台新发。</td></tr>
+<tr><td>TC-12</td><td>灰度与失败</td><td>未命中灰度。</td><td>新发后切换类目，模拟国家查询失败。</td><td>默认只勾必选国。失败保留已填数据，可存草稿，不自动全选或继续发布。</td></tr>
+<tr><td>TC-13</td><td>三种国家口径</td><td>允许 50 国、已设 30 国、在售 20 国。</td><td>打开国别抽屉。</td><td>三个数字独立显示。保存基于 30 国增减，不能用在售 20 国覆盖。</td></tr>
+<tr><td>TC-14</td><td>并发改国</td><td>甲乙同时打开，甲先增加 DE。</td><td>乙继续保存旧集合。</td><td>拦截并展示最新集合。甲新增的 DE 不丢失。</td></tr>
+<tr><td>TC-15</td><td>部分漏交</td><td>3 项必填只交 1 项，missingQuery 返回 false。</td><td>批量刷新。</td><td>商品显示需上传，列出另外两项。</td></tr>
+<tr><td>TC-16</td><td>组合资质</td><td>同组一项已通过、另一项驳回，无其他要求。</td><td>刷新审核结果。</td><td>商品资质已通过，无重复补交提示。</td></tr>
+<tr><td>TC-17</td><td>跨模块待办</td><td>商品资质通过，必需说明书驳回，欧代缺失。</td><td>只上传新说明书。</td><td>资质保持通过，说明书待审，欧代待办保留。未提交绑定变更。</td></tr>
+<tr><td>TC-18</td><td>分店及部分失败</td><td>两个授权店铺，部分子结果失败。</td><td>合并勾选后刷新。</td><td>分店调用，准确展示失败商品和模块。历史成功值保留，首次失败显示未知。</td></tr>
+<tr><td>TC-19</td><td>历史变更</td><td>发布超过 7 天，曾通过的商品增加必填项。</td><td>运行巡检后再重试旧批次。</td><td>识别新增缺失，较旧响应不能覆盖新结果。</td></tr>
+<tr><td>TC-20</td><td>外层成功</td><td>中台返回成功，平台业务返回国家不匹配。</td><td>发布商品。</td><td>保留草稿、展示平台错误，重新加载选项。不可标记为发布成功。</td></tr>
+<tr><td>TC-21</td><td>半托管失败恢复</td><td>一阶段已存草稿，二阶段失败。</td><td>修正后重试。</td><td>使用原草稿与原国家，仅重试二阶段，无重复创建。</td></tr>
+<tr><td>TC-22</td><td>多文件和超时</td><td>同一商品两份不同材料。</td><td>连续上传并在提交后模拟超时。</td><td>两份都可上传，保留对应 key。结果待确认期间不重复提交。</td></tr>
+<tr><td>TC-23</td><td>多应用授权</td><td>两店分属不同应用。</td><td>分别拉取国家及资质并模拟授权不匹配。</td><td>按各店应用签名。配置不匹配时停止，不使用默认应用补签。</td></tr>
+<tr><td>TC-24</td><td>平台审核中</td><td>商品尚未上架但已取得商品 ID。</td><td>进入商品并重新识别。</td><td>不调仅限上架的国别详情。资质按平台可用性展示，识别中禁止提交，完成后可跟进。</td></tr>
+<tr><td>TC-25</td><td>多国家选择</td><td>候选超过 100 个，含必选及禁用。</td><td>查询编码后全选，清除筛选。</td><td>仅命中项变化，必选锁定，禁用不计入可选总数，区域半选正确。</td></tr>
+<tr><td>TC-26</td><td>上架详情</td><td>同一商品多国未上架。</td><td>依次进入资质、未申请和风控组。</td><td>带店铺、商品和国家上下文，分别定位资质材料、选国项和原因。</td></tr>
+<tr><td>TC-27</td><td>取消售卖</td><td>非活动商品有多个已设置国家。</td><td>搜索并勾选一个可取消国家。</td><td>确认前显示移除名单。只扣除所选国，其他未展示国家均保留。</td></tr>
+<tr><td>TC-28</td><td>多市场材料</td><td>存在不同区域的材料。</td><td>选择本地文件，切换市场后返回。</td><td>保留已选文件，按原 key 提交变更，其他材料与审核结果不变。</td></tr>
+<tr><td>TC-29</td><td>直接改国</td><td>列表中有活动商品。</td><td>点击修改售卖范围，再点击弹窗标题，切换区域。</td><td>双栏常驻，原国家锁定，本次新增可撤销。无变更时禁止保存。</td></tr>
+<tr><td>TC-30</td><td>核对及退出</td><td>修改多个国家，切换筛选。</td><td>查看变更，返回编辑，再关闭弹窗并放弃修改。</td><td>核对清单包含未显示的变更。放弃后重开恢复原范围。</td></tr>
+<tr><td>TC-31</td><td>改国回查</td><td>非活动商品。</td><td>移除一个可选国家并新增另一个，核对后保存。</td><td>总数不变仍能保存。回查后重开，两个国家状态均正确。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 07 待核对项与变更记录 -->
+      <section id="s7" class="sec-card">
+<h2><span><span class="sec-no">07</span>决策、联调与变更记录</span><span class="tag ev-spec">V2.2</span></h2>
+<div class="alert alert-info">以下为本版执行方案。第 1、2、5、6、7 项需留存联调或调用排查结果。本地原型使用模拟数据，未验证生产店铺，也不触发实际发布。</div>
+        <div class="table-wrap">
+          <table>
+<thead><tr><th>编号</th><th>事项</th><th>责任方</th><th>执行方案与完成条件</th></tr></thead>
+            <tbody>
+<tr><td>01</td><td>老 POP 发布</td><td>业务研发</td><td>核对近 30 天日志、调用代码、定时及补偿任务。证明无调用后可跳过旧入口，否则验证参数绑定及新字段透传。</td></tr>
+<tr><td>02</td><td>多应用签名</td><td>中台研发</td><td>按授权店铺统一选应用签名，验证不同应用店铺及授权异常。见 TC-23。</td></tr>
+<tr><td>03</td><td>全托与海托</td><td>产品、研发</td><td>本期页面维持原样。单独排查发品影响。全托需区分生效 saled_country_list 和申请中 apply_saled_country_list。</td></tr>
+<tr><td>04</td><td>灰度未命中</td><td>产品、前端</td><td>本版采用统一展示，只预选必选国。支持手动全选，切店后重新核验。此为 ERP 默认策略。</td></tr>
+<tr><td>05</td><td>区域零售价</td><td>刊登研发</td><td>对比完整模板和仅含已选国家的报文。保存脱敏结果和业务码。无明确冲突时保持原报文，确认拒绝后按 F2 处理。</td></tr>
+<tr><td>06</td><td>半托管链路</td><td>刊登研发</td><td>核实一阶段草稿标识与二阶段关联字段、国家子集限制、business_model 及半托列表计数字段。分开验证 POP 与半托。</td></tr>
+<tr><td>07</td><td>平台契约</td><td>中台研发</td><td>逐接口核实渠道卖家参数、上传方法名大小写、说明书格式、单独解绑参数、活动标记来源和 missingQuery 批量上限。活动状态不明时暂停减少国家。</td></tr>
+
+            </tbody>
+          </table>
+        </div>
+
+        <h3>变更记录</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>日期</th><th>变更编号</th><th>变更内容</th></tr></thead>
+            <tbody>
+              <tr><td class="num">2026-12-09</td><td>V1.0</td><td>首版输出 POP &amp; 半托管公告 #12491 改造 PRD 与轻量交互演示。</td></tr>
+              <tr><td class="num">2026-12-15</td><td>V2.1</td><td>按业务确认：取消 F2 区域零售价前端联动（保留现有区域零售价与常用模板零改动）；在线商品不新建页面，F4 筛选升级为「资质状态」5 态下拉（区分需上传含驳回/无需上传/审核中/已通过/识别中）。</td></tr>
+<tr><td>2026-12-15</td><td>V2.2-01</td><td>调整交付顺序。补齐三种国家口径、草稿恢复、改国冲突校验。</td></tr>
+<tr><td>2026-12-15</td><td>V2.2-02</td><td>拆分商品资质与其他待办。修正字段映射、刷新范围、写入防重，扩展至 24 条用例并更新交互演示。</td></tr><tr><td>2026-12-15</td><td>V2.3</td><td>参照卖家后台调整计划售卖国家、上架详情和资质上传。同步修订 F1、F4–F6，补充 4 项验收。</td></tr><tr><td>2026-12-15</td><td>V2.4</td><td>修改售卖范围使用常驻双栏，补充活动锁定、变更核对、放弃及回查交互。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- ==================== 视图二：贴合现有系统的交互原型 ==================== -->
+<div id="view-proto" class="main-view">
+  <div class="proto-shell">
+    <!-- 左侧菜单：完整保留现有 yh-aliexpress 菜单，标出本次改动的 2 个页面 -->
+    <aside class="proto-sider">
+      <div class="sider-grp">现有速卖通菜单（原样保留）</div>
+      <button class="sider-btn unchanged" onclick="showToast('「基础配置」本期公告改造无改动，原样保留','')">
+        <span>基础配置</span><span class="tag tag-gray" style="height:18px;font-size:10.5px;">无改动</span>
+      </button>
+      <button class="sider-btn unchanged" onclick="showToast('「刊登管理」列表无改动；点击添加/编辑进入改造后的 productAdd','')">
+        <span>刊登管理</span><span class="tag tag-gray" style="height:18px;font-size:10.5px;">无改动</span>
+      </button>
+      <button class="sider-btn active" id="navProtoAdd" onclick="switchProtoPage('proto-add')">
+        <span>添加/编辑商品</span><span class="tag tag-blue" style="height:18px;font-size:10.5px;">本次改</span>
+      </button>
+      <button class="sider-btn" id="navProtoOnline" onclick="switchProtoPage('proto-online')">
+        <span>在线商品</span><span class="tag tag-blue" style="height:18px;font-size:10.5px;">本次改</span>
+      </button>
+      <button class="sider-btn unchanged" onclick="showToast('「商品审核」本期公告改造无改动，原样保留','')">
+        <span>商品审核</span><span class="tag tag-gray" style="height:18px;font-size:10.5px;">无改动</span>
+      </button>
+
+      <div class="sider-note">
+        <strong>原型范围说明</strong><br/>
+<b>V2.4 · 模拟数据</b><br>操作仅在本页生效，不会修改店铺。点击 F1–F9 查看对应规则。<br>用「资质已通过」筛选，查看说明书和欧代待办。
+      </div>
+    </aside>
+
+    <main class="proto-main">
+      <!-- ===== 原型页 1：/yh-aliexpress/productAdd ===== -->
+      <section id="proto-add" class="proto-page active">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+          <div>
+            <h2 style="font-size:18px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              添加 / 编辑商品（<code>/yh-aliexpress/productAdd</code>）
+              <span class="tag tag-blue" id="paModeBadge">新发模式 · 可售国必填</span>
+            </h2>
+            <p class="f-help" style="margin-top:3px;">保留原有全部发品区块，仅新增「可售国家设置（F1）」、编辑存量只读引导（F2，不改现有区域零售价）并剥离旧资质区块（F3）。</p>
+          </div>
+          <div class="f-row">
+            <span class="f-help">原型状态切换：</span>
+            <button class="btn btn-sm btn-primary" id="btnNewMode" onclick="setAddMode('new')">新发商品态</button>
+            <button class="btn btn-sm" id="btnEditMode" onclick="setAddMode('edit')">编辑存量只读态</button>
+            <button class="btn btn-sm" onclick="switchTopMode('prd')">返回 PRD 正文</button>
+          </div>
+        </div>
+
+        <!-- 现有区块 1：基础信息（原样保留） -->
+        <div class="p-card">
+          <div class="p-card-head">
+            <div class="p-card-title">基础信息 <span class="tag tag-gray">现有区块 · 原样保留</span></div>
+            <span class="f-help">选择店铺与叶子类目后，自动触发 F1 拉取可售国家</span>
+          </div>
+          <div class="p-card-body">
+            <div class="form-2">
+              <div class="f-item">
+                <label class="f-label"><span class="req">*</span>店铺别名</label>
+                <select id="paShop" onchange="onPaShopOrCatChange()">
+                  <option value="SMT001">SMT001（POP + 半托管 · 已命中灰度）</option>
+                  <option value="SMT065">SMT065（纯 POP · 已命中灰度）</option><option value="SMT030">SMT030（POP + 半托管 · 未命中灰度）</option>
+                </select>
+              </div>
+              <div class="f-item">
+                <label class="f-label"><span class="req">*</span>商品分类（沿用现有选择逻辑）</label>
+                <select id="paCat" onchange="onPaShopOrCatChange()">
+                  <option value="14200311">工具 &gt; 测量分析仪器 &gt; 示波器 (14200311)</option>
+                  <option value="200000367">电子元器件 &gt; 电源模块 &gt; 无线充电模组 (200000367)</option>
+                </select>
+              </div>
+              <div class="f-item full">
+                <label class="f-label"><span class="req">*</span>产品标题（英文）</label>
+                <input type="text" id="paTitle" value="FNIRSI DSO152 Digital Oscilloscope Portable Mini 200KHz Bandwidth 2.5MS/s" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 新增区块 F1：可售国家设置 -->
+<div class="p-card" id="secF1"><div class="p-card-body">
+<div class="ae-title">计划售卖国家/地区设置 <button class="pin" onclick="openPinDrawer('F1')">F1</button></div>
+<div class="ae-hint"><b>i</b><span>若您选择的国家/地区有资质要求，最终能否售卖取决于相关资质的提交和审核结果。</span><button onclick="this.parentElement.hidden=true" aria-label="关闭提示">×</button></div>
+<div id="paEditReadonlyTip" class="alert alert-warn" style="display:none">编辑时仅可查看已设置国家。<button class="btn-link" onclick="jumpToOnlineCountryDrawer()">去在线商品修改售卖范围 →</button></div>
+<div class="ae-label"><span class="req">*</span> 计划售卖国家/地区 <span title="默认只选必选国，点击下方选择框按区域选择国家。">ⓘ</span></div>
+<div id="paMount"></div><div id="paTip" class="f-help"></div></div></div>
+
+        <!-- 改造区块 F3：原资质信息区块剥离 -->
+        <div class="p-card delta-del" id="secF3">
+          <div class="p-card-head">
+            <div class="p-card-title">
+              <span style="text-decoration:line-through;color:var(--text-muted);">资质信息（原类目资质上传区）</span>
+              <span class="tag tag-del">本次下线剥离</span>
+              <button class="pin" onclick="openPinDrawer('F3')">F3</button>
+            </div>
+            <span class="f-help">停用 <code>aliexpress.category.qualifications.list</code></span>
+          </div>
+          <div class="p-card-body" style="padding:12px 18px;">
+            <div class="alert alert-info" style="margin:0;">
+              根据速卖通公告 #12491，商品资质已与发品解耦。请先完成商品发布获取 <code>product_id</code>，随后前往
+              <button class="btn-link" onclick="switchProtoPage('proto-online')">在线商品 → 合规资质管理</button>
+              提交资质文件、商品说明书及绑定欧代/制造商。
+            </div>
+          </div>
+        </div>
+
+        <!-- 现有区块 2：区域零售价（原样保留不做前端联动） -->
+        <div class="p-card" id="secF2">
+          <div class="p-card-head">
+            <div class="p-card-title">
+              区域零售价 &amp; 常用模板
+              <span class="tag tag-gray">现有区块 · 零改动不联动</span>
+              <button class="pin" onclick="openPinDrawer('F2')">F2</button>
+            </div>
+            <span class="f-help">保持你现有的 POP 国家/地区选择与「常用模板」不变，不和上方可售国家做前端强联动</span>
+          </div>
+          <div class="p-card-body">
+            <div class="f-row" style="justify-content:space-between;">
+              <div class="f-row">
+                <span class="tag tag-gray">POP 国家/地区：0 / 116（选填，不填走基础零售价）</span>
+              </div>
+              <div class="f-row">
+                <button class="btn btn-sm" onclick="showToast('保持现有「设为常用模板」功能不变','')">设为常用模板</button>
+                <button class="btn btn-sm" onclick="showToast('保持现有「常用模板」一键套用功能不变','')">常用模板</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 原型页 2：/yh-aliexpress/productOnline ===== -->
+      <section id="proto-online" class="proto-page">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+          <div>
+            <h2 style="font-size:18px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              在线商品（<code>/yh-aliexpress/productOnline</code>）
+              <span class="tag tag-blue">增量适配国别与合规</span>
+            </h2>
+            <p class="f-help" style="margin-top:3px;">不新建独立资质页：保留现有全部筛选、状态 Tab 与原有列，仅增量追加「资质状态」下拉筛选、两列与双抽屉操作。</p>
+          </div>
+          <div class="f-row">
+            <label class="switch" title="模拟无编辑权限的只读账号视角">
+              <span>模拟只读权限</span>
+              <input type="checkbox" id="chkReadonlyRole" onchange="renderOnlineTable()" />
+              <span class="switch-track"></span>
+            </label>
+            <button class="btn btn-sm" onclick="switchTopMode('prd')">返回 PRD 正文</button>
+          </div>
+        </div>
+
+        <!-- 筛选栏 -->
+        <div class="p-card">
+          <div class="p-card-body" style="padding:14px 18px;">
+            <div class="f-row" style="justify-content:space-between;">
+              <div class="f-row" style="flex:1;">
+                <input type="text" id="onKw" placeholder="搜索 ItemID / SPU / 标题" style="width:220px;" oninput="renderOnlineTable()" />
+                <select id="onShopF" style="width:160px;" onchange="renderOnlineTable()">
+                  <option value="">全部店铺</option>
+                  <option value="SMT001">SMT001 (POP+半托)</option>
+                  <option value="SMT030">SMT030 (POP+半托)</option>
+                  <option value="SMT065">SMT065 (纯POP)</option>
+                </select>
+                <div class="f-row" style="gap:5px;">
+                  <select id="onQualStatusF" style="width:186px;border-color:var(--primary-border);background:var(--primary-bg);color:var(--primary-active);font-weight:500;" onchange="renderOnlineTable()">
+                    <option value="">资质状态：全部（新增）</option>
+                    <option value="NEED_SUBMIT">需上传（含驳回 / 漏交）</option>
+                    <option value="NOT_REQUIRED">无需上传</option>
+                    <option value="AUDITING">资质审核中</option>
+                    <option value="APPROVED">商品资质已通过</option>
+                    <option value="PENDING_IDENTIFY">平台识别中 (pending)</option>
+                  </select>
+                  <button class="pin" onclick="openPinDrawer('F4')">F4</button>
+                </div>
+              </div>
+              <div class="f-row">
+                <button class="btn" onclick="resetOnlineFilters()">重置</button>
+                <button class="btn btn-primary" onclick="renderOnlineTable()">查询</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 列表卡 -->
+        <div class="p-card">
+          <div class="tabs" id="onlineTabs">
+            <button class="tab active" onclick="setOnlineTab('ALL', this)">全部 (5)</button>
+            <button class="tab" onclick="setOnlineTab('ONLINE', this)">销售中 (3)</button>
+            <button class="tab" onclick="setOnlineTab('AUDITING', this)">平台审核中 (1)</button>
+            <button class="tab" onclick="setOnlineTab('OFFLINE', this)">已下架 (1)</button>
+          </div>
+          <div style="padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--border-light);">
+            <div class="f-row">
+              <button id="batchEdit" class="btn btn-sm" onclick="showToast('现有功能：批量编辑保持不变','')">批量编辑</button>
+              <button class="btn btn-sm" onclick="refreshCountries()">拉取在线商品</button>
+              <button class="btn btn-sm btn-primary" id="btnBatchRefreshComp" onclick="mockBatchRefresh()">
+                批量刷新合规状态（新增）
+              </button>
+              <button class="pin" onclick="openPinDrawer('F9')">F9</button>
+            </div>
+<span class="f-help">从「查看详情」核对未上架原因，点击「去处理」跟进对应事项。</span>
+          </div>
+          <div class="table-wrap" style="border:none;border-radius:0;margin:0;">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:36px;"><input id="selectPage" type="checkbox" onclick="document.querySelectorAll('.on-chk').forEach(c=>c.checked=this.checked)" /></th>
+                  <th>商品 / ItemID（现有）</th>
+                  <th>店铺 / 模式（现有）</th>
+                  <th>平台状态（现有）</th>
+<th>上架国家/地区 <button class="pin" onclick="openPinDrawer('F4')">F4</button></th>
+                  <th>商品资质与待办 <span class="tag tag-blue" style="height:18px;font-size:10.5px;">新增</span></th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="onlineTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- productAdd 吸底栏 -->
+<div id="paStickyBar" class="sticky-bar">
+  <div class="f-row" style="min-width:0;flex:1;flex-wrap:nowrap;overflow:hidden;">
+    <button class="btn" onclick="switchTopMode('prd')">返回 PRD</button>
+    <span class="f-help" id="paFooterApi" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">提交接口：<code>/aliExpressApi/product/postProduct</code> · 强制校验 <code>saled_country_list</code></span>
+  </div>
+  <div class="f-row" style="flex-shrink:0;flex-wrap:nowrap;">
+<button class="btn" id="restoreDemo" onclick="restoreDemo()" hidden>重开草稿</button><button class="btn" id="saveDemo" onclick="saveDemo()">保存草稿</button>
+    <button class="btn btn-primary" onclick="mockPublishValidate()">预检并查看发品报文</button>
+  </div>
+</div>
+
+<!-- 抽屉：国别状态 / 合规资质 / 需求标注阅读器 -->
+<div id="drawerMask" class="drawer-mask" onclick="if(event.target===this) closeDrawer()">
+  <div class="drawer">
+    <div class="dlg-head">
+      <span id="drawerTitle"></span>
+      <button class="close-x" onclick="closeDrawer()">✕</button>
+    </div>
+    <div class="dlg-body" id="drawerBody"></div>
+    <div class="dlg-foot" id="drawerFoot"></div>
+  </div>
+</div>
+
+<!-- 弹窗：查看报文 / 预检结果 -->
+<div id="modalMask" class="mask" onclick="if(event.target===this) closeModal()">
+  <div class="modal">
+    <div class="dlg-head">
+      <span id="modalTitle"></span>
+      <button class="close-x" onclick="closeModal()">✕</button>
+    </div>
+    <div class="dlg-body" id="modalBody"></div>
+    <div class="dlg-foot" id="modalFoot"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+function esc(v) {
+  return String(v ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+}
+function showToast(msg, type = "") {
+  const el = document.getElementById("toast");
+  document.getElementById("toastText").textContent = msg;
+  el.className = "toast show " + type;
+  clearTimeout(window._t);
+  window._t = setTimeout(() => el.classList.remove("show"), 3200);
+}
+function openDrawer(title, bodyHtml, footHtml) {
+  dc=null;document.getElementById('drawerMask').classList.remove('market-open');
+  document.getElementById("drawerTitle").innerHTML = title;
+  document.getElementById("drawerBody").innerHTML = bodyHtml;
+  document.getElementById("drawerFoot").innerHTML = footHtml;
+  document.getElementById("drawerBody").scrollTop=0;
+  document.getElementById("drawerMask").classList.add("open");
+}
+function closeDrawer(){
+ if(dc){
+ if(!dc.changed)return exitMarkets();
+ return openModal('放弃本次修改？','本次新增 '+dc.added.length+' 个，移除 '+dc.removed.length+' 个。放弃后保留原售卖范围。','<button class="btn" onclick="closeModal()">继续修改</button><button class="btn btn-primary" onclick="closeModal();exitMarkets()">放弃修改</button>')
+ }
+ el('drawerMask').classList.remove('open')
+}
+function openModal(title, bodyHtml, footHtml) {
+  document.getElementById("modalTitle").textContent = title;
+  document.getElementById("modalBody").innerHTML = bodyHtml;
+  document.getElementById("modalFoot").innerHTML = footHtml;
+  document.getElementById("modalMask").classList.add("open");
+}
+function closeModal() { document.getElementById("modalMask").classList.remove("open"); }
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(el('modalMask').classList.contains('open'))closeModal();else closeDrawer()}});
+
+// ===== 顶部 PRD / 原型切换 =====
+let curTopMode = "prd";
+let curProtoPage = "proto-add";
+
+function switchTopMode(mode) {
+  curTopMode = mode;
+  document.getElementById("view-prd").classList.toggle("active", mode === "prd");
+  document.getElementById("view-proto").classList.toggle("active", mode === "proto");
+  document.getElementById("btnModePrd").classList.toggle("active", mode === "prd");
+  document.getElementById("btnModeProto").classList.toggle("active", mode === "proto");
+  updateStickyBar();
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+function switchProtoPage(pageId) {
+  curProtoPage = pageId;
+  document.querySelectorAll(".proto-page").forEach(p => p.classList.remove("active"));
+  document.getElementById(pageId).classList.add("active");
+  document.getElementById("navProtoAdd").classList.toggle("active", pageId === "proto-add");
+  document.getElementById("navProtoOnline").classList.toggle("active", pageId === "proto-online");
+  updateStickyBar();
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+function updateStickyBar() {
+  document.getElementById("paStickyBar").classList.toggle("show", curTopMode === "proto" && curProtoPage === "proto-add");
+}
+function jumpToProto(pageId, pinCode) {
+  switchTopMode("proto");
+  switchProtoPage(pageId);
+  if (pinCode) {
+    setTimeout(() => openPinDrawer(pinCode), 180);
+  }
+}
+function jumpToOnlineCountryDrawer() {
+  switchProtoPage("proto-online");
+  setTimeout(()=>editMarkets(editIdx),150);
+}
+
+// ===== F1–F9 需求标注字典（点击原型角标直出前后端 PRD 细则） =====
+const PIN_DOCS = {
+  F1: {
+    title: "F1 · productAdd 新增必填「可售国家设置」",
+fe:"点击选择框展开双栏，左侧切换区域，右侧选择国家。搜索后批量操作只影响匹配结果，必选与禁用项受保护。",
+    be: "按店铺授权查灰度与可选国家。默认仅选必选国，未命中灰度也保留入口。新发和草稿保存透传 saled_country_list。"
+  },
+  F2: {
+    title: "F2 · 编辑存量只读态（区域零售价保持原样不联动）",
+    fe: "现有区域零售价和常用模板零改动，不与 F1 做前端强联动；编辑存量已发布商品时 F1 可售国区只读并引导去在线商品改国。",
+    be: "编辑接口不传可售国家。只在平台确认价格冲突时提示过滤范围，仅调整本次提交报文。模板、草稿保留原值。"
+  },
+  F3: {
+    title: "F3 · 剥离原「资质信息」区块与旧接口下线",
+    fe: "移除原类目资质表单与上传控件，原位置改为蓝色提示条引导至在线商品合规资质抽屉。",
+    be: "停止调用 CategoryController.getCategoryQualifications（aliexpress.category.qualifications.list）；历史草稿旧资质字段只读保留不再写入。"
+  },
+  F4: {
+    title: "F4 · productOnline 不建新页：新增「资质状态」5态下拉与2列",
+    fe: "查询区加「资质状态」下拉（区分需上传含驳回/无需上传/审核中/已通过/识别中）；列表加「国别上架状态」与「资质状态」列，行尾点「上传/维护资质」直开抽屉 B。",
+    be: "同步 findproductinfolistquery 的 online_country_num / offline_country_num；后端异步聚合 Qualification.render + status 落本地枚举 qual_compliance_status（并保留 missingQuery 辅助校验）。"
+  },
+  F5: {
+    title: "F5 · 抽屉 A：国别状态详情 & 全量覆盖修改可售国",
+    fe:"修改售卖范围时常驻显示区域和国家，可搜索、按状态筛选、重置并核对变更。平台活动期间原已选国锁定，本次新增仍可撤销。",
+    be: "候选国家取 sale.country.query，已选取商品详情 saled_country_list，在售取 country.status.detail。提交前复核，变更后全量保存并回查。"
+  },
+  F6: {
+    title: "F6 · 抽屉 B-1：商品资质 4 步闭环",
+fe:"识别中禁止提交。完成后按市场分组展示资质卡片、材料要求和驳回原因。上传文件仅修改对应的 key。",
+    be: "中台新增 qualificationRender / Status / Upload / Submit；铁律：key 逐字符原样透传严禁修改大小写/trim；locale=zh_CN；仅变更项传 qualification_data。"
+  },
+  F7: {
+    title: "F7 · 抽屉 B-2：商品说明书独立提交与删除",
+    fe: "回显审核状态（-1/0/1/2）与驳回原因；上传新文件先换 URL 再提交；点击删除弹窗确认后传空字符串删除。",
+    be: "中台新增 manualQuery（注意官方参数名拼写为 local 无 e，单次 ≤20）与 manualSubmit（item_manual_url 传空即删除）。"
+  },
+  F8: {
+    title: "F8 · 抽屉 B-3：欧代 & 制造商独立绑定/解绑",
+    fe: "回显已绑定欧代与制造商（msr_eu_id=-2 明确展示为「已解绑」），支持单独绑定或解绑其一不互相覆盖。",
+    be: "中台新增 merchant/msrList、product/bindBrandManufacturer、compliance/gpsrQuery（单次 ≤20），复用既有 MerchantController.getManufactureList。"
+  },
+  F9: {
+    title: "F9 · 批量刷新合规状态与只读权限控制",
+    fe: "支持多选商品手动刷新合规预警与快照；只读权限账号隐藏写按钮。",
+    be: "按店铺鉴权分组。逐商品调 render、status 重新计算五态。说明书和绑定各按 20 条分批，逐项核对结果，失败时保留上次有效数据。"
+  }
+};
+function openPinDrawer(code) {
+  const d = PIN_DOCS[code];
+  if (!d) return;
+  openDrawer(
+    `<span class="pin" style="margin:0 6px 0 0;">${code}</span> ${esc(d.title)}`,
+    `<div class="alert alert-info" style="margin-top:0;"><strong>前端交互规则：</strong><br/>${esc(d.fe)}</div>
+     <div class="alert alert-ok"><strong>后端与中台契约：</strong><br/>${esc(d.be)}</div>
+     <p class="f-help">完整字段、错误码、表字段建议 与验收用例可切换顶部「需求文档（前后端 PRD）」查阅。</p>`,
+    `<button class="btn" onclick="closeDrawer()">关闭</button>
+     <button class="btn btn-primary" onclick="closeDrawer();switchTopMode('prd')">前往 PRD 正文</button>`
+  );
+}
+
+// ===== 原型页 1：productAdd 状态与交互 =====
+let paMode = "new"; // 'new' | 'edit'
+
+const mockAreas=[
+ ["欧洲–欧盟国家/地区","ES FR DE IT NL PL AT BE BG HR CY CZ DK EE FI GR HU IE LV LT LU MT PT RO SK SI SE"],
+ ["欧洲–非欧盟国家/地区","UK RU AL AD BA BY CH IS LI MC MD ME MK NO RS SM UA"],
+ ["北美国家/地区","US CA MX"],
+ ["南美及中美国家/地区","BR AR BO CL CO CR CU DO EC GT HN JM NI PA PE PR PY SV UY VE"],
+ ["亚洲国家/地区","JP KR SG MY TH ID PH VN IN PK BD BN KH LA MM LK NP MN KZ KG UZ TM TJ AZ AM GE"],
+ ["中东","AE BH IL JO KW LB OM QA SA TR"],
+ ["非洲国家/地区","EG MA TN DZ ZA KE NG GH SN ET TZ UG AO CI CM MU"],
+ ["大洋洲国家/地区","AU NZ FJ PG WS TO VU"]
+];
+const cn=new Intl.DisplayNames(['zh-CN'],{type:'region'});
+function mockCountryResponse(shop,cat,productId){
+ const omit=shop==='SMT030'?['AM','UG','CI','JM','AZ','CR','PK','NZ']:shop==='SMT065'?['AO','CM','PG']:[];
+ const banned=new Map([[cat==='200000367'?'MX':'BR','此类目暂不支持该市场'],['BO','当前店铺尚未开通此市场'],['GH','此类目暂不支持该市场']]);
+ if(shop==='SMT030')banned.set('JP','当前店铺尚未开通此市场');
+ if(productId)banned.set('UY','商品暂不符合该市场要求');
+ return mockAreas.flatMap(([continent,codes])=>codes.split(' ').filter(k=>!omit.includes(k)).map(k=>({continent,country_code:k,country_name:cn.of(k==='UK'?'GB':k),disabled:banned.has(k),disable_reason:banned.get(k),required:k==='ES'})))
+}
+function countryGroups(rows){
+ const groups=new Map();
+ for(const row of rows){
+  const region=row.continent||'其他国家/地区';
+  if(!groups.has(region))groups.set(region,{continent:region,items:[]});
+  groups.get(region).items.push({name:row.country_name,code:row.country_code,required:row.required===true,disabled:row.disabled===true,reason:row.disable_reason||'平台暂不支持'})
+ }
+ return [...groups.values()]
+}
+let PA_COUNTRY_GROUPS=countryGroups(mockCountryResponse('SMT001','14200311'));
+
+const pickState={pa:{}};
+function mountPicker(id,rows,read=false){
+ const host=el(id+'Mount'),s=pickState[id]={rows,read,active:0,word:''};
+ host.innerHTML=`<div class="ae-line"><div class="ae-field" role="combobox" aria-label="计划售卖国家/地区" tabindex="0" aria-expanded="false"><div class="ae-tags"></div><span class="arr">⌄</span></div><span class="ae-count"></span></div>
+ <div class="ae-pop" hidden>
+ <label class="ae-search"><input type="search" id="${id}CountrySearch" placeholder="搜索国家/地区" aria-label="搜索国家或编码"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M13 13L18 18"/></svg></label>
+ <div class="ae-panes"><div class="areas"></div><div class="nations"></div></div>
+ <div class="ae-bottom"><span class="f-help"></span>${read?'':`<button class="btn-link" data-all="on"></button><button class="btn-link" data-all="off"></button>`}<button class="btn btn-sm btn-primary" data-close>完成</button></div></div>`;
+ const pop=host.querySelector('.ae-pop'),field=host.querySelector('.ae-field'),inp=pop.querySelector('input');
+ s.toggle=(open)=>{pop.hidden=!open;field.setAttribute('aria-expanded',open);if(open){inp.focus({preventScroll:true});const rect=host.getBoundingClientRect();if(rect.bottom>innerHeight-68)window.scrollBy({top:Math.min(rect.top-100,rect.bottom-innerHeight+92),behavior:'instant'})}else if(id==='dc')el('drawerBody').scrollTop=0};
+ field.onkeydown=e=>{if(e.target===field&&['Enter',' '].includes(e.key)){e.preventDefault();s.toggle(pop.hidden)}};
+ host.onkeydown=e=>{if(e.key==='Escape'&&!pop.hidden){e.stopPropagation();s.toggle(false);field.focus()}};
+ const change=(list,on)=>{if(read)return;for(const c of list)if(!c.disabled&&!c.required&&!c.lock)c.checked=on;paintPick(id)};
+ host.onclick=e=>{
+ const b=e.target.closest('button');
+ if(b?.hasAttribute('data-remove')){change(rows.flatMap(g=>g.items).filter(c=>c.code===b.dataset.remove),false);return}
+ if(field.contains(e.target)){s.toggle(pop.hidden);return}
+ if(b?.hasAttribute('data-close')){s.toggle(false);return}
+ if(b?.dataset.all){change(s.filtered.flat(),b.dataset.all==='on');return}
+ if(b?.dataset.area!==undefined){s.active=+b.dataset.area;host.querySelector('.nations').scrollTop=0;paintPick(id)}
+ };
+ host.onchange=e=>{const b=e.target;if(b.dataset.group!==undefined)change(s.filtered[+b.dataset.group],b.checked);if(b.dataset.nation)change(s.filtered[s.active].filter(c=>c.code===b.dataset.nation),b.checked)};
+ inp.oninput=()=>{s.word=inp.value.trim().toLowerCase();s.active=-1;host.querySelector('.nations').scrollTop=0;paintPick(id)};
+ paintPick(id)
+}
+function paintPick(id){
+ const s=pickState[id],host=el(id+'Mount'),all=s.rows.flatMap(g=>g.items),selected=all.filter(c=>c.checked),able=all.filter(c=>!c.disabled),lock=c=>s.read||c.required||c.lock||c.disabled;
+ const tags=host.querySelector('.ae-tags');
+ tags.innerHTML=selected.map(c=>`<span class="ae-pill">${esc(c.name)}${lock(c)?'':`<button data-remove="${esc(c.code)}" aria-label="移除${esc(c.name)}">×</button>`}</span>`).join('')||'<span class="f-help">请选择国家/地区</span>';
+ host.querySelector('.ae-count').innerHTML=`已选　<b>${selected.length}/${able.length}</b>`;
+ const vis=s.filtered=s.rows.map(g=>g.items.filter(c=>!s.word||c.name.toLowerCase().includes(s.word)||c.code.toLowerCase().includes(s.word)));
+ if(!vis[s.active]?.length)s.active=vis.findIndex(arr=>arr.length);
+ const left=host.querySelector('.areas'),right=host.querySelector('.nations');
+ left.innerHTML=s.rows.map((g,i)=>{
+ const items=vis[i],ok=items.filter(c=>!c.disabled),on=ok.filter(c=>c.checked);
+ if(!items.length)return '';
+ return `<div class="ae-row ${i===s.active?'here':''}"><input type="checkbox" aria-label="选择${esc(g.continent)}" data-group="${i}" ${ok.length&&on.length===ok.length?'checked':''} ${ok.every(lock)?'disabled':''}><button data-area="${i}">${esc(g.continent)}</button><small>${on.length}/${ok.length}</small></div>`
+ }).join('')||'<p class="ae-empty">无匹配结果</p>';
+ left.querySelectorAll('[data-group]').forEach(b=>{const list=vis[+b.dataset.group].filter(c=>!c.disabled);b.indeterminate=list.some(c=>c.checked)&&list.some(c=>!c.checked)});
+ const pos=right.scrollTop;
+ right.innerHTML=(vis[s.active]||[]).map(c=>`<label class="ae-row ${c.disabled?'unavailable':''}"><input type="checkbox" data-nation="${esc(c.code)}" ${lock(c)?'disabled':''} ${c.checked?'checked':''}>${esc(c.name)}${c.disabled?`<small>${esc(c.reason)}</small>`:c.required?'<small>必选</small>':c.lock?'<small>活动锁定</small>':''}</label>`).join('')||'<p class="ae-empty">请尝试其他名称或编码</p>';right.scrollTop=pos;
+ const matches=vis.flat();host.querySelector('.ae-bottom span').textContent=s.word?'匹配 '+matches.length+' 项，仅调整搜索结果':'必选 '+all.filter(c=>c.required).length+'　不可售 '+(all.length-able.length);
+ for(const b of host.querySelectorAll('[data-all]')){const on=b.dataset.all==='on';b.textContent=on?(s.word?'全选匹配项':'全选可用国'):(s.word?'取消匹配项':'取消可选项');b.disabled=!matches.some(c=>!lock(c)&&!!c.checked!==on)}
+
+}
+document.addEventListener('click',e=>{for(const id of ['pa']){const h=el(id+'Mount');if(h&&h.contains(e.target)===false&&e.target.isConnected&&!e.composedPath().includes(h)&&h.querySelector('.ae-pop:not([hidden])'))pickState[id].toggle(false)}});
+function renderPaCountries(){mountPicker('pa',PA_COUNTRY_GROUPS,paMode==='edit')}
+
+const el=id=>document.getElementById(id), allOptions=()=>PA_COUNTRY_GROUPS.flatMap(g=>g.items);
+let savedDemo=null,editIdx=0,tempNew=null,previousShop="SMT001",previousCat="14200311";
+function stateAdd(){return {shop:el('paShop').value,cat:el('paCat').value,title:el('paTitle').value,codes:allOptions().filter(c=>c.checked).map(c=>c.code)}}
+function applyAdd(s){
+ el('paShop').value=previousShop=s.shop;el('paCat').value=previousCat=s.cat;el('paTitle').value=s.title;
+ PA_COUNTRY_GROUPS=countryGroups(mockCountryResponse(s.shop,s.cat,paMode==='edit'?ONLINE_DATA[editIdx].id:null));
+ for(const c of allOptions())c.checked=paMode==='edit'?s.codes.includes(c.code):!c.disabled&&(c.required||s.codes.includes(c.code));
+ const lost=s.codes.filter(code=>!stateAdd().codes.includes(code));
+ el('paTip').textContent=lost.length?'已移除不可用国家 '+lost.join('、'):'';
+ renderPaCountries()
+}
+function saveDemo(){savedDemo=stateAdd();el('restoreDemo').hidden=false;showToast('草稿已保存在本页，可修改选项后重开验证','ok')}
+function restoreDemo(){if(savedDemo){applyAdd(savedDemo);showToast('已还原草稿和国家选择','ok')}}
+function setAddMode(mode,idx=editIdx){
+ if(mode==='edit'&&paMode==='new')tempNew=stateAdd();
+ editIdx=idx; const r=ONLINE_DATA[idx];
+ const s=mode==='edit'?{shop:r.shop,cat:r.cat||'200000367',title:r.title,codes:r.saled}:(paMode==='edit'?tempNew:stateAdd());
+ el('paCat').disabled=el('paShop').disabled=mode==='edit';el('saveDemo').hidden=mode==='edit';el('restoreDemo').hidden=mode==='edit'||!savedDemo;
+  paMode = mode;
+  document.getElementById("btnNewMode").className = "btn btn-sm" + (mode === "new" ? " btn-primary" : "");
+  document.getElementById("btnEditMode").className = "btn btn-sm" + (mode === "edit" ? " btn-primary" : "");
+  document.getElementById("paModeBadge").textContent = mode === "new" ? "新发模式 · 可售国必填" : "编辑存量模式 · 可售国只读";
+  document.getElementById("paModeBadge").className = "tag " + (mode === "new" ? "tag-blue" : "tag-warn");
+  document.getElementById("paEditReadonlyTip").style.display = mode === "edit" ? "block" : "none";
+
+  document.getElementById("paFooterApi").innerHTML = mode === "new"
+    ? `提交接口：<code>/aliExpressApi/product/postProduct</code>（半托走 <code>choicePreProductDraft</code>）· 必传 <code>saled_country_list</code>`
+    : `提交接口：<code>/aliExpressApi/product/editProduct</code> · 不传 <code>saled_country_list</code>（改国走在线商品）`;
+  applyAdd(s);
+}
+
+function onPaShopOrCatChange(){
+ const s=stateAdd(); if(!confirm('切换店铺或类目将重新核对已选国家，是否继续？')){el('paShop').value=previousShop;el('paCat').value=previousCat;return}
+ applyAdd(s)
+}
+
+function mockPublishValidate() {
+  const codes = PA_COUNTRY_GROUPS.flatMap(g => g.items).filter(c => c.checked).map(c => c.code);
+  if (paMode === "new" && !codes.length) {
+    showToast("拦截：saled_country_list 为必填，请至少选择 1 个可售国家！", "err");
+    return;
+  }
+  const shop = document.getElementById("paShop").value;
+  const api = paMode === "edit" ? "/aliExpressApi/product/editProduct" : (shop !== "SMT065" ? "/aliExpressApi/product/choicePreProductDraft (半托管一阶段)" : "/aliExpressApi/product/postProduct (POP)");
+  const payload = {
+    shop_alias: shop,
+    category_id: document.getElementById("paCat").value,
+    subject: document.getElementById("paTitle").value,
+    ...(paMode === "new" ? { saled_country_list: codes } : { product_id: ONLINE_DATA[editIdx].id })
+
+  };
+  openModal(
+    "模拟预检 · 核对关键字段",
+    `<div class="alert alert-ok" style="margin-top:0;">前置校验通过！目标中台接口：<code>${esc(api)}</code></div>
+     <pre style="background:#141824;color:#e2e8f0;padding:12px 14px;border-radius:6px;font-size:12px;overflow:auto;">${esc(JSON.stringify(payload, null, 2))}</pre>`,
+    `<button class="btn" onclick="closeModal()">关闭</button>
+     <button class="btn btn-primary" onclick="publishDemo()">${paMode==="edit"?"模拟更新商品":shop==="SMT065"?"模拟发布":"模拟保存一阶段草稿"}</button>`
+  );
+}
+let demoSeq=0;
+function publishDemo(second=false){
+ const data=stateAdd();closeModal();
+ if(!data.title.trim())return showToast('请填写产品标题','warn');
+ if(paMode==='edit'){ONLINE_DATA[editIdx].title=data.title;renderOnlineTable();return showToast('已模拟更新标题，国家保持原样','ok')}
+ if(data.shop!=='SMT065'&&!second){
+   saveDemo();
+   return openModal('半托管 · 一阶段草稿已保存','<p>店铺 '+data.shop+'　已选国家 '+data.codes.join('、')+'</p><p>二阶段提交沿用当前草稿，成功后进入商品审核。</p>','<button class="btn" onclick="closeModal()">保留草稿</button><button class="btn btn-primary" onclick="publishDemo(true)">模拟提交第二阶段</button>')
+ }
+ const r={id:'DEMO-'+(++demoSeq),spu:'模拟新发',shop:data.shop,cat:data.cat,mode:data.shop==='SMT065'?'纯 POP':'POP+半托管',title:data.title,status:'AUDITING',statusText:'平台审核中',qualStatus:'PENDING_IDENTIFY',renderStatus:'pending',saled:data.codes,manual:{status:-1,url:'',reason:''},gpsr:{msrEuId:'',manufacturerId:''}};
+ const idx=ONLINE_DATA.push(r)-1;
+ el('onlineTabs').querySelectorAll('.tab').forEach((b,i)=>{const key=['ALL','ONLINE','AUDITING','OFFLINE'][i];b.textContent=b.textContent.split(' (')[0]+' ('+ONLINE_DATA.filter(x=>key==='ALL'||x.status===key).length+')'});
+ switchProtoPage('proto-online');resetOnlineFilters();el('onKw').value=r.id;setOnlineTab('ALL',el('onlineTabs').querySelector('.tab'));openComplianceDrawer(idx);showToast('模拟发布成功 · '+r.id+' · 实际上架待平台确认','ok')
+}
+// ===== 原型页 2：productOnline 状态与双抽屉 =====
+const ONLINE_DATA = [
+  {
+    id: "1005013152449497", spu: "GAAB0034",
+    title: "15W High Power Wireless Charging Transmitter Module Type-C DC 5V",
+    shop: "SMT001", mode: "POP+半托管", status: "ONLINE", statusText: "销售中",
+    inPromo: true, onlineNum: 2, offlineNum: 2, qualStatus: "NEED_SUBMIT", renderStatus: "finish",
+    saled: ["ES","FR","US","RU","DE","IT","KR","UK","NL","PL","PT","TH","SG","JP","AU","IE","MY","PH","CA","BE","AT","DK","HU","VN"],
+    countryTabs: [
+
+    ],
+    manual: { status: 2, url: "https://ae-pic-a1.aliexpress-media.com/kf/S45aa92ae01.pdf", reason: "非产品说明书，请上传含安全警示的多语言 PDF 说明书" },
+    gpsr: { msrEuId: "536", manufacturerId: "259254944" }
+  },
+  {
+    id: "1005012180983802", spu: "GABB0031",
+    title: "80V 50A High Current Ideal Diode Module Solar Panel Anti-Backflow",
+    shop: "SMT030", mode: "POP+半托管", status: "AUDITING", statusText: "平台审核中",
+    inPromo: false, onlineNum: 0, offlineNum: 0, qualStatus: "PENDING_IDENTIFY", renderStatus: "pending",
+    saled: ["ES", "FR", "DE"],
+    countryTabs: [],
+    manual: { status: -1, url: "", reason: "" },
+    gpsr: { msrEuId: "", manufacturerId: "" }
+  },
+  {
+    id: "1005012988412015", spu: "IDBH0001",
+    title: "800A Welding Electrode Holder Pure Copper Heavy Duty Clamp",
+    shop: "SMT065", mode: "纯 POP", status: "ONLINE", statusText: "销售中",
+    inPromo: false, onlineNum: 6, offlineNum: 0, qualStatus: "NOT_REQUIRED", renderStatus: "finish",
+    saled: ["ES", "FR", "DE", "US", "UK", "RU"],
+    countryTabs: [
+
+    ],
+    manual: { status: 1, url: "https://ae-pic-a1.aliexpress-media.com/kf/S88cc101.pdf", reason: "" },
+    gpsr: { msrEuId: "-2", manufacturerId: "259254944" }
+  },
+  {
+    id: "1005011900245811", spu: "GCFG0003",
+    title: "C210 C245 Precision Soldering Iron Handle for JBC Station",
+    shop: "SMT001", mode: "POP+半托管", status: "OFFLINE", statusText: "已下架",
+    inPromo: false, onlineNum: 0, offlineNum: 6, qualStatus: "AUDITING", renderStatus: "finish",
+    saled: ["ES", "FR", "DE"],
+    countryTabs: [],
+    manual: { status: 0, url: "https://ae-pic-a1.aliexpress-media.com/kf/S99aa200.pdf", reason: "" },
+    gpsr: { msrEuId: "536", manufacturerId: "" }
+  }
+];
+const countryName=code=>(allOptions().find(c=>c.code===code)?.name||code)+' ('+code+')';
+ONLINE_DATA.push({...ONLINE_DATA[2],id:"1005012988412028",spu:"DEMO-05",title:"Portable USB digital meter",qualStatus:"APPROVED",manual:{status:2,reason:"说明书缺少使用指引",url:"demo-manual.pdf"},gpsr:{msrEuId:"",manufacturerId:"259254944"}});
+
+function optionsFor(r){return countryGroups(mockCountryResponse(r.shop,r.cat||'200000367',r.id)).flatMap(g=>g.items).filter(c=>!c.disabled)}
+function setTabs(r){
+ if(r.status!=='ONLINE')return;
+ const sample=r===ONLINE_DATA[0],data=optionsFor(r),byCode=new Map(data.map(c=>[c.code,c]));
+ const tabs=['已上架','未上架–资质未合规','未上架–商家未申请','未上架–风控不通过','未上架–平台管控'].map(label=>({label,items:[]}));
+ for(const c of data){
+  let type=0,why='';
+  if(!r.saled.includes(c.code)){type=2;why='商家未申请售卖'}
+  else if(sample&&['ES','UK','KR'].includes(c.code)&&r.qualStatus!=='APPROVED'){type=1;why=r.qualStatus==='AUDITING'?'资质审核中':({ES:'欧盟检测报告待补交',UK:'英国包装标签待补交',KR:'韩国检测报告待补交'})[c.code]}
+  else if(sample&&['FR','DE'].includes(c.code)){type=3;why=c.code==='FR'?'知识产权侵权':'禁限售'}
+  else if(sample&&c.code==='IT'){type=4;why='平台规则限制'}
+  tabs[type].items.push({...c,why})
+ }
+ r.countryTabs=tabs;r.onlineNum=tabs[0].items.length;r.offlineNum=r.saled.length-r.onlineNum;
+}
+
+ONLINE_DATA.forEach((r,i)=>{r.needBind=i!==2&&i!==1;r.needManual=i!==2&&i!==1;setTabs(r)})
+function refreshCountries(){ONLINE_DATA.forEach(setTabs);renderOnlineTable();showToast('已更新模拟国别状态','ok')}
+function todo(r,idx){
+ const notes=[];
+ if(r.qualStatus==='NEED_SUBMIT')notes.push([0,'待补商品资质']);
+ if(r.needManual&&[-1,2].includes(r.manual.status))notes.push([1,r.manual.status===2?'说明书驳回':'缺少说明书']);
+ if(r.needBind&&(!r.gpsr.msrEuId||r.gpsr.msrEuId==='-2'))notes.push([2,'欧代未绑定']);
+ if(r.needBind&&!r.gpsr.manufacturerId)notes.push([2,'制造商未绑定']);
+ return notes.map(([pane,msg])=>'<button class="btn-link" style="color:#ae4900;font-size:12px" onclick="openComplianceDrawer('+idx+','+pane+')">'+msg+'</button>').join(' · ')
+}
+let onlineTab = "ALL";
+let activeOnlineIdx = 0;
+let draftOnlineCountries = [];
+
+function setOnlineTab(tab, btn) {
+  onlineTab = tab;
+  document.querySelectorAll("#onlineTabs .tab").forEach(t => t.classList.remove("active"));
+  btn.classList.add("active");
+  renderOnlineTable();
+}
+function resetOnlineFilters() {
+  document.getElementById("onKw").value = "";
+  document.getElementById("onShopF").value = "";
+  document.getElementById("onQualStatusF").value = "";
+  renderOnlineTable();
+}
+function isReadonlyRole() { return document.getElementById("chkReadonlyRole").checked; }
+
+const QUAL_STATUS_META = {
+  NEED_SUBMIT: { text: "需上传（含驳回）", cls: "tag-red" },
+  NOT_REQUIRED: { text: "无需上传", cls: "tag-gray" },
+  AUDITING: { text: "资质审核中", cls: "tag-blue" },
+  APPROVED: { text: "资质已通过", cls: "tag-green" },
+  PENDING_IDENTIFY: { text: "平台识别中", cls: "tag-warn" }
+};
+
+function renderOnlineTable() {
+  const kw = document.getElementById("onKw").value.trim().toLowerCase();
+  const shopF = document.getElementById("onShopF").value;
+  const qualF = document.getElementById("onQualStatusF").value;
+  const ro = isReadonlyRole();
+
+  document.getElementById("btnBatchRefreshComp").style.display = ro ? "none" : "inline-flex";
+  el("selectPage").checked=false;el("batchEdit").style.display=ro?"none":"";
+  el('btnEditMode').disabled=ro;
+
+  const rows = ONLINE_DATA.filter(r => {
+    if (onlineTab !== "ALL" && r.status !== onlineTab) return false;
+    if (shopF && r.shop !== shopF) return false;
+    if (qualF && r.qualStatus !== qualF) return false;
+    if (kw && !(r.id.includes(kw) || r.spu.toLowerCase().includes(kw) || r.title.toLowerCase().includes(kw))) return false;
+    return true;
+  });
+
+  document.getElementById("onlineTbody").innerHTML = rows.map(r => {
+    const idx = ONLINE_DATA.indexOf(r);
+    const stDot = r.status === "ONLINE" ? "ok" : r.status === "AUDITING" ? "run" : "err";
+    const qm = QUAL_STATUS_META[r.qualStatus] || {text:"—",cls:"tag-gray"};
+    const qualBtnLabel = r.qualStatus === "NEED_SUBMIT" ? ro?"查看资质":"上传资质" : "合规资质";
+    return `
+      <tr>
+        <td><input type="checkbox" class="on-chk" value="${r.id}" /></td>
+        <td style="min-width:240px;max-width:340px;">
+          <div style="font-weight:500;color:var(--text);">${esc(r.title)}</div>
+          <div class="f-help num">ItemID: ${r.id} ｜ SPU: ${r.spu}</div>
+        </td>
+        <td style="white-space:nowrap;">
+          <div><strong>${r.shop}</strong></div>
+          <span class="tag ${r.mode.includes('半') ? 'tag-cyan' : 'tag-blue'}" style="height:18px;font-size:11px;">${r.mode}</span>
+        </td>
+        <td><span class="dot ${stDot}">${r.statusText}</span></td>
+        <td style="white-space:nowrap;">
+${r.status==="ONLINE"?`<div class="ae-stat"><span>已上架　${r.onlineNum}</span><span>未上架　${r.offlineNum}</span><button class="btn-link" onclick="openCountryDrawer(${idx})">查看详情</button></div>`:"—"}
+
+        </td>
+        <td style="white-space:nowrap;">
+          <span class="tag ${qm.cls}">${qm.text}</span>
+          <div class="todoNote">${todo(r,idx)}</div>
+        </td>
+        <td>
+${!ro && r.status==="ONLINE"?`<button class="btn-link" onclick="editMarkets(${idx})">修改售卖范围</button>`:""}
+          <button class="btn-link" style="${r.qualStatus === 'NEED_SUBMIT' ? 'font-weight:600;' : ''}" onclick="openComplianceDrawer(${idx})">${qualBtnLabel}</button>
+          ${ro?"":`<button class="btn-link" onclick="setAddMode('edit',${idx});switchProtoPage('proto-add')">编辑</button>`}
+        </td>
+      </tr>
+    `;
+  }).join("") || `<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--text-muted);">暂无符合条件的在线商品</td></tr>`;
+}
+
+function mockBatchRefresh(){
+ const list=[...document.querySelectorAll('.on-chk:checked')].map(c=>ONLINE_DATA.find(r=>r.id===c.value));
+ if(!list.length)return showToast('请先勾选商品','warn');
+ const groups={};for(const r of list){groups[r.shop]=(groups[r.shop]||0)+1}
+ openModal('刷新合规状态 · 模拟回执','<p>已按店铺分别查询 '+list.length+' 件商品。商品资质逐件核对，说明书和绑定分别分批查询。</p>'+Object.entries(groups).map(([k,n])=>'<p><b>'+k+'</b>　'+n+' 件，各 '+Math.ceil(n/20)+' 批</p>').join('')+list.map(r=>'<div class="alert alert-ok">'+r.spu+' · '+QUAL_STATUS_META[r.qualStatus].text+' · 刷新成功</div>').join(''),'<button class="btn btn-primary" onclick="closeModal()">完成</button>')
+}
+
+// ===== 抽屉 A：国别状态 & 修改可售国家 (F5) =====
+
+let openVersion,activeTab=0,expandedSet,selectedRemoval;
+function openCountryDrawer(idx,tab=0){
+ activeOnlineIdx=idx;
+ const r=ONLINE_DATA[idx];openVersion=r.saled.slice().sort().join();
+ if(r.status!=='ONLINE')return openDrawer('上架国家/地区详情','<div class="alert alert-warn">当前商品'+r.statusText+'，仅已上架商品支持查看国别详情和修改售卖范围。</div>','<button class="btn" onclick="closeDrawer()">关闭</button>');
+ activeTab=tab;
+ openDrawer('上架国家/地区详情 <button class="pin" onclick="openPinDrawer(\'F5\')">F5</button>',`<div class="f-help">${r.shop}　${r.id}　·　可选 ${optionsFor(r).length}　已设置 ${r.saled.length}　已上架 ${r.onlineNum}</div>
+ <div id="dcTabs" class="ae-tabs"></div>
+ <label class="ae-search slim"><input type="search" placeholder="请输入国家/地区搜索" id="detailSearch" oninput="drawDetail()"></label>
+ <div id="dcTabBody"></div>`, `<span id="picks" class="f-help" style="margin-right:auto"></span>${isReadonlyRole()?'':`<button class="btn" onclick="changeMarkets()">修改售卖国家/地区</button><button class="btn btn-primary" id="stopSale" disabled onclick="removeMarkets()">取消售卖</button>`}<button class="btn" onclick="closeDrawer()">关闭</button>`);
+ switchDcTab(tab)
+}
+function switchDcTab(n){
+ activeTab=n;expandedSet=new Set([0]);selectedRemoval=new Set();el('detailSearch').value='';
+ const r=ONLINE_DATA[activeOnlineIdx];
+ el('dcTabs').innerHTML=r.countryTabs.map((t,i)=>`<button class="${i===n?'chosen':''}" onclick="switchDcTab(${i})">${t.label} ${t.items.length}</button>`).join('');
+ drawDetail()
+}
+function drawDetail(){
+ const r=ONLINE_DATA[activeOnlineIdx],word=el('detailSearch').value.trim().toLowerCase(),ro=isReadonlyRole();
+ const list=r.countryTabs[activeTab].items.filter(c=>c.name.includes(word)||c.code.toLowerCase().includes(word)),host=el('dcTabBody');
+ if(el('stopSale'))el('stopSale').hidden=activeTab!==0;
+ host.innerHTML='';
+ if(activeTab===0){
+  const groups=mockAreas.map(([,codes])=>list.filter(c=>codes.split(' ').includes(c.code)));
+  const locked=c=>ro||c.required||r.inPromo;
+  host.innerHTML=`${r.inPromo?'<div class="alert alert-warn">活动期间只允许新增国家，暂不可取消售卖。</div>':''}<div class="ae-head">国家/地区</div>`+groups.map((cs,i)=>{
+   if(!cs.length)return '';
+   const open=word||expandedSet.has(i),ok=cs.filter(c=>!locked(c));
+   return `<div class="ae-row ae-group"><button class="ae-expand" data-open="${i}">${open?'⌄':'›'}</button>${ro?'':`<input type="checkbox" aria-label="选择本区域" data-region="${i}" ${ok.length?'':'disabled'}>`}<button data-open="${i}">${esc(mockAreas[i][0])}　${cs.length}</button></div>`+(open?cs.map(c=>`<label class="ae-row ae-child">${ro?'':`<input type="checkbox" data-remove-country="${c.code}" ${locked(c)?'disabled':''} ${selectedRemoval.has(c.code)?'checked':''}>`}${esc(c.name)} ${c.required?' <small>必选</small>':''}</label>`).join(''):'')
+  }).join('');
+  host.querySelectorAll('[data-region]').forEach(b=>{const avail=groups[+b.dataset.region].filter(c=>!locked(c)),count=avail.filter(c=>selectedRemoval.has(c.code)).length;b.indeterminate=count>0&&count<avail.length;b.checked=count>0&&count===avail.length});
+  host.onclick=e=>{if(e.target.dataset.open!==undefined){const k=+e.target.dataset.open;expandedSet.has(k)?expandedSet.delete(k):expandedSet.add(k);drawDetail()}};
+  host.onchange=e=>{const b=e.target;const entries=b.dataset.region!==undefined?groups[+b.dataset.region]:list.filter(c=>c.code===b.dataset.removeCountry);for(const c of entries)if(!locked(c))b.checked?selectedRemoval.add(c.code):selectedRemoval.delete(c.code);drawDetail()}
+ }else{
+  host.onclick=host.onchange=null;
+  host.innerHTML=`<table class="ae-reasons"><thead><tr><th>国家/地区</th><th>未上架原因</th><th>操作</th></tr></thead><tbody>${list.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.why)}</td><td><button class="btn-link" onclick="resolveArea('${c.code}')">${ro?'查看详情':'去处理'}</button></td></tr>`).join('')}</tbody></table>`
+ }
+ if(!list.length)host.innerHTML+='<p class="ae-empty">暂无匹配的国家或地区</p>';
+ if(el('stopSale'))el('stopSale').disabled=!selectedRemoval.size;
+ el('picks').textContent=selectedRemoval.size?'已选 '+selectedRemoval.size+' 个国家/地区':''
+}
+function resolveArea(code){
+ const idx=activeOnlineIdx,r=ONLINE_DATA[idx],c=r.countryTabs[activeTab].items.find(x=>x.code===code);
+ if(activeTab===1)return openComplianceDrawer(idx,0,code);
+ if(activeTab===2&&!isReadonlyRole())return changeMarkets(code);
+ openModal('查看处理信息',`<p>${esc(r.shop)}　${r.id}　${esc(c.name)}（${code}）</p><div class="alert alert-warn">${esc(c.why)}</div>${activeTab===2?'当前账号仅可查看。':'请在速卖通卖家工作台按商品 ID 核对平台通知及处理入口。原型未连接店铺。'}`,'<button class="btn" onclick="closeModal()">返回详情</button>')
+}
+
+let dc=null;
+function changeMarkets(code='',direct=false){
+ const idx=activeOnlineIdx,r=ONLINE_DATA[idx];if(isReadonlyRole()||r.status!=='ONLINE')return;
+ const groups=countryGroups(mockCountryResponse(r.shop,r.cat||'200000367',r.id)),all=groups.flatMap(g=>g.items),before=new Set(r.saled);
+ for(const c of all){c.checked=before.has(c.code);c.lock=r.inPromo&&c.checked}
+ const invalid=r.saled.filter(k=>!all.some(c=>c.code===k&&!c.disabled));
+ for(const g of groups)g.items.sort((a,b)=>Number(dcLocked(a))-Number(dcLocked(b)));
+ const pendingEdit={idx,groups,all,before,direct,back:activeTab,invalid,at:0,filter:'all',word:'',promo:r.inPromo};
+ if(code){pendingEdit.at=groups.findIndex(g=>g.items.some(c=>c.code===code));pendingEdit.word=code.toLowerCase()}
+ openDrawer(`修改售卖国家/地区`,`
+ <div class="market-info"><span>${esc(r.shop)}　·　商品 ID ${r.id}</span><span id="dcCount"></span></div>
+ ${r.inPromo?'<div class="market-tip"><b>i</b>活动期间仅可新增国家。已设置的国家已锁定，本次新增可撤销。</div>':''}
+ ${invalid.length?`<div class="alert alert-warn">原范围中 ${invalid.map(esc).join('、')} 已不可选，请刷新平台数据后重试。</div>`:''}
+ <div class="market-filter"><label class="ae-search"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6"/><path d="M13 13L18 18"/></svg><input id="dcCountrySearch" type="search" placeholder="搜索国家/地区或编码" aria-label="搜索国家或编码" value="${esc(code)}"></label><div id="dcFilters"></div></div>
+ <div id="dcPanel"><div class="market-caption"><div>区域 <small>已选 / 可选</small></div><div><span id="dcRegion"></span><button class="btn-link" id="dcRegionAction"></button></div></div>
+ <div class="market-grid"><div id="dcAreas"></div><div id="dcNations"></div></div></div>
+ <div class="market-tools"><span id="dcMatches"></span><button class="btn-link" id="dcBulk"></button></div>`,
+ `<div class="market-changes" id="delta" aria-live="polite"></div><button class="btn-link" id="dcUndo" onclick="resetMarkets()">重置</button><div class="market-buttons"><button class="btn" onclick="closeDrawer()">取消</button><button class="btn btn-primary" id="dcSave" onclick="reviewMarkets()">核对并保存</button></div>`);
+ dc=pendingEdit;el('drawerMask').classList.add('market-open');
+ el('dcCountrySearch').oninput=e=>{dc.word=e.target.value.trim().toLowerCase();dc.at=-1;drawMarkets(true)};
+ el('dcFilters').onclick=e=>{if(e.target.dataset.filter)filterMarkets(e.target.dataset.filter)};
+ el('dcAreas').onclick=e=>{const b=e.target.closest('button');if(b){dc.at=+b.dataset.area;drawMarkets(true)}};
+ el('dcAreas').onchange=e=>applyCountries(dc.visible[+e.target.dataset.group],e.target.checked);
+ el('dcNations').onchange=e=>{const c=dc.all.find(c=>c.code===e.target.dataset.nation);if(c)applyCountries([c],e.target.checked)};
+ el('dcNations').onclick=e=>{if(e.target.dataset.reset){el('dcCountrySearch').value='';dc.word='';filterMarkets('all')}};
+ drawMarkets(true);el('dcCountrySearch').focus({preventScroll:true})
+}
+function dcLocked(c){return c.lock||c.disabled||c.required}
+function dcChanged(c){return c.checked!==dc.before.has(c.code)}
+function filterMarkets(f){dc.filter=f;dc.at=-1;drawMarkets(true)}
+function resetMarkets(){
+ for(const c of dc.all)c.checked=dc.before.has(c.code);
+ el('dcCountrySearch').value='';dc.word='';filterMarkets('all')
+}
+function applyCountries(list,set){
+ for(const c of list)if(!dcLocked(c))c.checked=set;
+ drawMarkets()
+}
+function drawMarkets(reset=false){
+ const {groups,all,filter,word}=dc;
+ const added=all.filter(c=>dcChanged(c)&&c.checked),removed=all.filter(c=>dcChanged(c)&&!c.checked);
+ dc.changed=added.length+removed.length;dc.added=added;dc.removed=removed;
+ draftOnlineCountries=all.filter(c=>c.checked).map(c=>c.code);
+ const ok=all.filter(c=>!c.disabled),n=draftOnlineCountries.length;
+ el('dcCount').innerHTML=`已选 <b>${n}</b> / ${ok.length}`;
+ const opts=[['all','全部',all.length],['added','已选',n],['available','可新增',ok.length-n],['blocked','不可售',all.length-ok.length],['diff','本次变更',dc.changed]];
+ el('dcFilters').innerHTML=opts.map(([k,name,count])=>`<button data-filter="${k}" aria-pressed="${filter===k}">${name} ${count}</button>`).join('');
+ const visible=dc.visible=groups.map(g=>g.items.filter(c=>(!word||c.name.toLowerCase().includes(word)||c.code.toLowerCase().includes(word))&&({all:true,added:c.checked,available:!c.checked&&!c.disabled,blocked:c.disabled,diff:dcChanged(c)})[filter]));
+ if(!visible[dc.at]?.length){dc.at=visible.findIndex(v=>v.length);reset=true}
+ const matches=visible.flat(),list=visible[dc.at]||[],filtered=word||filter!=='all';
+ el('dcAreas').innerHTML=groups.map((g,i)=>{
+  if(!visible[i].length)return '';
+  const able=visible[i].filter(c=>!c.disabled),on=able.filter(c=>c.checked),can=able.filter(c=>!dcLocked(c)),full=can.length&&can.every(c=>c.checked);
+  return `<div class="market-area ${dc.at===i?'here':''}"><input type="checkbox" data-group="${i}" aria-label="${filtered?'选择匹配项':'选择区域'} ${esc(g.continent)}" ${full||!can.length&&on.length?'checked':''} ${can.length?'':'disabled'}><button data-area="${i}">${esc(g.continent)}<span>${g.items.filter(c=>c.checked).length}/${g.items.filter(c=>!c.disabled).length}</span></button></div>`
+ }).join('')||'<div class="ae-empty">无匹配区域</div>';
+ el('dcAreas').querySelectorAll('input').forEach(b=>{const li=visible[+b.dataset.group].filter(c=>!c.disabled);b.indeterminate=li.some(c=>c.checked)&&li.some(c=>!c.checked)});
+ el('dcRegion').textContent=list.length?groups[dc.at].continent+' · '+list.length:'国家/地区';
+ const host=el('dcNations'),top=host.scrollTop;
+ host.innerHTML=list.map(c=>{
+  const state=c.disabled?c.reason:c.required?'必选':c.lock?'活动锁定':dcChanged(c)?c.checked?'新增':'移除':'';
+  return `<label class="market-place ${c.disabled?'off':''} ${dcChanged(c)?'changed':''}"><input type="checkbox" data-nation="${esc(c.code)}" ${c.checked?'checked':''} ${dcLocked(c)?'disabled':''}><span>${esc(c.name)} <small>${esc(c.code)}</small></span>${state?`<em class="${dcChanged(c)?c.checked?'plus':'minus':''}">${esc(state)}</em>`:''}</label>`
+ }).join('')||`<div class="ae-empty">${word?'没有匹配的国家或地区':filter==='diff'?'暂无变更':'没有符合条件的国家或地区'}<br><button class="btn-link" data-reset="1">查看全部</button></div>`;
+ host.scrollTop=reset?0:top;
+ const region=list.filter(c=>!dcLocked(c)),on=region.every(c=>c.checked);
+ const b=el('dcRegionAction');b.hidden=!region.length;
+ b.textContent=(on?'取消':'全选')+(filtered?'本区匹配项':'本区可选项');b.onclick=()=>applyCountries(region,!on);
+ const pool=matches.filter(c=>!dcLocked(c)&&!c.checked),bulk=el('dcBulk');
+ bulk.hidden=!pool.length;bulk.textContent=filtered?'全选所有区域匹配项（'+pool.length+'）':'全选所有区域可用国（+'+pool.length+'）';bulk.onclick=()=>applyCountries(pool,true);
+ el('dcMatches').textContent=filtered?'已匹配 '+matches.length+' 项，批量操作仅影响匹配项':'必选 '+all.filter(c=>c.required).length+'　不可售 '+(all.length-ok.length);
+ el('delta').innerHTML=dc.changed?`<button class="btn-link" onclick="el('dcCountrySearch').value='';dc.word='';filterMarkets('diff')">新增 ${added.length}　移除 ${removed.length}　查看变更</button>`:'暂无变更';
+ el('dcUndo').hidden=!dc.changed;el('dcSave').disabled=!dc.changed||!n||dc.invalid.length>0;
+}
+function reviewMarkets(){
+ if(!dc?.changed||el('dcSave').disabled)return;
+ const r=ONLINE_DATA[dc.idx];
+ const line=(title,arr)=>arr.length?`<section class="review-group"><b>${title} ${arr.length}</b><div>${arr.map(c=>`<span>${esc(c.name)} (${c.code})</span>`).join('')}</div></section>`:'';
+ openModal('核对售卖范围',`<div class="market-info">${r.shop}　·　商品 ID ${r.id}</div><p>${draftOnlineCountries.length===r.saled.length?"售卖范围有调整，国家/地区总数仍为 "+r.saled.length+"。":"保存后，计划售卖国家/地区将从 "+r.saled.length+" 个变为 "+draftOnlineCountries.length+" 个。"}</p>${line('新增',dc.added)}${line('移除',dc.removed)}`,`<button class="btn" onclick="closeModal()">继续修改</button><button class="btn btn-primary" id="confirmMarkets" onclick="closeModal();saveCountryDrawer(true)">确认保存</button>`)
+}
+function exitMarkets(){
+ const {idx,direct,back}=dc;dc=null;el('drawerMask').classList.remove('market-open');
+ if(direct)closeDrawer();else openCountryDrawer(idx,back)
+}
+function editMarkets(idx){
+ const r=ONLINE_DATA[idx];if(r.status!=='ONLINE'||isReadonlyRole())return openCountryDrawer(idx);
+ activeOnlineIdx=idx;openVersion=r.saled.slice().sort().join();activeTab=0;changeMarkets('',true)
+}
+
+function removeMarkets(){
+ const r=ONLINE_DATA[activeOnlineIdx];if(r.inPromo||!selectedRemoval.size)return;
+ draftOnlineCountries=r.saled.filter(x=>!selectedRemoval.has(x));
+ saveCountryDrawer()
+}
+function saveCountryDrawer(confirmed=false){
+ const r=ONLINE_DATA[activeOnlineIdx];if(isReadonlyRole()||r.status!=='ONLINE')return;
+ if(openVersion!==r.saled.slice().sort().join()){openCountryDrawer(activeOnlineIdx);return showToast('已设置国家发生变化，请重新确认','warn')}
+ const adds=draftOnlineCountries.filter(k=>!r.saled.includes(k)),drops=r.saled.filter(k=>!draftOnlineCountries.includes(k)),valid=optionsFor(r);
+ if(!draftOnlineCountries.length||valid.some(c=>c.required&&!draftOnlineCountries.includes(c.code))||draftOnlineCountries.some(k=>!valid.some(c=>c.code===k))||r.inPromo&&drops.length)return showToast('请核对必选国、可选范围与活动限制','err');
+ if(!confirmed&&!confirm('本次调整售卖范围\n新增　'+(adds.map(countryName).join('、')||'—')+'\n移除　'+(drops.map(countryName).join('、')||'—')+'\n确认按完整范围保存？'))return;
+ r.saled=[...draftOnlineCountries];setTabs(r);renderOnlineTable();
+ if(paMode==='edit'&&editIdx===activeOnlineIdx)setAddMode('edit',editIdx);
+ if(dc)exitMarkets();else openCountryDrawer(activeOnlineIdx);showToast('已模拟保存并回查售卖范围','ok')
+}
+
+// ===== 抽屉 B：合规资质管理 3 Tab (F6–F8) =====
+let staged={};
+function openComplianceDrawer(idx,pane=0,code="") {
+  staged={};
+  activeOnlineIdx = idx;
+  const item = ONLINE_DATA[idx];
+  const ro = isReadonlyRole();
+  const isPending = item.renderStatus === "pending";
+
+  let body = "";
+  if (isPending) {
+    body = `
+      <div class="alert alert-warn" style="margin-top:0;">
+        <strong>平台算法识别中（<code>render.status = "pending"</code>）：</strong><br/>
+        当前返回的资质列表不是最终要求，系统已禁用提交按钮。请 30 秒后点击下方「刷新资质要求」，待变为 <code>finish</code> 后再提交。
+      </div>
+      <button class="btn btn-primary" onclick="mockFinishPending(${idx})">模拟 30 秒后刷新（切换为 finish）</button>
+    `;
+  } else {
+    const mStatusMap = { "-1":"未提交", "0":"待审核", "1":"审核通过", "2":"审核拒绝" };
+    const mTagMap = { "-1":"tag-gray", "0":"tag-blue", "1":"tag-green", "2":"tag-red" };
+    body = `
+
+      <div class="tabs" id="compTabs" style="padding:0;margin-bottom:12px;">
+        <button class="tab active" onclick="switchCompPane('cp-qual', this)">商品资质 <span class="pin" onclick="event.stopPropagation();openPinDrawer('F6')">F6</span></button>
+        <button class="tab" onclick="switchCompPane('cp-manual', this)">商品说明书 <span class="pin" onclick="event.stopPropagation();openPinDrawer('F7')">F7</span></button>
+        <button class="tab" onclick="switchCompPane('cp-gpsr', this)">欧代 &amp; 制造商 <span class="pin" onclick="event.stopPropagation();openPinDrawer('F8')">F8</span></button>
+      </div>
+
+      <!-- Tab 1 商品资质 -->
+<div id="cp-qual" class="comp-pane"><div class="ae-caution"><b>!</b>请提交计划售卖国家/地区要求的商品资质，否则商品可能无法在当地展示。</div>
+<div id="qualRegions"></div></div>
+
+      <!-- Tab 2 说明书 -->
+      <div id="cp-manual" class="comp-pane" style="display:none;">
+        <div style="border:1px solid var(--border-light);border-radius:6px;padding:12px;">
+          <div style="margin-bottom:8px;">
+            当前审核状态：<span class="tag ${mTagMap[String(item.manual.status)]}">${mStatusMap[String(item.manual.status)]} (status=${item.manual.status})</span>
+          </div>
+          ${item.manual.reason ? `<div class="alert alert-danger" style="margin:6px 0 10px;">驳回原因：${esc(item.manual.reason)}</div>` : ''}
+          <div class="f-help" style="margin-bottom:10px;">当前说明书 URL：<code>${item.manual.url || '暂无'}</code></div>
+          ${!ro ? `<div class="f-row">
+            <button class="btn btn-primary btn-sm" onclick="mockUploadManual(${idx})">模拟上传并提交 PDF</button>
+${item.manual.status!==-1?`<button class="btn btn-danger-ghost btn-sm" onclick="mockDeleteManual(${idx})">删除说明书</button>`:""}
+          </div>` : ''}
+        </div>
+      </div>
+
+      <!-- Tab 3 欧代 & 制造商 -->
+      <div id="cp-gpsr" class="comp-pane" style="display:none;">
+        <div style="border:1px solid var(--border-light);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:12px;">
+          <div class="f-item">
+            <label class="f-label">欧盟责任人（<code>msr_eu_id</code>，<code>-2</code> 表示已解绑）</label>
+            <select id="gpsrMsrSel" ${ro?'disabled':''}>
+              <option value="536" ${item.gpsr.msrEuId==='536'?'selected':''}>APEX CE SPECIALISTS GMBH (ID: 536)</option>
+              <option value="-2" ${item.gpsr.msrEuId==='-2'?'selected':''}>解绑欧盟责任人</option>
+              ${item.gpsr.msrEuId==='' ? '<option value="" selected>未绑定</option>':''}
+            </select>
+          </div>
+          <div class="f-item">
+            <label class="f-label">制造商（<code>manufacturer_id</code>，来自既有 <code>merchant.manufacture.list</code>）</label>
+            <select id="gpsrMfgSel" ${ro?'disabled':''}>
+              <option value="259254944" ${item.gpsr.manufacturerId==='259254944'?'selected':''}>Shenzhen Rongbo Jiachuang Tech Co., Ltd. (ID: 259254944)</option>
+              <option value="" ${item.gpsr.manufacturerId===''?'selected':''}>未绑定 / 解绑制造商</option>
+            </select>
+          </div>
+          <div class="f-help">提交调用 <code>aliexpress.product.bind.brandmanufacturer</code>，支持单独绑定或解绑其一。</div>${!ro?`<button class="btn btn-primary" onclick="saveGpsr(${idx})">保存绑定变更</button>`:""}
+        </div>
+      </div>
+    `;
+  }
+
+  const foot = `
+    <button class="btn" onclick="closeDrawer()">关闭</button>
+${!ro&&!isPending?`<button class="btn btn-primary" id="saveFiles" onclick="saveQual(${idx})">提交资质</button>`:""}
+  `;
+  openDrawer(`上传资质 <small style="color:#86909c;font-weight:400">${item.shop}　${item.id}</small>`, body, foot);
+ if(!isPending){renderFiles(({ES:1,UK:2,KR:3})[code]||0);if(pane)switchCompPane(["cp-qual","cp-manual","cp-gpsr"][pane],document.querySelectorAll("#compTabs .tab")[pane])}
+}
+
+function switchCompPane(id, btn) {
+  document.querySelectorAll(".comp-pane").forEach(p => p.style.display = "none");
+  document.getElementById(id).style.display = "block";
+  document.querySelectorAll("#compTabs .tab").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+if(el('saveFiles'))el('saveFiles').hidden=id!=='cp-qual'||!materials(ONLINE_DATA[activeOnlineIdx]).length;
+}
+function mockFinishPending(idx) {
+  ONLINE_DATA[idx].renderStatus = "finish";
+  ONLINE_DATA[idx].qualStatus = "NEED_SUBMIT";
+  ONLINE_DATA[idx].needBind=true; ONLINE_DATA[idx].needManual=true;
+  showToast("已重新调用 Qualification.render：状态已更新为 finish，现可提交资质", "ok");
+  renderOnlineTable();
+  openComplianceDrawer(idx);
+}
+function mockUploadManual(idx) {
+  ONLINE_DATA[idx].manual = { status: 0, url: "https://ae-pic-a1.aliexpress-media.com/kf/S_new_manual_v2.pdf", reason: "" };
+  renderOnlineTable();showToast("模拟说明书已提交，商品资质状态不变", "ok");
+  openComplianceDrawer(idx);
+  switchCompPane("cp-manual", document.querySelectorAll("#compTabs .tab")[1]);
+}
+function mockDeleteManual(idx) {
+ if(!confirm("确认删除这件商品的说明书？"))return;
+  ONLINE_DATA[idx].manual = { status: -1, url: "", reason: "" };
+renderOnlineTable();showToast("模拟说明书已删除","warn");
+  openComplianceDrawer(idx);
+  switchCompPane("cp-manual", document.querySelectorAll("#compTabs .tab")[1]);
+}
+
+const regionLabels=['全部资质','欧盟','英国','韩国','全球'];
+let regionView=0;
+function materials(r){
+ if(!r.files){
+  const rich=r===ONLINE_DATA[0],needs=r.qualStatus==='NEED_SUBMIT',none=r.qualStatus==='NOT_REQUIRED',base=needs?-1:r.qualStatus==='AUDITING'?0:1;
+  r.files=none?[]:[
+  ...(rich?[
+   [1,'REACH_demo','实物检测_REACH检测报告','请提供相应的检测报告，支持 PDF 或图片。',-1],
+   [1,'Package_Label_Photo_EU','外包装/标签实拍图–欧盟','请上传商品外包装实拍图，清晰展示生产企业和产品信息。图片不超过 3 MB。',-1],
+   [2,'Package_Label_Photo_UK','外包装/标签实拍图–英国','请上传商品包装与标签的清晰实拍图。',-1],
+   [3,'KR_Cosmetic_Test_Report','韩国检测报告','请按平台采集要求上传对应检测材料。',-1]
+  ]:[]),
+  [4,'RoHS_testing_report','实物检测_RoHS检测报告','请提供实验室出具的检测报告。',needs?2:base],
+  [4,'EU_CE_DoC','CE 符合性声明','已提交的材料按原资质标识保留。',1],
+  [4,'seller_self-declaration','卖家自我承诺声明','本组满足一项即可。',base,'one'],
+  [4,'FDA_product_listing','FDA 备案证明','本组满足一项即可。',-1,'one']
+  ].map(([area,key,label,tips,status,group])=>({area,key,label,tips,status,group}));
+ }
+ return r.files
+}
+function renderFiles(n){
+ regionView=n;const r=ONLINE_DATA[activeOnlineIdx],ro=isReadonlyRole(),files=materials(r);
+ const regions=regionLabels.map((name,i)=>i===0||files.some(f=>f.area===i)?`<button class="tab ${n===i?'active':''}" onclick="renderFiles(${i})">${name}</button>`:'').join('');
+ el('qualRegions').innerHTML=`<div class="tabs">${regions}</div>`+regionLabels.map((name,i)=>{
+ if(i===0||n&&n!==i)return '';
+ const list=files.filter(f=>f.area===i);if(!list.length)return '';
+ return `<section class="ae-q-section"><h4>${name}</h4><p class="f-help">${i===4?'以下为通用及组合材料示例。组合项至少满足一项，已经通过的材料无需重复提交。':'请按该市场的材料要求提交。查看审核结果和驳回原因后，可单独替换对应文件。'} <button class="btn-link" onclick="showHelp(${i})">详细说明 &gt;&gt;</button></p><div class="ae-files">`+list.map(f=>{
+ const j=files.indexOf(f),tmp=staged[f.key],state=tmp?(tmp.delete?'已标记删除':'待保存'):({'-1':'待提交','0':'审核中','1':'已通过','2':'审核拒绝'})[f.status];
+ return `${f.key==='seller_self-declaration'?'<div class="alert alert-info">组合资质 · 以下两项任选一项</div>':''}<div class="ae-file"><b>${esc(f.label)}</b>
+ ${!ro?`<label class="ae-upload"><input type="file" accept="${f.key.startsWith('Package_')?'.png,.jpg,.jpeg':'.png,.jpg,.jpeg,.pdf'}" onchange="selectDoc(this,${j})"><strong>＋</strong>${tmp&&!tmp.delete?'更换文件':f.status===-1?'上传本地文件':'替换文件'}</label>`:''}
+ <span class="tag ${tmp?'tag-blue':f.status===1?'tag-green':f.status===2?'tag-red':f.status===0?'tag-blue':'tag-warn'}">${state}</span> ${esc(tmp?.name||f.fileName||'')}
+ ${ro?'':tmp?`<button class="btn-link" onclick="stageDoc(${j},'reset')">撤销</button>`:`<button class="btn-link" onclick="stageDoc(${j},'demo')">使用示例文件</button>${f.status!==-1?`<button class="btn-link" onclick="stageDoc(${j},'delete')">删除</button>`:''}`}
+ <p>${f.status===2&&!tmp?'<span style="color:#cf1322">驳回原因　报告类型不符，请重新提交。</span><br>':''}${esc(f.tips)}</p></div>`
+ }).join('')+'</div></section>'
+ }).join('')+(files.length?'':'<p class="ae-empty">当前无必填商品资质</p>');
+ if(el('saveFiles')){el('saveFiles').hidden=ro||!files.length;el('saveFiles').disabled=!Object.keys(staged).length;el('saveFiles').textContent='提交资质'+(Object.keys(staged).length?'（'+Object.keys(staged).length+'）':'')}
+}
+function showHelp(i){
+ openModal(regionLabels[i]+' · 资料要求',materials(ONLINE_DATA[activeOnlineIdx]).filter(f=>f.area===i).map(f=>`<p><b>${esc(f.label)}</b><br>${esc(f.tips)}</p>`).join('')+'<p class="f-help">材料名称与文件限制为演示样例，正式环境以平台返回要求为准。</p>','<button class="btn" onclick="closeModal()">关闭</button>')
+}
+function selectDoc(inp,j){
+ const file=inp.files[0],f=materials(ONLINE_DATA[activeOnlineIdx])[j];if(!file)return;
+ if(!/\.(pdf|png|jpe?g)$/i.test(file.name)||(f.key.startsWith('Package_')&&(/\.pdf$/i.test(file.name)||file.size>3*1024*1024))){inp.value='';return showToast('请核对材料要求中的格式或大小限制','err')}
+ stageDoc(j,'local',file.name)
+}
+function stageDoc(j,action,name){
+ if(isReadonlyRole())return;
+ const f=materials(ONLINE_DATA[activeOnlineIdx])[j];
+ if(action==='reset')delete staged[f.key];else staged[f.key]=action==='delete'?{delete:true}:{name:name||'示例材料.'+(f.key.startsWith('Package_')?'jpg':'pdf')};
+ renderFiles(regionView)
+}
+function saveQual(idx){
+ const r=ONLINE_DATA[idx];if(isReadonlyRole()||r.renderStatus!=='finish'||!Object.keys(staged).length)return;
+ if(Object.values(staged).some(t=>t.delete)&&!confirm('确认删除标记的资质材料并保存本次修改？'))return;
+ const files=materials(r);
+ for(const f of files){const t=staged[f.key];if(!t)continue;f.status=t.delete?-1:0;f.fileName=t.name||''}
+ const group=files.filter(f=>f.group),states=files.filter(f=>!f.group).map(f=>f.status);
+ if(group.length)states.push(group.some(f=>f.status===1)?1:group.some(f=>f.status===0)?0:-1);
+ r.qualStatus=states.some(x=>x===-1||x===2)?'NEED_SUBMIT':states.includes(0)?'AUDITING':'APPROVED';
+ staged={};setTabs(r);renderOnlineTable();renderFiles(regionView);showToast('已模拟提交变更项，其他资料保持不变','ok')
+}
+
+function saveGpsr(idx){
+ if(isReadonlyRole())return;
+ const r=ONLINE_DATA[idx],msrEuId=el('gpsrMsrSel').value,manufacturerId=el('gpsrMfgSel').value;
+ if(msrEuId===r.gpsr.msrEuId&&manufacturerId===r.gpsr.manufacturerId)return showToast('尚未修改绑定','warn');
+ if(((msrEuId==='-2'&&r.gpsr.msrEuId!=='-2')||(!manufacturerId&&r.gpsr.manufacturerId))&&!confirm('确认解除所选绑定？'))return;
+ r.gpsr={msrEuId,manufacturerId};renderOnlineTable();closeDrawer();showToast('已模拟保存绑定，商品资质与说明书状态不变','ok')
+}
+
+// 初始化
+applyAdd(stateAdd());
+renderOnlineTable();
+function updateToc(){document.querySelectorAll('.toc-link').forEach(x=>x.classList.toggle('active',x.hash===(location.hash||'#s1')))}window.addEventListener('hashchange',updateToc);updateToc();
+function demoMarkets(){
+ el('chkReadonlyRole').checked=false;resetOnlineFilters();setOnlineTab('ALL',el('onlineTabs').querySelector('.tab'));jumpToProto('proto-online');editMarkets(0)
+}
+if(location.hash==='#edit-country')demoMarkets();
+</script>
+</body>
+</html>
+
+
