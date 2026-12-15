@@ -1,0 +1,104 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>速卖通资质与本体标签 · 产品需求说明</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f2f5f9;color:#24354b;font:15px/1.8 'Microsoft YaHei UI','Microsoft YaHei',sans-serif}header{background:#2867a8;color:white;height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 5vw}a{color:#1264b8;text-decoration:none}header a{background:white;padding:4px 15px;border-radius:4px;font-size:14px}main{display:grid;grid-template-columns:208px minmax(0,1fr);max-width:1360px;margin:22px auto;gap:22px;padding:0 20px}nav{position:sticky;top:20px;align-self:start;font-size:14px}nav a{display:block;padding:9px 14px;color:#536378;border-left:2px solid #d6e0eb}nav a:hover,nav a.on{background:#e5effd;color:#1663b5;border-color:#3384e7}article{padding:32px 4.2%;background:white;border:1px solid #e1e8f1;border-radius:6px;min-width:0}h1{margin:5px 0 12px;font-size:29px}h2{font-size:21px;border-top:1px solid #dce6f0;padding-top:28px;margin:36px 0 12px;scroll-margin:12px}h3{font-size:16px}p{margin:8px 0}small{color:#627d9e}table{width:100%;border-collapse:collapse;text-align:left;font-size:14px;margin:14px 0 20px}th,td{border:1px solid #dce5ef;padding:10px 13px;vertical-align:top}th{background:#eef5ff;font-weight:600}td:first-child{width:20%;font-weight:500}code{font-size:13px;background:#f2f5f9;color:#235690;padding:2px 4px;overflow-wrap:anywhere}aside{background:#eef6ff;padding:13px 18px;color:#254e7b;border-left:3px solid #4795e9;margin:16px 0}.warn{background:#fff8eb;color:#78521a;border-color:#e6a538}svg{display:block;width:100%;min-width:720px}.flow{overflow:auto;margin:16px 0}ol,ul{padding-left:23px}li{margin:7px 0}strong{color:#183655}@media(max-width:840px){main{display:block;margin:9px auto;padding:0 8px}nav{display:none}article{padding:15px}th,td{padding:6px;font-size:13px}h1{font-size:22px}header{font-size:13px}}@media print{header,nav{display:none}main,article{display:block;padding:0;margin:0;border:none}body{background:white}tr,aside,.flow{break-inside:avoid}h2,h3{break-after:avoid}svg{min-width:0}}</style>
+<header>产品开发系统　/　需求评审<a href="index.html" target="_blank">打开交互原型 ↗</a></header><main><nav></nav><article>
+<small>AliExpress　·　评审稿 V2.5　·　2026-12-15</small><h1 id="overview">速卖通 GPSR 资质标签与本体制造商标签</h1>
+<p>运营每周筛选质检不合格的 SKU 后，需要在产品系统绑定模板，再请研发修改代码中的名单。出现漏贴时，当前标签图片也无法说明发货当天的情况。</p>
+<aside><strong>本期目标</strong>　运营在一处提交 SKU 和适用范围。开发专员按缺失字段补资料。质检人员按单号查看发货当时的规则、标签文件和推仓记录。</aside>
+<p>保留「资质管理」「资质信息管理」两个菜单。保留现有多平台列表、模板编辑器、资料导入和生成操作。仅速卖通增加贴标范围和排查功能。OMS 负责判断和留存记录，仓库的实际打印与贴标回传另行接入。</p>
+<div class="flow"><svg viewBox="0 0 940 252" role="img" aria-label="质检清单经运营确认，完成模板绑定和校验。缺资料回到专员，已就绪的文件供订单判断和下发，历史证据回到排查详情。">
+<defs><marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#7797b8"/></marker></defs>
+<g stroke="#7797b8" stroke-width="1.6" marker-end="url(#arr)" fill="none"><path d="M162 55H204"/><path d="M368 55H407"/><path d="M568 55H608"/><path d="M758 55H793"/><path d="M490 91V153"/><path d="M410 187H287V93"/><path d="M864 91V187H756"/><path d="M617 187H588V233H84V92"/></g>
+<g fill="#f1f7ff" stroke="#a7c7eb"><rect x="8" y="21" width="154" height="70" rx="6"/><rect x="206" y="21" width="162" height="70" rx="6"/><rect x="409" y="21" width="159" height="70" rx="6"/><rect x="610" y="21" width="148" height="70" rx="6"/><rect x="795" y="21" width="137" height="70" rx="6"/><rect x="411" y="155" width="157" height="64" rx="6" fill="#fff7e8" stroke="#ebc88d"/><rect x="617" y="155" width="137" height="64" rx="6" fill="#ebfaf5" stroke="#9bd7c5"/></g>
+<g font-size="15" text-anchor="middle" fill="#1e466e" font-weight="bold"><text x="85" y="48">本周质检异常</text><text x="287" y="48">确认 SKU 范围</text><text x="489" y="48">按模板生成标签</text><text x="684" y="48">按发货明细判断</text><text x="864" y="48">推仓前复核</text><text x="490" y="181" fill="#966218">专员补资料</text><text x="685" y="181" fill="#116c5c">记录执行结果</text></g>
+<g font-size="13" text-anchor="middle" fill="#526c86"><text x="85" y="72">运营筛选待维护项</text><text x="287" y="72">一次保存绑定与规则</text><text x="489" y="72">本体按配置检查资料</text><text x="684" y="72">区分标签类型</text><text x="864" y="72">应贴且就绪才带图</text><text x="490" y="203">按缺失项修正</text><text x="685" y="203">保留当时的证据</text><text x="524" y="127">本体缺项</text><text x="346" y="175">自动重验</text><text x="216" y="225">按单据回溯，核实后再调整范围</text></g></svg></div>
+<h2 id="F-001">1.1　模板与标签类型</h2>
+<p><a href="index.html">资质管理</a> 的标签类型列和筛选仅使用「资质标签」「本体标签」。GPSR 属于资质标签。平台单独展示，禁止根据平台名称扩展标签类型。既有模板按稳定标识迁移，不能根据名称里是否含“本体”判定。保留平台、店铺、站点、类目与 SKU 限制。原有“欧盟”展示值不能额外排除应贴的非欧盟仓。</p>
+<table><tr><th>业务场景</th><th>判定条件</th><th>使用文件</th></tr>
+<tr><td>小包欧洲</td><td>收货国属于欧盟，且发货商品命中现有 GPSR 模板的类目或 SKU。保持现有匹配优先级，不读取本体名单。</td><td>资质标签（GPSR）<br><code>qualificatePdfUrl</code></td></tr>
+<tr><td>JIT欧洲</td><td>半托管 JIT、全托管 JIT、半托管仓发转 JIT、全托管仓发转 JIT。订单目的国命中欧洲国家组，实际发货 SKU 选中「JIT欧洲」。转 JIT 后按当前订单类型判断一次。</td><td>本体制造商标签<br><code>skuBodyPdfUrl</code></td></tr>
+<tr><td>仓发接单</td><td>按实际目标仓编码判断。「仓发全部仓库」覆盖各仓，「仓发欧洲」仅覆盖原欧盟仓组。未选择仓发范围则跳过。</td><td>本体制造商标签<br><code>skuBodyPdfUrl</code></td></tr></table>
+<p>文件字段采用原需求中的命名，开发联调时核对实际报文。应贴的商品缺少文件需处理。已确定不适用的商品记录跳过原因。国家、仓库或 SKU 映射缺失且影响判断时，进入待核实，禁止默认不贴或默认全贴。</p>
+<h2 id="F-002">1.2　贴标规则与权限</h2>
+<p>在本体模板的「查看详情」或「贴标规则」进入同一份<a href="index.html#rules">匹配清单</a>。保留原有 SKU 搜索，增加贴标适用范围、本体标签状态筛选。贴标适用范围支持按任一已配置选项查找。默认只读，具备相应权限后展示维护按钮。</p>
+<table><tr><th>字段</th><th>定义与约束</th></tr>
+<tr><td>系统 SKU</td><td>对应实际发货 SKU。保留前导 0。模板与 SKU 的绑定关系唯一。一个 SKU 可以同时使用 GPSR 与本体模板。</td></tr>
+<tr><td>贴标适用范围</td><td>单列多选，同一 SKU 不拆行。按小包欧洲、JIT欧洲、仓发欧洲、仓发全部仓库的顺序显示命中项。</td></tr>
+<tr><td>小包欧洲</td><td>绿色，只读。按原 GPSR 类目或 SKU 匹配自动带出。只代表商品命中该模板，实际小包须按原收货国及店铺条件判定。只命中 GPSR 的商品仍由 GPSR 模板管理，不自动绑定本体。</td></tr>
+<tr><td>JIT欧洲</td><td>可独立勾选，允许与任意一个仓发范围组合。沿用四类 JIT 和原欧洲国家组。</td></tr>
+<tr><td>仓发欧洲 / 仓发全部仓库</td><td>二者互斥，手动切换时取消原选项，导入同时提供两项则报错。全部仓库已覆盖欧盟仓，不重复下发。筛选按选项名称精确匹配。</td></tr>
+<tr><td>停用与保留</td><td>已绑定的 SKU 取消所有本体范围后，确认停用本体贴标，保留绑定与历史。小包欧洲不受影响。新增绑定至少选择一个本体范围。</td></tr>
+<tr><td>本体标签规则冲突</td><td>仅速卖通本体标签校验仓发范围互斥及同一履约场景的多本体模板冲突。同一 SKU 同时匹配资质标签和本体标签时允许并存。资质标签不新增范围冲突校验，不要求选择仓发或 JIT。</td></tr></table>
+<p>运营维护范围，开发专员补产品资料，模板管理员维护模板和校验要求。质检人员按授权查阅历史凭证。服务端校验角色、数据范围和导出权限。保存操作人、时间、变更前后值及批次来源。</p>
+<h2 id="F-003">1.3　导入、预检与保存</h2>
+<aside><strong>所有平台保留原入口</strong>　资质管理 → 编辑 → 编辑资质模板 → 匹配类型选「系统 SKU」→ 导入。类目匹配继续使用原有类目选择。贴标规则里的批量导入只作为本体标签的快捷入口。</aside>
+<table><tr><th>标签类型</th><th>编辑资质模板里的导入</th><th>保存与冲突处理</th></tr>
+<tr><td>资质标签</td><td>包括速卖通 GPSR，以及其他平台的资质标签。沿用原始单列系统 SKU 文件和手动粘贴方式。</td><td>按现有规则维护绑定，不读取贴标范围，不校验仓发冲突，不弹出本体范围确认。</td></tr>
+<tr><td>本体标签</td><td>兼容单列系统 SKU。已有 SKU 保留范围，新增 SKU 在保存前选择范围。可选第二列「贴标适用范围」一次填完。</td><td>两个入口共用模板绑定、范围与校验逻辑。导入预览不写入，取消放弃本次变更。仓发欧洲与仓发全部仓库同时出现时提示冲突，错误行不得保存。</td></tr></table>
+<ol><li>两个入口均支持单列系统 SKU 或带第二列适用范围的文件。正式导入沿用 ERP 的 Excel 组件，两列为「系统 SKU」「贴标适用范围」。多个范围使用顿号分隔，例如「JIT欧洲、仓发全部仓库」。导出包含自动命中的小包欧洲，导入可省略此项。导入携带与现有 GPSR 不符的小包范围时提示核对，不改变 GPSR 绑定。空值或仅有小包欧洲不得清除本体范围。单行编辑和批量调整共用预检。</li>
+<li>读取有效范围内的所有行，跳过空行。SKU 按文本精确匹配，去除首尾空格。遇到 SPU、科学计数法、找不到编码、重复编码或不合法选项，显示行号、原因和原始值，禁止猜补前导 0。</li>
+<li>展示新增、扩大、缩小、调整、无变化和异常。未出现在本次清单的 SKU 保持原值。原范围变化必须核对后确认，取消时不写入。异常行可返回修改，或明确只提交有效变更。</li>
+<li>每个有效 SKU 的模板绑定和范围在同一事务内保存。重复提交同批次不重复绑定或出图。预检后若规则已被别人修改，提示重新预检。结果按行回传并允许导出失败项。</li>
+<li>新增本体绑定按后端配置检查资料并按需出图。仅变更适用范围时复用同版本有效文件。标签缺失不会导致已保存的范围消失。</li></ol>
+
+<h2 id="F-007">1.4　编辑匹配条件</h2>
+<p>保留各平台「编辑资质模板」中的导入入口。原列表可按模版名称、平台、店铺、站点、国家地区、一级至四级类目和 SKU 搜索。标签类型为新增筛选项。原添加、复制、删除、日志等权限和操作保持不变。</p>
+<p>编辑窗口保留模版名称、平台、店铺、站点、国家地区、匹配类型。系统 SKU 支持逗号分隔和上传文件，类目支持多选。本体模板在提交新增 SKU 时一并选择贴标适用范围。已有绑定保留原规则，移除前展示影响。绑定和贴标规则必须共用同一份 SKU 数据。</p>
+<h3>模板与贴标规则双向同步</h3>
+<aside>以模板 ID 和系统 SKU 唯一确定一条绑定及其本体范围。两处读取同一条记录。预检、取消、筛选和导出都不修改绑定。</aside>
+<table><tr><th>操作</th><th>另一处的结果</th></tr>
+<tr><td>编辑资质模板</td><td>手动输入或导入后先显示待核对的数量。点击「保存并查看贴标规则」确认新增、移除及范围。保存后打开当前模板的规则清单。未修改时可以直接查看。</td></tr>
+<tr><td>贴标规则</td><td>批量导入或从质检排查补录后，已提交 SKU 自动出现在「编辑资质模板」。点击「编辑资质模板」查看完整绑定清单，不能用筛选结果覆盖全部 SKU。</td></tr>
+<tr><td>重复导入或修改范围</td><td>同一模板的同一 SKU 始终只保留一条。仅改范围不增加绑定，重新单列导入不重置当前范围。未列入导入文件的 SKU 继续保留。</td></tr>
+<tr><td>移除或停用</td><td>两处移除前必须明确提示影响。确认后解除该模板的绑定及对应本体范围。仅停用本体范围仍保留 SKU。两种操作都不改其他模板、资质标签或历史单据。</td></tr>
+<tr><td>保存失败</td><td>提交后以服务端成功记录为准。单条绑定与范围必须一起成功或回滚。失败项保留原值并提示原因。</td></tr></table>
+<h2 id="F-008">1.5　编辑模板版式</h2>
+<p>「编辑模板」仍打开原有标签画布。保留缩放、宽高（毫米）、字段搜索、图片上传、横线、竖线、矩形、元素属性、清空和保存。编辑版式不自动改变适用范围或新增必填项。校验项由后端维护，不随画布字段的增减改变。</p>
+<p>速卖通沿用现有十二项资料。商品信息包括产品名称、产品型号、电压、FCC ID。制造商信息包括产品制造商、制造商地址、制造商电话、制造商邮箱。欧盟责任人信息包括欧盟责任人、欧盟责任人地址、欧盟责任人电话、欧盟责任人邮箱。保留原平台字段和既有必填要求。</p>
+<h2 id="F-009">1.6　本体标签出图前检查</h2>
+<aside>速卖通本体标签出图前由后端按代码配置检查资料，默认检查 <strong>FCC ID</strong> 和 <strong>电压</strong>。前端不提供校验配置入口或开关。标签版式、是否应贴和出图前资料检查分别处理。</aside>
+<table><tr><th>模板</th><th>出图前校验</th><th>订单使用</th></tr>
+<tr><td>AE本体标签-更新</td><td>默认两项都要有值。缺任意一项时显示「待补充」，列出所有缺失项。允许暂存资料，补齐后自动重验并生成。</td><td>四类欧洲 JIT 和仓发先判断是否应贴。只在应贴时检查本体文件可用性。规则清单展示缺失字段、开发专员和补资料入口。</td></tr>
+<tr><td>资质标签（GPSR）</td><td>继续执行原匹配及生成逻辑。沿用“已生成”等文件状态，不套用本体字段要求和催办。</td><td>小包按现有规则判断。即使同一 SKU 的本体标签缺电压，也不得据此阻断小包。</td></tr>
+<tr><td>其他平台的资质标签</td><td>不新增本体前置校验、缺失提示或催办。新建及复制模板默认不自动开启此校验。</td><td>保留原订单逻辑与既有校验。</td></tr></table>
+<p>同一份配置供手动生成、批量生成和自动重试使用。前端根据后端返回的缺失项提示补资料。配置变化不修改 SKU 的贴标范围，不影响资质标签。</p><h2 id="F-004">2.1　资质信息与标签状态</h2>
+<p><a href="index.html#info">资质信息管理</a> 的速卖通视图按 SKU 与标签类型分别展示，保留产品编码、类目、图片、最近生成时间和资料维护时间。以下待补充、就绪及拦截规则只针对速卖通本体标签。补充状态、缺失字段、开发专员和质检异常筛选。其他平台保持原有展示。</p>
+<table><tr><th>状态</th><th>判断依据</th><th>操作与恢复</th></tr>
+<tr><td>未命中模板</td><td>未找到适用的模板关系。与单据层面的仓库不适用分开显示。</td><td>本体规则可从当前 SKU 带入维护。GPSR 回原模板核对类目或 SKU。</td></tr>
+<tr><td>待补充</td><td>后端配置要求的任一字段为 null、空字符串或仅含空白字符。含空字段的旧图片不作为可用标签。</td><td>列出缺失项。点击字段打开原编辑窗口，补充后重验全部受影响模板。可按负责人催办。</td></tr>
+<tr><td>待生成 / 生成中</td><td>资料完整但暂无当前版本文件，或任务已进入队列。</td><td>同模板、SKU 和版本的任务去重。生成完成前不得使用过期文件。</td></tr>
+<tr><td>生成失败</td><td>生成服务报错、返回空文件、文件不可读或必要内容未成功渲染。</td><td>展示失败原因。修复后重试，保留失败和重试记录。</td></tr>
+<tr><td>已就绪</td><td>资料通过校验，模板和资料版本一致，文件存在且可读。必填内容已渲染。</td><td>可查看、下发。资料或模板变更后立即重验，延迟返回的旧任务不能覆盖新结果。</td></tr></table>
+<p><strong>校验条件</strong>　按 1.6 读取后端配置。默认检查 FCC ID 和电压，不额外按带电属性分支。记录每次检查的配置版本、缺失字段和生成结果。仅有文件链接不能判定通过。</p>
+<p>催办按负责人和缺失项汇总，已补齐则退出待办。未指定负责人时进入待分派。通知渠道与频率确认后启用，发送失败应显示结果并支持重试。</p>
+<h2 id="F-005">2.2　质检异常排查</h2>
+<p>在「资质信息管理」打开<a href="index.html#qc">质检异常排查</a>侧栏。复用每周爬取的上周质检数据。展示周期、最近同步结果、原始原因及原图（如有）。同步失败时保留上次成功的数据和时间，避免误认为本周没有异常。</p>
+<p>用店铺和平台单号查订单，再用包裹号和原始明细关联实际发货 SKU。仓发用备货单号或入库单号关联对应发货明细。以单据、包裹或入库单、实际明细行、标签类型定位当次记录。组合商品按实际发货子 SKU 和数量展开，保留父行。同一 SKU 跨包裹时分别核对。</p>
+<p>同一质检编号有多条商品时逐行保留。跨周重复回传按店铺、质检编号及稳定明细标识去重。缺少可唯一定位的标识时进入待核实，保留候选项，不将整单归给某个 SKU。原始原因关键词仅辅助筛选。</p>
+<table><tr><th>当时排查结果</th><th>依据</th><th>处理方式</th></tr>
+<tr><td>缺少规则 / 范围未覆盖</td><td>有当时规则记录，未绑定或实际目标仓、订单类型不在生效范围内。</td><td>运营核实。可勾选本体候选项，按 SKU 汇总后带入同一预检入口。不得按质检结果自动放宽到全仓。</td></tr>
+<tr><td>资料缺失</td><td>当时必要字段或实际标签内容缺失。</td><td>查看历史版本，对照当前资料，仍未补齐时分派给开发专员。</td></tr>
+<tr><td>生成失败</td><td>规则命中且资料符合要求，文件未生成或生成失败。</td><td>查看异常原因和重试记录。</td></tr>
+<tr><td>未携带标签 / 下发失败</td><td>应贴且文件就绪，实际报文未携带文件或推仓明确失败。</td><td>研发核查推仓记录。尚未推仓、缺少报文记录和明确未携带应分别展示。</td></tr>
+<tr><td>已下发待核实</td><td>当时文件与推仓记录对应。分别注明已发送、仓库已接收、打印及贴标凭证的可用情况。</td><td>交由仓库复核。无实物或贴标证据时不得认定仓库漏贴。</td></tr>
+<tr><td>证据不足</td><td>无历史快照、匹配不唯一或质检内容无法确认。</td><td>人工核对原单。不得用最新配置倒推历史结论。</td></tr></table>
+<p>保留全部异常标记，按最早可证实的异常建议处理顺序。当前已补齐的记录显示最新覆盖范围与标签可用性。仓库和系统执行问题仍需单独核实，文件已就绪不代表质检已结案。</p>
+<h2 id="F-006">2.3　发货当时与当前整改情况</h2>
+<p>排查详情上半部分显示当时规则、当时资料与文件、仓库推送、质检反馈。下半部分查询当前规则和最新资料。首次纳入、范围调整、重试和补资料均保留时间。历史文件按版本保留，重新生成不得覆盖原件。</p>
+<table><tr><th>记录节点</th><th>需要保留的证据</th></tr>
+<tr><td>审单或仓发建单</td><td>店铺、业务单号、包裹或入库单、实际 SKU 行及数量、履约类型、目的国、目标仓、规则与仓组版本、命中或跳过原因。</td></tr>
+<tr><td>换 SKU、改仓、拆合包、转 JIT</td><td>新旧明细关联，按变更后的实际明细重算。旧记录只追加失效原因和关联关系。</td></tr>
+<tr><td>推仓前</td><td>复核当前规则和模板、资料、文件版本。即使上次已就绪也须核对版本。保留当时缺失字段、文件标识、内容摘要和可回看的版本。</td></tr>
+<tr><td>实际推仓与回执</td><td>记录每次请求的关联编号、标签类型、实际发送的文件版本、时间、结果和仓库回执。无接收证据则显示待核实。回执超时先核对原请求再重试，避免重复下发。</td></tr></table>
+<aside><strong>建议的异常恢复方式</strong>　指定本体模板命中且应贴的本体标签不可用时，暂停对应可独立履约的包裹或备货单。补齐后只重验仍有效、未完成推仓的单据。保留其他业务拦截和人工暂停。已取消、已推仓的单据不自动重发。具体拦截节点由履约负责人确认。</aside>
+<h2 id="migration">3　迁移与上线核对</h2>
+<ol><li>分别导出旧欧洲 JIT 名单、欧盟仓名单、全仓名单及已有模板绑定。以系统 SKU 对照，不得把模板已绑定的所有 SKU 直接纳入全仓。</li>
+<li>按原需求，旧配置 <code>ALIEXPRESS_WAREHOUSE_SEND_CONFIG</code> 中的 <code>sku</code> 对应「仓发欧洲」，<code>mustSku</code> 对应「仓发全部仓库」。两份名单交叉时保留原覆盖范围并列出重叠项。JIT 按独立旧名单核对。JIT 名单映射为「JIT欧洲」，与仓发名单取并集。仅有代码配置但没有模板关系的 SKU 需补绑并校验。</li>
+<li>新旧规则并行比对，只有原逻辑实际下发。按四类 JIT、欧盟与非欧盟小包、欧盟仓与其他仓回放，逐条核对漏贴、误贴和重复标签。差异确认后再切换单一生效来源。</li>
+<li>切换时留存规则版本及回退入口。回退仅影响后续判定，保留已推仓证据。优先上线规则、资料校验和快照，再启用质检归因及通知，最后接入仓库实操回执。</li></ol>
+<h2 id="accept">4　验收用例</h2>
+<table><tr><th>场景</th><th>操作与期望结果</th></tr>
+<tr><td>01 · 分仓</td><td>同一 SKU 选「JIT欧洲、仓发欧洲」。四类发往欧洲的 JIT 都取本体标签。欧盟仓取、其他仓跳过。非欧洲 JIT 跳过。</td></tr><tr><td>02 · 独立开关</td><td>本体仅选「仓发全部仓库」。欧洲 JIT 跳过，两类仓库都命中。原欧盟小包的 GPSR 判断不受影响。</td></tr><tr><td>03 · 小包</td><td>同一 SKU 的小包发往欧盟，命中类目时使用 GPSR。非欧盟小包不因本体配置而获得标签。</td></tr><tr><td>04 · 导入</td><td>混入重复 SKU、SPU、前导零编码和空行。合法行完整读取，异常行不写。缩小、扩大都需确认。取消后原范围不变。</td></tr><tr><td>05 · 部分空白</td><td>分别测试缺 FCC ID、缺电压和两项均缺。即使旧图存在也显示待补充，列出实际缺失项。补齐生成新版后再核验。只修改仓库范围时不重复出图。</td></tr><tr><td>06 · 变更与并发</td><td>版本 A 已就绪，推仓前改成 B。等待 B 校验完成，迟到的 A 任务不得覆盖 B。连续重试不重复推仓。</td></tr><tr><td>07 · 历史对照</td><td>发货时旧图缺电压，今天已补。仍可预览旧版并看到当时缺失项，当前展示新版已就绪。</td></tr><tr><td>08 · 仓库证据</td><td>已发送但没有接收回执时显示接收待核实。已接收但没有贴标凭证时显示待仓库复核。</td></tr><tr><td>09 · 多件多包</td><td>同一订单拆成两个包裹，只有一条 SKU 明细不合格。仅定位该行。质检信息不足时列候选，不自动纳入规则。</td></tr><tr><td>10 · 恢复与权限</td><td>补齐资料后，已取消、人工暂停或已推仓的订单不自动放行。只读用户不能提交规则。</td></tr><tr><td>11 · 校验隔离</td><td>同一 SKU 同时匹配速卖通本体模板和 GPSR。SKU 缺少 FCC ID 或电压，本体显示待补充，GPSR 按原流程出图。更改本体代码配置后，GPSR 不触发重验和通知。</td></tr><tr><td>12 · 适用范围合并</td><td>原 JIT 为是、仓发为全部仓库、已匹配 GPSR 的商品在同一列显示「小包欧洲、JIT欧洲、仓发全部仓库」。将仓发改成「仓发欧洲」，另两项保留。导入两个仓发范围时提示冲突，不写入。</td></tr><tr><td>13 · 跨平台导入</td><td>速卖通、Amazon、Temu、eBay 的资质模板切换为系统 SKU 后，可在原编辑窗口导入单列文件并保存。即使文件额外带有两个仓发范围也只读取 SKU，不提示本体冲突。</td></tr><tr><td>14 · 同一 SKU 两类标签</td><td>同一 SKU 已有资质标签，再为它配置本体规则时不发生跨类型冲突。通过模板编辑导入后，在贴标规则中可查同一份配置。反向更新也应立即可见。</td></tr><tr><td>15 · 双向同步</td><td>先从编辑资质模板新增 SKU，再到贴标规则调整范围，切回模板后按单列再次导入该 SKU，数量不变且保留新范围。取消移除应保留两处记录，确认移除后两处同步消失，其他模板不受影响。</td></tr></table>
+<h2 id="open">5　评审待确认项</h2>
+<aside class="warn">欧洲 JIT 的目的国字段与国家组是否为原稿所列欧盟 27 国加英国，需与当前代码对照。欧盟仓组须按实际目标仓编码确认。两者分开维护。</aside>
+<ul><li>确认取消所有本体范围时保留绑定的业务口径。</li><li>确认各场景的阻断节点、自动恢复权限及催办方式。确认单个仓发明细异常时仓库是否支持拆行处理。</li><li>对照质检周报样本，确认明细唯一标识、入库单关联方式及历史图片可用范围。确认 WMS 可回传的接收、打印、贴标证据。</li></ul>
+</article></main><script>const hs=[...document.querySelectorAll('h1,h2')];document.querySelector('nav').innerHTML=hs.map((h,i)=>'<a href="#'+h.id+'">'+(i?h.textContent:'需求范围与流程')+'</a>').join('');function nav(){const n=hs.filter(h=>h.getBoundingClientRect().top<110).length;document.querySelectorAll('nav a').forEach((a,i)=>a.classList.toggle('on',i===Math.max(0,n-1)))}onscroll=nav;nav()</script></html>

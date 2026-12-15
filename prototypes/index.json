@@ -1,323 +1,333 @@
 {
-  "generatedAt": "2026-12-11",
-  "count": 30,
-  "prototypes": [
-    {
-      "prototypeId": "tiktok-br-invoice-prototype-20261201",
-      "title": "巴西 NF-e 开票管理交互原型（直连 SEFAZ 4.00 · v2.4 · DEMO-4729）",
-      "businessSystem": "ERP",
-      "owner": "Favours-ff",
-      "createdAt": "2026-12-01",
-      "updatedAt": "2026-12-11",
-      "path": "prototypes/erp/tiktok-br-invoice-prototype-20261201",
-      "url": "https://favours-ff.github.io/prototype-hosting/prototypes/erp/tiktok-br-invoice-prototype-20261201/"
-    },
-    {
-      "prototypeId": "aliexpress-overseas-custody-warehouse-20261128",
-      "title": "速卖通海外托管订单自动匹配系统仓（OMS 调整）",
-      "businessSystem": "ERP",
-      "owner": "Favours-ff",
-      "createdAt": "2026-11-28",
-      "updatedAt": "2026-11-28",
-      "path": "prototypes/erp/aliexpress-overseas-custody-warehouse-20261128",
-      "url": "https://favours-ff.github.io/prototype-hosting/prototypes/erp/aliexpress-overseas-custody-warehouse-20261128/"
-    },
-    {
-      "prototypeId": "sea-shop-performance-api-matrix",
-      "title": "三平台店铺表现接口矩阵（Shopee / TikTok Shop / Lazada）",
-      "businessSystem": "ERP",
-      "owner": "Favours-ff",
-      "createdAt": "2026-11-27",
-      "updatedAt": "2026-11-27",
-      "path": "prototypes/erp/sea-shop-performance-api-matrix",
-      "url": "https://favours-ff.github.io/prototype-hosting/prototypes/erp/sea-shop-performance-api-matrix/"
-    },
-    {
-      "prototypeId": "sea-promotion-api-matrix",
-      "title": "三平台优惠数据拉取矩阵（Shopee / TikTok Shop / Lazada）",
-      "businessSystem": "ERP",
-      "owner": "Favours-ff",
-      "createdAt": "2026-11-26",
-      "updatedAt": "2026-11-26",
-      "path": "prototypes/erp/sea-promotion-api-matrix",
-      "url": "https://favours-ff.github.io/prototype-hosting/prototypes/erp/sea-promotion-api-matrix/"
-    },
-    {
-      "prototypeId": "domestic-refund-orders-20261125",
-      "title": "国内退款订单接入需求（V1.4）",
-      "businessSystem": "after-sales",
-      "owner": "Favours-ff",
-      "createdAt": "2026-11-25",
-      "updatedAt": "2026-11-25",
-      "path": "prototypes/after-sales/domestic-refund-orders-20261125",
-      "url": "https://favours-ff.github.io/prototype-hosting/prototypes/after-sales/domestic-refund-orders-20261125/"
-    },
-    {
-      "prototypeId": "shopee-tiktok-th-refundless-prd",
-      "title": "Shopee、TikTok 泰国站指定系统 SKU 无退货退款自动处理 PRD（V1.2）",
-      "businessSystem": "after-sales",
-      "owner": "Favours-ff",
-      "createdAt": "2026-11-24",
-      "updatedAt": "2026-11-24",
-      "path": "prototypes/after-sales/shopee-tiktok-th-refundless-prd",
-      "url": "https://favours-ff.github.io/prototype-hosting/prototypes/after-sales/shopee-tiktok-th-refundless-prd/"
-    },
-    {
-      "prototypeId": "sku-stock-department-rule-v1",
-      "title": "SKU 库存分部门，规则配置一期（DEMO-5206）",
-      "businessSystem": "ERP",
-      "owner": "Favours-ff",
-      "createdAt": "2026-11-17",
-      "updatedAt": "2026-11-23",
-      "path": "prototypes/erp/sku-stock-department-rule-v1",
-      "url": "https://favours-ff.github.io/prototype-hosting/prototypes/erp/sku-stock-department-rule-v1/"
-    },
-    {
-      "prototypeId": "sea-price-adjustment-logic",
-      "title": "东南亚价格调整公共逻辑说明（DEMO-5037）",
-      "businessSystem": "ERP",
-      "owner": "Favours-ff",
-      "createdAt": "2026-10-26",
-      "updatedAt": "2026-10-26",
-      "path": "prototypes/erp/sea-price-adjustment-logic",
-      "url": "https://favours-ff.github.io/prototype-hosting/prototypes/erp/sea-price-adjustment-logic/"
-    },
-    {
-      "prototypeId": "sea-logistics-sla-and-th-reship",
-      "title": "区分 Shopee/TikTok 订单物流渠道服务时效类型 + Shopee 泰国指定渠道重新安排预报（DEMO-4453/4385）",
-      "businessSystem": "ERP",
-      "owner": "Favours-ff",
-      "createdAt": "2026-08-19",
-      "updatedAt": "2026-11-18",
-      "path": "prototypes/erp/sea-logistics-sla-and-th-reship",
-      "url": "https://favours-ff.github.io/prototype-hosting/prototypes/erp/sea-logistics-sla-and-th-reship/"
-    },
-    {
-      "prototypeId": "system-batch-task-urgent-data",
-      "title": "系统批量任务 - 处理业务紧急且异常的数据（DEMO-4426）",
-      "businessSystem": "ERP",
-      "owner": "Favours-ff",
-      "createdAt": "2026-08-18",
-      "updatedAt": "2026-11-24",
-      "path": "prototypes/erp/system-batch-task-urgent-data",
-      "url": "https://favours-ff.github.io/prototype-hosting/prototypes/erp/system-batch-task-urgent-data/"
-    },
-    {
-      "prototypeId": "focus-nfe-tiktok-brazil",
-      "title": "TK 巴西站点自动开票 PRD 与直连 SEFAZ 4.00 方案（v2.4 · DEMO-4729）",
-      "businessSystem": "ERP",
-      "owner": "Favours-ff",
-      "createdAt": "2026-09-15",
-      "updatedAt": "2026-12-11",
-      "path": "prototypes/erp/focus-nfe-tiktok-brazil",
-      "url": "https://favours-ff.github.io/prototype-hosting/prototypes/erp/focus-nfe-tiktok-brazil/"
-    },
-    {
-      "prototypeId": "domestic-platform-product-stock-sync",
-      "title": "国内各平台商品数据拉取入库存表（DEMO-4936）",
-      "businessSystem": "ERP",
-      "owner": "Favours-ff",
-      "createdAt": "2026-10-16",
-      "updatedAt": "2026-11-17",
-      "path": "prototypes/erp/domestic-platform-product-stock-sync",
-      "url": "https://favours-ff.github.io/prototype-hosting/prototypes/erp/domestic-platform-product-stock-sync/"
-    },
-    {
-      "prototypeId": "sales-ranking-20261023",
-      "title": "销售运营概况排行榜（第二版，含正式标注）",
-      "businessSystem": "BI",
-      "owner": "Favours-ff",
-      "createdAt": "2026-10-23",
-      "updatedAt": "2026-10-23",
-      "path": "prototypes/bi/sales-ranking-20261023",
-      "url": "https://favours-ff.github.io/prototype-hosting/prototypes/bi/sales-ranking-20261023/"
-    },
-    {
-      "prototypeId": "prototype-20260716-111913",
-      "title": "包裹丢失赔付接口字段取值说明",
-      "businessSystem": "after-sales",
-      "owner": "Favours-ff",
-      "sourcePath": "prototype\\lost-compensation-api-reference",
-      "createdAt": "2026-07-16T11:19:13+08:00",
-      "updatedAt": "2026-07-16T11:19:13+08:00",
-      "path": "prototypes/after-sales/prototype-20260716-111913",
-      "url": "https://favours-ff.github.io/prototype-hosting/prototypes/after-sales/prototype-20260716-111913/"
-    },
-    {
-      "prototypeId": "prototype-20260606-141530",
-      "title": "销售运营概况趋势对比",
-      "businessSystem": "BI",
-      "owner": "Favours-ff",
-      "sourcePath": "prototype\\sales-trend-comparison",
-      "createdAt": "2026-06-06T14:15:30+08:00",
-      "updatedAt": "2026-06-06T14:15:30+08:00",
-      "path": "prototypes/bi/prototype-20260606-141530",
-      "url": "https://favours-ff.github.io/prototype-hosting/prototypes/bi/prototype-20260606-141530/"
-    },
-    {
-      "prototypeId": "prototype-20260615-175630",
-      "title": "销售运营概况趋势对比",
-      "businessSystem": "BI",
-      "owner": "Favours-ff",
-      "sourcePath": "prototype\\sales-trend-comparison",
-      "createdAt": "2026-06-15T17:56:30+08:00",
-      "updatedAt": "2026-06-15T17:56:30+08:00",
-      "path": "prototypes/bi/prototype-20260615-175630",
-      "url": "https://favours-ff.github.io/prototype-hosting/prototypes/bi/prototype-20260615-175630/"
-    },
-    {
-      "prototypeId": "prototype-20260716-111847",
-      "title": "售后挽损模块-包裹丢失与运费多扣最终逻辑",
-      "businessSystem": "售后挽损模块",
-      "owner": "Favours-ff",
-      "sourcePath": "prototype\\after-sales-lost-shipping-logic",
-      "createdAt": "2026-07-16T11:18:47+08:00",
-      "updatedAt": "2026-07-16T11:18:47+08:00",
-      "path": "prototypes/business-system/prototype-20260716-111847",
-      "url": "https://favours-ff.github.io/prototype-hosting/prototypes/business-system/prototype-20260716-111847/"
-    },
-    {
-      "prototypeId": "prototype-20260728-173719",
-      "title": "发货确认收入导入与同步记录",
-      "businessSystem": "财务系统",
-      "owner": "Favours-ff",
-      "sourcePath": "prototype\\finance-delivery-income-import",
-      "createdAt": "2026-07-28T17:37:19+08:00",
-      "updatedAt": "2026-07-29T18:37:45+08:00",
-      "path": "prototypes/business-system/prototype-20260728-173719",
-      "url": "https://favours-ff.github.io/prototype-hosting/prototypes/business-system/prototype-20260728-173719/"
-    },
-    {
-      "prototypeId": "prd-20260811-141546",
-      "title": "平台仓库映射与换货处理规则PRD",
-      "businessSystem": "ERP",
-      "owner": "Favours-ff",
-      "sourcePath": "prototype\\_publish-rule-configuration-prd",
-      "createdAt": "2026-08-11T14:15:46+08:00",
-      "updatedAt": "2026-08-11T14:15:46+08:00",
-      "path": "prototypes/erp/prd-20260811-141546",
-      "url": "https://favours-ff.github.io/prototype-hosting/prototypes/erp/prd-20260811-141546/"
-    },
-    {
-      "prototypeId": "prototype-20260522-094401",
-      "title": "已发货订单结算匹配",
-      "businessSystem": "ERP",
-      "owner": "Favours-ff",
-      "sourcePath": "prototype\\order-settlement-reconciliation",
-      "createdAt": "2026-05-22T09:44:01+08:00",
-      "updatedAt": "2026-05-22T09:44:01+08:00",
-      "path": "prototypes/erp/prototype-20260522-094401",
-      "url": "https://favours-ff.github.io/prototype-hosting/prototypes/erp/prototype-20260522-094401/"
-    },
-    {
-      "prototypeId": "prototype-20260522-095358",
-      "title": "已发货订单结算匹配",
-      "businessSystem": "ERP",
-      "owner": "Favours-ff",
-      "sourcePath": "prototype\\order-settlement-reconciliation",
-      "createdAt": "2026-05-22T09:53:58+08:00",
-      "updatedAt": "2026-05-22T09:53:58+08:00",
-      "path": "prototypes/erp/prototype-20260522-095358",
-      "url": "https://favours-ff.github.io/prototype-hosting/prototypes/erp/prototype-20260522-095358/"
-    },
-    {
-      "prototypeId": "prototype-20260527-144601",
-      "title": "已发货订单财务对账",
-      "businessSystem": "erp",
-      "owner": "Favours-ff",
-      "sourcePath": "prototype\\order-settlement-reconciliation",
-      "createdAt": "2026-05-27T14:46:01+08:00",
-      "updatedAt": "2026-05-27T14:46:01+08:00",
-      "path": "prototypes/erp/prototype-20260527-144601",
-      "url": "https://favours-ff.github.io/prototype-hosting/prototypes/erp/prototype-20260527-144601/"
-    },
-    {
-      "prototypeId": "prototype-20260602-183445",
-      "title": "折扣管理原型",
-      "businessSystem": "ERP",
-      "owner": "Favours-ff",
-      "sourcePath": "prototype\\discount-management",
-      "createdAt": "2026-06-02T18:34:45+08:00",
-      "updatedAt": "2026-06-02T18:34:45+08:00",
-      "path": "prototypes/erp/prototype-20260602-183445",
-      "url": "https://favours-ff.github.io/prototype-hosting/prototypes/erp/prototype-20260602-183445/"
-    },
-    {
-      "prototypeId": "prototype-20260605-143245",
-      "title": "速卖通全托管商品管理与库存同步",
-      "businessSystem": "ERP",
-      "owner": "Favours-ff",
-      "sourcePath": "prototype\\ali-choice-products-v3",
-      "createdAt": "2026-06-05T14:32:45+08:00",
-      "updatedAt": "2026-06-18T00:00:00+08:00",
-      "path": "prototypes/erp/prototype-20260605-143245",
-      "url": "https://favours-ff.github.io/prototype-hosting/prototypes/erp/prototype-20260605-143245/"
-    },
-    {
-      "prototypeId": "prototype-20260612-113950",
-      "title": "折扣管理",
-      "businessSystem": "ERP",
-      "owner": "Favours-ff",
-      "sourcePath": "prototype\\discount-management",
-      "createdAt": "2026-06-12T11:39:50+08:00",
-      "updatedAt": "2026-06-12T11:39:50+08:00",
-      "path": "prototypes/erp/prototype-20260612-113950",
-      "url": "https://favours-ff.github.io/prototype-hosting/prototypes/erp/prototype-20260612-113950/"
-    },
-    {
-      "prototypeId": "prototype-20260704-174519",
-      "title": "售后挽损模块-包裹丢失与运费多扣最终逻辑",
-      "businessSystem": "ERP售后挽损",
-      "owner": "Favours-ff",
-      "sourcePath": "prototype\\after-sales-loss-recovery-logistics",
-      "createdAt": "2026-07-04T17:45:19+08:00",
-      "updatedAt": "2026-07-04T17:45:19+08:00",
-      "path": "prototypes/erp/prototype-20260704-174519",
-      "url": "https://favours-ff.github.io/prototype-hosting/prototypes/erp/prototype-20260704-174519/"
-    },
-    {
-      "prototypeId": "prototype-20260807-153834",
-      "title": "折扣管理原型（调整版）",
-      "businessSystem": "erp",
-      "owner": "Favours-ff",
-      "sourcePath": "prototype/erp-20260602-183445-adjusted",
-      "createdAt": "2026-08-07T15:38:34+08:00",
-      "updatedAt": "2026-08-07T15:38:34+08:00",
-      "path": "prototypes/erp/prototype-20260807-153834",
-      "url": "https://favours-ff.github.io/prototype-hosting/prototypes/erp/prototype-20260807-153834/"
-    },
-    {
-      "prototypeId": "prototype-20260811-141503",
-      "title": "平台仓库映射与换货处理规则原型",
-      "businessSystem": "ERP",
-      "owner": "Favours-ff",
-      "sourcePath": "prototype\\exchange-processing-rule",
-      "createdAt": "2026-08-11T14:15:03+08:00",
-      "updatedAt": "2026-08-11T14:15:03+08:00",
-      "path": "prototypes/erp/prototype-20260811-141503",
-      "url": "https://favours-ff.github.io/prototype-hosting/prototypes/erp/prototype-20260811-141503/"
-    },
-    {
-      "prototypeId": "v1-1-20260706-103107",
-      "title": "售后挽损模块-包裹丢失与运费多扣最终逻辑-v1.1",
-      "businessSystem": "ERP售后挽损",
-      "owner": "Favours-ff",
-      "sourcePath": "prototype\\after-sales-loss-recovery-logistics",
-      "createdAt": "2026-07-06T10:31:07+08:00",
-      "updatedAt": "2026-07-06T10:31:07+08:00",
-      "path": "prototypes/erp/v1-1-20260706-103107",
-      "url": "https://favours-ff.github.io/prototype-hosting/prototypes/erp/v1-1-20260706-103107/"
-    },
-    {
-      "prototypeId": "prototype-20260720-155746",
-      "title": "发货确认收入-导入与同步记录",
-      "businessSystem": "finance-system",
-      "owner": "Favours-ff",
-      "sourcePath": "prototype\\finance-delivery-income-import",
-      "createdAt": "2026-07-20T15:57:46+08:00",
-      "updatedAt": "2026-07-20T15:57:46+08:00",
-      "path": "prototypes/finance-system/prototype-20260720-155746",
-      "url": "https://favours-ff.github.io/prototype-hosting/prototypes/finance-system/prototype-20260720-155746/"
-    }
-  ]
+    "generatedAt":  "2026-12-15",
+    "count":  31,
+    "prototypes":  [
+                       {
+                           "prototypeId":  "ae-gpsr-qualifications-20261215",
+                           "title":  "速卖通 GPSR 资质标签与本体制造商标签原型与 PRD（V2.5）",
+                           "businessSystem":  "ERP",
+                           "owner":  "Favours-ff",
+                           "createdAt":  "2026-12-15",
+                           "updatedAt":  "2026-12-15",
+                           "path":  "prototypes/erp/ae-gpsr-qualifications-20261215",
+                           "url":  "https://favours-ff.github.io/prototype-hosting/prototypes/erp/ae-gpsr-qualifications-20261215/"
+                       },
+                       {
+                           "prototypeId":  "tiktok-br-invoice-prototype-20261201",
+                           "title":  "巴西 NF-e 开票管理交互原型（直连 SEFAZ 4.00 · v2.4 · DEMO-4729）",
+                           "businessSystem":  "ERP",
+                           "owner":  "Favours-ff",
+                           "createdAt":  "2026-12-01",
+                           "updatedAt":  "2026-12-11",
+                           "path":  "prototypes/erp/tiktok-br-invoice-prototype-20261201",
+                           "url":  "https://favours-ff.github.io/prototype-hosting/prototypes/erp/tiktok-br-invoice-prototype-20261201/"
+                       },
+                       {
+                           "prototypeId":  "aliexpress-overseas-custody-warehouse-20261128",
+                           "title":  "速卖通海外托管订单自动匹配系统仓（OMS 调整）",
+                           "businessSystem":  "ERP",
+                           "owner":  "Favours-ff",
+                           "createdAt":  "2026-11-28",
+                           "updatedAt":  "2026-11-28",
+                           "path":  "prototypes/erp/aliexpress-overseas-custody-warehouse-20261128",
+                           "url":  "https://favours-ff.github.io/prototype-hosting/prototypes/erp/aliexpress-overseas-custody-warehouse-20261128/"
+                       },
+                       {
+                           "prototypeId":  "sea-shop-performance-api-matrix",
+                           "title":  "三平台店铺表现接口矩阵（Shopee / TikTok Shop / Lazada）",
+                           "businessSystem":  "ERP",
+                           "owner":  "Favours-ff",
+                           "createdAt":  "2026-11-27",
+                           "updatedAt":  "2026-11-27",
+                           "path":  "prototypes/erp/sea-shop-performance-api-matrix",
+                           "url":  "https://favours-ff.github.io/prototype-hosting/prototypes/erp/sea-shop-performance-api-matrix/"
+                       },
+                       {
+                           "prototypeId":  "sea-promotion-api-matrix",
+                           "title":  "三平台优惠数据拉取矩阵（Shopee / TikTok Shop / Lazada）",
+                           "businessSystem":  "ERP",
+                           "owner":  "Favours-ff",
+                           "createdAt":  "2026-11-26",
+                           "updatedAt":  "2026-11-26",
+                           "path":  "prototypes/erp/sea-promotion-api-matrix",
+                           "url":  "https://favours-ff.github.io/prototype-hosting/prototypes/erp/sea-promotion-api-matrix/"
+                       },
+                       {
+                           "prototypeId":  "domestic-refund-orders-20261125",
+                           "title":  "国内退款订单接入需求（V1.4）",
+                           "businessSystem":  "after-sales",
+                           "owner":  "Favours-ff",
+                           "createdAt":  "2026-11-25",
+                           "updatedAt":  "2026-11-25",
+                           "path":  "prototypes/after-sales/domestic-refund-orders-20261125",
+                           "url":  "https://favours-ff.github.io/prototype-hosting/prototypes/after-sales/domestic-refund-orders-20261125/"
+                       },
+                       {
+                           "prototypeId":  "shopee-tiktok-th-refundless-prd",
+                           "title":  "Shopee、TikTok 泰国站指定系统 SKU 无退货退款自动处理 PRD（V1.2）",
+                           "businessSystem":  "after-sales",
+                           "owner":  "Favours-ff",
+                           "createdAt":  "2026-11-24",
+                           "updatedAt":  "2026-11-24",
+                           "path":  "prototypes/after-sales/shopee-tiktok-th-refundless-prd",
+                           "url":  "https://favours-ff.github.io/prototype-hosting/prototypes/after-sales/shopee-tiktok-th-refundless-prd/"
+                       },
+                       {
+                           "prototypeId":  "sku-stock-department-rule-v1",
+                           "title":  "SKU 库存分部门，规则配置一期（DEMO-5206）",
+                           "businessSystem":  "ERP",
+                           "owner":  "Favours-ff",
+                           "createdAt":  "2026-11-17",
+                           "updatedAt":  "2026-11-23",
+                           "path":  "prototypes/erp/sku-stock-department-rule-v1",
+                           "url":  "https://favours-ff.github.io/prototype-hosting/prototypes/erp/sku-stock-department-rule-v1/"
+                       },
+                       {
+                           "prototypeId":  "sea-price-adjustment-logic",
+                           "title":  "东南亚价格调整公共逻辑说明（DEMO-5037）",
+                           "businessSystem":  "ERP",
+                           "owner":  "Favours-ff",
+                           "createdAt":  "2026-10-26",
+                           "updatedAt":  "2026-10-26",
+                           "path":  "prototypes/erp/sea-price-adjustment-logic",
+                           "url":  "https://favours-ff.github.io/prototype-hosting/prototypes/erp/sea-price-adjustment-logic/"
+                       },
+                       {
+                           "prototypeId":  "sea-logistics-sla-and-th-reship",
+                           "title":  "区分 Shopee/TikTok 订单物流渠道服务时效类型 + Shopee 泰国指定渠道重新安排预报（DEMO-4453/4385）",
+                           "businessSystem":  "ERP",
+                           "owner":  "Favours-ff",
+                           "createdAt":  "2026-08-19",
+                           "updatedAt":  "2026-11-18",
+                           "path":  "prototypes/erp/sea-logistics-sla-and-th-reship",
+                           "url":  "https://favours-ff.github.io/prototype-hosting/prototypes/erp/sea-logistics-sla-and-th-reship/"
+                       },
+                       {
+                           "prototypeId":  "system-batch-task-urgent-data",
+                           "title":  "系统批量任务 - 处理业务紧急且异常的数据（DEMO-4426）",
+                           "businessSystem":  "ERP",
+                           "owner":  "Favours-ff",
+                           "createdAt":  "2026-08-18",
+                           "updatedAt":  "2026-11-24",
+                           "path":  "prototypes/erp/system-batch-task-urgent-data",
+                           "url":  "https://favours-ff.github.io/prototype-hosting/prototypes/erp/system-batch-task-urgent-data/"
+                       },
+                       {
+                           "prototypeId":  "focus-nfe-tiktok-brazil",
+                           "title":  "TK 巴西站点自动开票 PRD 与直连 SEFAZ 4.00 方案（v2.4 · DEMO-4729）",
+                           "businessSystem":  "ERP",
+                           "owner":  "Favours-ff",
+                           "createdAt":  "2026-09-15",
+                           "updatedAt":  "2026-12-11",
+                           "path":  "prototypes/erp/focus-nfe-tiktok-brazil",
+                           "url":  "https://favours-ff.github.io/prototype-hosting/prototypes/erp/focus-nfe-tiktok-brazil/"
+                       },
+                       {
+                           "prototypeId":  "domestic-platform-product-stock-sync",
+                           "title":  "国内各平台商品数据拉取入库存表（DEMO-4936）",
+                           "businessSystem":  "ERP",
+                           "owner":  "Favours-ff",
+                           "createdAt":  "2026-10-16",
+                           "updatedAt":  "2026-11-17",
+                           "path":  "prototypes/erp/domestic-platform-product-stock-sync",
+                           "url":  "https://favours-ff.github.io/prototype-hosting/prototypes/erp/domestic-platform-product-stock-sync/"
+                       },
+                       {
+                           "prototypeId":  "sales-ranking-20261023",
+                           "title":  "销售运营概况排行榜（第二版，含正式标注）",
+                           "businessSystem":  "BI",
+                           "owner":  "Favours-ff",
+                           "createdAt":  "2026-10-23",
+                           "updatedAt":  "2026-10-23",
+                           "path":  "prototypes/bi/sales-ranking-20261023",
+                           "url":  "https://favours-ff.github.io/prototype-hosting/prototypes/bi/sales-ranking-20261023/"
+                       },
+                       {
+                           "prototypeId":  "prototype-20260716-111913",
+                           "title":  "包裹丢失赔付接口字段取值说明",
+                           "businessSystem":  "after-sales",
+                           "owner":  "Favours-ff",
+                           "sourcePath":  "prototype\\lost-compensation-api-reference",
+                           "createdAt":  "2026-07-16T11:19:13+08:00",
+                           "updatedAt":  "2026-07-16T11:19:13+08:00",
+                           "path":  "prototypes/after-sales/prototype-20260716-111913",
+                           "url":  "https://favours-ff.github.io/prototype-hosting/prototypes/after-sales/prototype-20260716-111913/"
+                       },
+                       {
+                           "prototypeId":  "prototype-20260606-141530",
+                           "title":  "销售运营概况趋势对比",
+                           "businessSystem":  "BI",
+                           "owner":  "Favours-ff",
+                           "sourcePath":  "prototype\\sales-trend-comparison",
+                           "createdAt":  "2026-06-06T14:15:30+08:00",
+                           "updatedAt":  "2026-06-06T14:15:30+08:00",
+                           "path":  "prototypes/bi/prototype-20260606-141530",
+                           "url":  "https://favours-ff.github.io/prototype-hosting/prototypes/bi/prototype-20260606-141530/"
+                       },
+                       {
+                           "prototypeId":  "prototype-20260615-175630",
+                           "title":  "销售运营概况趋势对比",
+                           "businessSystem":  "BI",
+                           "owner":  "Favours-ff",
+                           "sourcePath":  "prototype\\sales-trend-comparison",
+                           "createdAt":  "2026-06-15T17:56:30+08:00",
+                           "updatedAt":  "2026-06-15T17:56:30+08:00",
+                           "path":  "prototypes/bi/prototype-20260615-175630",
+                           "url":  "https://favours-ff.github.io/prototype-hosting/prototypes/bi/prototype-20260615-175630/"
+                       },
+                       {
+                           "prototypeId":  "prototype-20260716-111847",
+                           "title":  "售后挽损模块-包裹丢失与运费多扣最终逻辑",
+                           "businessSystem":  "售后挽损模块",
+                           "owner":  "Favours-ff",
+                           "sourcePath":  "prototype\\after-sales-lost-shipping-logic",
+                           "createdAt":  "2026-07-16T11:18:47+08:00",
+                           "updatedAt":  "2026-07-16T11:18:47+08:00",
+                           "path":  "prototypes/business-system/prototype-20260716-111847",
+                           "url":  "https://favours-ff.github.io/prototype-hosting/prototypes/business-system/prototype-20260716-111847/"
+                       },
+                       {
+                           "prototypeId":  "prototype-20260728-173719",
+                           "title":  "发货确认收入导入与同步记录",
+                           "businessSystem":  "财务系统",
+                           "owner":  "Favours-ff",
+                           "sourcePath":  "prototype\\finance-delivery-income-import",
+                           "createdAt":  "2026-07-28T17:37:19+08:00",
+                           "updatedAt":  "2026-07-29T18:37:45+08:00",
+                           "path":  "prototypes/business-system/prototype-20260728-173719",
+                           "url":  "https://favours-ff.github.io/prototype-hosting/prototypes/business-system/prototype-20260728-173719/"
+                       },
+                       {
+                           "prototypeId":  "prd-20260811-141546",
+                           "title":  "平台仓库映射与换货处理规则PRD",
+                           "businessSystem":  "ERP",
+                           "owner":  "Favours-ff",
+                           "sourcePath":  "prototype\\_publish-rule-configuration-prd",
+                           "createdAt":  "2026-08-11T14:15:46+08:00",
+                           "updatedAt":  "2026-08-11T14:15:46+08:00",
+                           "path":  "prototypes/erp/prd-20260811-141546",
+                           "url":  "https://favours-ff.github.io/prototype-hosting/prototypes/erp/prd-20260811-141546/"
+                       },
+                       {
+                           "prototypeId":  "prototype-20260522-094401",
+                           "title":  "已发货订单结算匹配",
+                           "businessSystem":  "ERP",
+                           "owner":  "Favours-ff",
+                           "sourcePath":  "prototype\\order-settlement-reconciliation",
+                           "createdAt":  "2026-05-22T09:44:01+08:00",
+                           "updatedAt":  "2026-05-22T09:44:01+08:00",
+                           "path":  "prototypes/erp/prototype-20260522-094401",
+                           "url":  "https://favours-ff.github.io/prototype-hosting/prototypes/erp/prototype-20260522-094401/"
+                       },
+                       {
+                           "prototypeId":  "prototype-20260522-095358",
+                           "title":  "已发货订单结算匹配",
+                           "businessSystem":  "ERP",
+                           "owner":  "Favours-ff",
+                           "sourcePath":  "prototype\\order-settlement-reconciliation",
+                           "createdAt":  "2026-05-22T09:53:58+08:00",
+                           "updatedAt":  "2026-05-22T09:53:58+08:00",
+                           "path":  "prototypes/erp/prototype-20260522-095358",
+                           "url":  "https://favours-ff.github.io/prototype-hosting/prototypes/erp/prototype-20260522-095358/"
+                       },
+                       {
+                           "prototypeId":  "prototype-20260527-144601",
+                           "title":  "已发货订单财务对账",
+                           "businessSystem":  "erp",
+                           "owner":  "Favours-ff",
+                           "sourcePath":  "prototype\\order-settlement-reconciliation",
+                           "createdAt":  "2026-05-27T14:46:01+08:00",
+                           "updatedAt":  "2026-05-27T14:46:01+08:00",
+                           "path":  "prototypes/erp/prototype-20260527-144601",
+                           "url":  "https://favours-ff.github.io/prototype-hosting/prototypes/erp/prototype-20260527-144601/"
+                       },
+                       {
+                           "prototypeId":  "prototype-20260602-183445",
+                           "title":  "折扣管理原型",
+                           "businessSystem":  "ERP",
+                           "owner":  "Favours-ff",
+                           "sourcePath":  "prototype\\discount-management",
+                           "createdAt":  "2026-06-02T18:34:45+08:00",
+                           "updatedAt":  "2026-06-02T18:34:45+08:00",
+                           "path":  "prototypes/erp/prototype-20260602-183445",
+                           "url":  "https://favours-ff.github.io/prototype-hosting/prototypes/erp/prototype-20260602-183445/"
+                       },
+                       {
+                           "prototypeId":  "prototype-20260605-143245",
+                           "title":  "速卖通全托管商品管理与库存同步",
+                           "businessSystem":  "ERP",
+                           "owner":  "Favours-ff",
+                           "sourcePath":  "prototype\\ali-choice-products-v3",
+                           "createdAt":  "2026-06-05T14:32:45+08:00",
+                           "updatedAt":  "2026-06-18T00:00:00+08:00",
+                           "path":  "prototypes/erp/prototype-20260605-143245",
+                           "url":  "https://favours-ff.github.io/prototype-hosting/prototypes/erp/prototype-20260605-143245/"
+                       },
+                       {
+                           "prototypeId":  "prototype-20260612-113950",
+                           "title":  "折扣管理",
+                           "businessSystem":  "ERP",
+                           "owner":  "Favours-ff",
+                           "sourcePath":  "prototype\\discount-management",
+                           "createdAt":  "2026-06-12T11:39:50+08:00",
+                           "updatedAt":  "2026-06-12T11:39:50+08:00",
+                           "path":  "prototypes/erp/prototype-20260612-113950",
+                           "url":  "https://favours-ff.github.io/prototype-hosting/prototypes/erp/prototype-20260612-113950/"
+                       },
+                       {
+                           "prototypeId":  "prototype-20260704-174519",
+                           "title":  "售后挽损模块-包裹丢失与运费多扣最终逻辑",
+                           "businessSystem":  "ERP售后挽损",
+                           "owner":  "Favours-ff",
+                           "sourcePath":  "prototype\\after-sales-loss-recovery-logistics",
+                           "createdAt":  "2026-07-04T17:45:19+08:00",
+                           "updatedAt":  "2026-07-04T17:45:19+08:00",
+                           "path":  "prototypes/erp/prototype-20260704-174519",
+                           "url":  "https://favours-ff.github.io/prototype-hosting/prototypes/erp/prototype-20260704-174519/"
+                       },
+                       {
+                           "prototypeId":  "prototype-20260807-153834",
+                           "title":  "折扣管理原型（调整版）",
+                           "businessSystem":  "erp",
+                           "owner":  "Favours-ff",
+                           "sourcePath":  "prototype/erp-20260602-183445-adjusted",
+                           "createdAt":  "2026-08-07T15:38:34+08:00",
+                           "updatedAt":  "2026-08-07T15:38:34+08:00",
+                           "path":  "prototypes/erp/prototype-20260807-153834",
+                           "url":  "https://favours-ff.github.io/prototype-hosting/prototypes/erp/prototype-20260807-153834/"
+                       },
+                       {
+                           "prototypeId":  "prototype-20260811-141503",
+                           "title":  "平台仓库映射与换货处理规则原型",
+                           "businessSystem":  "ERP",
+                           "owner":  "Favours-ff",
+                           "sourcePath":  "prototype\\exchange-processing-rule",
+                           "createdAt":  "2026-08-11T14:15:03+08:00",
+                           "updatedAt":  "2026-08-11T14:15:03+08:00",
+                           "path":  "prototypes/erp/prototype-20260811-141503",
+                           "url":  "https://favours-ff.github.io/prototype-hosting/prototypes/erp/prototype-20260811-141503/"
+                       },
+                       {
+                           "prototypeId":  "v1-1-20260706-103107",
+                           "title":  "售后挽损模块-包裹丢失与运费多扣最终逻辑-v1.1",
+                           "businessSystem":  "ERP售后挽损",
+                           "owner":  "Favours-ff",
+                           "sourcePath":  "prototype\\after-sales-loss-recovery-logistics",
+                           "createdAt":  "2026-07-06T10:31:07+08:00",
+                           "updatedAt":  "2026-07-06T10:31:07+08:00",
+                           "path":  "prototypes/erp/v1-1-20260706-103107",
+                           "url":  "https://favours-ff.github.io/prototype-hosting/prototypes/erp/v1-1-20260706-103107/"
+                       },
+                       {
+                           "prototypeId":  "prototype-20260720-155746",
+                           "title":  "发货确认收入-导入与同步记录",
+                           "businessSystem":  "finance-system",
+                           "owner":  "Favours-ff",
+                           "sourcePath":  "prototype\\finance-delivery-income-import",
+                           "createdAt":  "2026-07-20T15:57:46+08:00",
+                           "updatedAt":  "2026-07-20T15:57:46+08:00",
+                           "path":  "prototypes/finance-system/prototype-20260720-155746",
+                           "url":  "https://favours-ff.github.io/prototype-hosting/prototypes/finance-system/prototype-20260720-155746/"
+                       }
+                   ]
 }
