@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>店铺指标（TikTok 店铺评分接入） - PRD 与交互原型交付版 v1.0</title>
+  <style>
+    :root {
+      --bg-page: #f5f7fa;
+      --bg-card: #ffffff;
+      --bg-subtle: #fafafa;
+      --border: #e5e7eb;
+      --border-light: #f0f2f5;
+      --text-main: #1f2937;
+      --text-secondary: #4b5563;
+      --text-muted: #8c95a3;
+      --primary: #1677ff;
+      --primary-hover: #4096ff;
+      --primary-bg: #e6f4ff;
+      --success: #52c41a;
+      --success-bg: #f6ffed;
+      --success-border: #b7eb8f;
+      --warning: #fa8c16;
+      --warning-bg: #fff7e6;
+      --warning-border: #ffd591;
+      --danger: #ff4d4f;
+      --radius: 8px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-drawer: -8px 0 28px rgba(15, 23, 42, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-size: 13px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ===== Sticky Delivery Header ===== */
+    .proto-header {
+      position: sticky; top: 0; z-index: 50;
+      background: #ffffff; border-bottom: 1px solid var(--border);
+    }
+    .proto-bar {
+      padding: 10px 20px; display: flex; align-items: center;
+      justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .proto-bar-left { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .proto-title { font-size: 15px; font-weight: 700; color: var(--text-main); }
+    .proto-sub { font-size: 12px; color: var(--text-muted); }
+    .proto-bar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-tag {
+      display: inline-flex; align-items: center; padding: 2px 10px;
+      border-radius: 999px; font-size: 12px; background: #f3f4f6;
+      color: var(--text-secondary); border: 1px solid var(--border);
+    }
+    .proto-tabs {
+      padding: 0 20px; display: flex; align-items: center;
+      justify-content: space-between; border-top: 1px solid var(--border-light);
+    }
+    .tab-list { display: flex; gap: 24px; }
+    .top-tab {
+      border: none; background: transparent; padding: 9px 2px;
+      font-size: 13px; color: var(--text-secondary); cursor: pointer;
+      border-bottom: 2px solid transparent; font-weight: 500;
+    }
+    .top-tab.active { color: var(--primary); font-weight: 700; border-bottom-color: var(--primary); }
+
+    .state-switcher {
+      display: none; background: #f3f4f6; border-radius: 6px;
+      padding: 2px; border: 1px solid var(--border);
+    }
+    .state-btn {
+      border: none; background: transparent; padding: 3px 10px;
+      font-size: 12px; color: var(--text-secondary); border-radius: 4px; cursor: pointer;
+    }
+    .state-btn.active {
+      background: #ffffff; color: var(--primary); font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px;
+      border-radius: 6px; border: 1px solid var(--border); background: #ffffff;
+      color: var(--text-main); font-size: 13px; cursor: pointer; transition: all 0.15s;
+    }
+    .btn:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); color: #fff; }
+    .btn-sm { padding: 4px 10px; font-size: 12px; }
+
+    /* ===== PRD Layout (Compact) ===== */
+    .prd-shell {
+      max-width: 980px;
+      margin: 20px auto 56px;
+      padding: 0 20px;
+    }
+    .prd-card {
+      background: #ffffff; border: 1px solid var(--border); border-radius: 10px;
+      padding: 26px 32px; box-shadow: var(--shadow-sm);
+    }
+    .prd-h1 { font-size: 20px; font-weight: 800; color: var(--text-main); margin-bottom: 8px; }
+    .prd-meta {
+      display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--text-muted);
+      padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
+    }
+    .prd-h2 {
+      font-size: 15px; font-weight: 700; margin: 22px 0 10px;
+      padding-left: 9px; border-left: 3px solid var(--primary);
+    }
+    .prd-p { font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; }
+    .prd-ul { padding-left: 18px; margin-bottom: 10px; color: var(--text-secondary); }
+    .prd-ul li { margin-bottom: 4px; }
+
+    .tag-ev {
+      display: inline-block; padding: 1px 6px; border-radius: 4px;
+      font-size: 11px; font-weight: 600; margin-right: 4px; vertical-align: middle;
+    }
+    .tag-real { background: var(--success-bg); color: #389e0d; border: 1px solid var(--success-border); }
+    .tag-spec { background: var(--primary-bg); color: var(--primary); border: 1px solid #bae0ff; }
+    .tag-tbd { background: var(--warning-bg); color: #d46b08; border: 1px solid var(--warning-border); }
+    .rule-id {
+      display: inline-block; padding: 0 6px; border-radius: 4px;
+      background: #eef2ff; color: #3730a3; font-weight: 700; font-size: 11px;
+      margin-right: 6px; font-family: Consolas, Menlo, monospace;
+    }
+    .proto-jump {
+      border: none; background: var(--primary-bg); color: var(--primary);
+      padding: 1px 7px; border-radius: 4px; font-size: 11px; font-weight: 600;
+      cursor: pointer; margin-left: 4px;
+    }
+    .proto-jump:hover { background: #bae0ff; }
+
+    .callout {
+      background: #f8fafc; border: 1px solid var(--border); border-left: 3px solid var(--primary);
+      border-radius: 6px; padding: 12px 16px; margin: 12px 0 16px; font-size: 13px; color: var(--text-secondary);
+    }
+    .callout-warn {
+      background: var(--warning-bg); border-color: var(--warning-border);
+      border-left-color: var(--warning); color: #92400e;
+    }
+
+    .erp-table {
+      width: 100%; border-collapse: collapse; border: 1px solid var(--border);
+      background: #fff; font-size: 12px; margin: 10px 0 16px;
+    }
+    .erp-table th {
+      text-align: left; padding: 9px 12px; background: #fafafa;
+      color: var(--text-secondary); font-weight: 600; border-bottom: 1px solid var(--border);
+    }
+    .erp-table td {
+      padding: 9px 12px; border-bottom: 1px solid var(--border-light); vertical-align: top;
+    }
+    .erp-table tr:last-child td { border-bottom: none; }
+    code {
+      background: #f1f5f9; padding: 1px 5px; border-radius: 4px;
+      font-family: Consolas, Menlo, monospace; font-size: 12px; color: #0f172a;
+    }
+
+    /* ===== Prototype View (Shopee-aligned exact layout) ===== */
+    #protoView { display: none; }
+    .erp-topbar {
+      background: #ffffff; border-bottom: 1px solid var(--border);
+      height: 48px; padding: 0 20px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; color: var(--text-main); }
+    .brand-icon {
+      width: 24px; height: 24px; border-radius: 6px; background: var(--primary); color: #fff;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 13px;
+    }
+    .topbar-right { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--text-secondary); }
+
+    .erp-layout { display: flex; min-height: calc(100vh - 134px); }
+    .sidebar {
+      width: 204px; flex-shrink: 0; background: #fafbfc; border-right: 1px solid var(--border);
+      padding: 14px 10px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .nav-group-title {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 10px; font-size: 13px; font-weight: 600; color: var(--primary);
+    }
+    .nav-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 12px 9px 26px; border-radius: 6px; color: var(--text-secondary);
+      cursor: pointer; margin-bottom: 2px;
+    }
+    .nav-item.active { background: #eceff3; color: var(--text-main); font-weight: 600; }
+    .sidebar-footer { padding: 10px 12px; font-size: 12px; color: var(--text-muted); }
+
+    .workspace-wrap { flex: 1; min-width: 0; display: flex; }
+    .main { flex: 1; min-width: 0; padding: 20px 32px 56px; }
+    .breadcrumb { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+    .breadcrumb span { color: var(--text-secondary); }
+    .page-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px; gap: 12px;
+    }
+    .page-title { font-size: 20px; font-weight: 700; color: var(--text-main); }
+
+    .shop-bar {
+      background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 12px 20px; margin-bottom: 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      box-shadow: var(--shadow-sm); position: relative;
+    }
+    .shop-bar-left { display: flex; align-items: center; gap: 12px; }
+    .shop-label { color: var(--text-muted); font-size: 13px; }
+    .shop-code { font-size: 14px; font-weight: 700; color: var(--text-main); }
+    .shop-bar-right { display: flex; align-items: center; gap: 14px; font-size: 12px; color: var(--text-muted); }
+    .platform-badge {
+      padding: 2px 10px; border-radius: 4px; font-size: 12px; font-weight: 500;
+      background: #f5f7fa; color: var(--text-secondary); border: 1px solid var(--border);
+    }
+
+    .alert-warn {
+      padding: 10px 16px; border-radius: 6px; font-size: 12px;
+      background: var(--warning-bg); border: 1px solid var(--warning-border); color: #ad4e00;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 16px; position: relative;
+    }
+
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow-sm); margin-bottom: 16px; position: relative;
+    }
+    .card-header {
+      padding: 16px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .card-title { font-size: 15px; font-weight: 700; color: var(--text-main); }
+    .card-right-code { font-size: 12px; color: var(--text-muted); }
+    .card-body { padding: 0 24px 22px; }
+
+    .health-hero {
+      display: grid; grid-template-columns: 1.8fr 1fr 1fr 1fr;
+      gap: 16px; align-items: center; padding: 8px 0 22px;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .hero-main { display: flex; align-items: center; gap: 18px; }
+    .score-ring {
+      width: 60px; height: 60px; border-radius: 50%;
+      background: #f0f9eb; border: 3px solid var(--success);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .score-ring-val { font-size: 20px; font-weight: 800; color: var(--success); line-height: 1.05; }
+    .score-ring-max { font-size: 11px; color: var(--text-muted); }
+    .hero-status { font-size: 24px; font-weight: 700; color: var(--success); line-height: 1.25; }
+    .hero-sub { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+    .pillar-col { border-left: 1px solid var(--border-light); padding-left: 24px; }
+    .pillar-lbl { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+    .pillar-num { font-size: 24px; font-weight: 700; color: var(--text-main); line-height: 1.1; }
+    .pillar-unit { font-size: 12px; font-weight: 400; color: var(--text-muted); margin-left: 4px; }
+
+    .bottom-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      padding-top: 16px; position: relative;
+    }
+    .strip-cell {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 2px 20px; border-right: 1px solid var(--border-light); font-size: 12px;
+    }
+    .strip-cell:first-child { padding-left: 0; }
+    .strip-cell:last-child { border-right: none; padding-right: 0; }
+    .strip-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .strip-tag {
+      flex-shrink: 0; color: #ad4e00; background: #fff7e6; border: 1px solid #ffd591;
+      padding: 1px 6px; border-radius: 4px; font-size: 11px; font-weight: 600;
+    }
+    .strip-text { color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .info-note { font-size: 12px; color: var(--text-muted); margin-bottom: 14px; }
+    .dim-table-wrap {
+      border: 1px solid var(--border); border-radius: 6px;
+      background: #ffffff; margin-bottom: 16px; overflow: hidden;
+    }
+    .dim-table-wrap:last-child { margin-bottom: 0; }
+    .dim-head {
+      background: #fafafa; padding: 12px 20px; border-bottom: 1px solid var(--border-light);
+      display: flex; align-items: baseline; gap: 12px;
+    }
+    .dim-name { font-size: 13px; font-weight: 700; color: var(--text-main); }
+    .dim-sub { font-size: 12px; color: var(--text-muted); }
+
+    .metric-table { width: 100%; border-collapse: collapse; background: #ffffff; font-size: 13px; }
+    .metric-table th {
+      text-align: left; padding: 11px 20px; background: #fafafa;
+      color: var(--text-secondary); font-weight: 600; font-size: 12px; border-bottom: 1px solid var(--border-light);
+    }
+    .metric-table td {
+      padding: 15px 20px; border-bottom: 1px solid var(--border-light); vertical-align: middle;
+    }
+    .metric-table tr:last-child td { border-bottom: none; }
+    .metric-table tbody tr:hover td { background: #fafcff; }
+    .col-val { text-align: right; font-weight: 600; width: 180px; }
+    .col-meta { text-align: right; color: var(--text-secondary); font-size: 12px; width: 280px; }
+    .col-action { text-align: right; width: 120px; }
+    .m-tier { font-weight: 600; color: var(--text-secondary); }
+    .m-tier.good { color: #389e0d; }
+    .m-tier.normal { color: #d46b08; }
+    .m-divider { color: #d1d5db; margin: 0 6px; }
+    .delta-up-good { color: #16a34a; font-weight: 600; }
+    .delta-up-bad { color: #dc2626; font-weight: 600; }
+
+    .link-btn { border: none; background: transparent; color: var(--primary); cursor: pointer; font-size: 13px; padding: 0; }
+    .link-btn:hover { text-decoration: underline; }
+
+    /* Annotations */
+    .anno-pin {
+      position: absolute; top: -10px; left: -10px;
+      width: 22px; height: 22px; border-radius: 50%;
+      background: var(--primary); color: #fff; font-size: 11px; font-weight: 700;
+      display: none; align-items: center; justify-content: center;
+      box-shadow: 0 2px 6px rgba(22, 119, 255, 0.45); cursor: pointer; z-index: 20; border: 2px solid #fff;
+    }
+    body.show-anno .anno-pin { display: inline-flex; }
+    .anno-highlight { outline: 2px solid var(--primary) !important; outline-offset: 2px; box-shadow: 0 0 0 4px rgba(22, 119, 255, 0.12) !important; }
+    .anno-panel {
+      width: 340px; flex-shrink: 0; background: #ffffff; border-left: 1px solid var(--border);
+      padding: 16px; display: none; overflow-y: auto; max-height: calc(100vh - 134px);
+      position: sticky; top: 86px;
+    }
+    body.show-anno .anno-panel { display: block; }
+    .anno-panel-title { font-size: 14px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+    .anno-item { border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; cursor: pointer; background: #fff; }
+    .anno-item:hover, .anno-item.active { border-color: var(--primary); background: #f0f7ff; }
+    .anno-item-head { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+    .anno-num {
+      width: 19px; height: 19px; border-radius: 50%; background: var(--primary); color: #fff;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0;
+    }
+    .anno-item-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+
+    /* Drawer */
+    .drawer-mask {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.35);
+      z-index: 60; display: none; justify-content: flex-end;
+    }
+    .drawer-mask.open { display: flex; }
+    .drawer {
+      width: min(800px, 94vw); height: 100%; background: #ffffff;
+      box-shadow: var(--shadow-drawer); display: flex; flex-direction: column;
+      animation: slideIn 0.16s ease-out;
+    }
+    @keyframes slideIn { from { transform: translateX(28px); opacity: 0.7; } to { transform: translateX(0); opacity: 1; } }
+    .drawer-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .drawer-title { font-size: 16px; font-weight: 700; }
+    .drawer-tabs { display: flex; gap: 18px; padding: 0 20px; border-bottom: 1px solid var(--border); background: #fafafa; }
+    .drawer-tab {
+      padding: 10px 2px; font-size: 13px; color: var(--text-secondary);
+      border: none; background: transparent; cursor: pointer; border-bottom: 2px solid transparent;
+    }
+    .drawer-tab.active { color: var(--primary); font-weight: 600; border-bottom-color: var(--primary); }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 18px 20px; }
+    .formula-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 8px;
+      padding: 14px 16px; display: flex; align-items: center; justify-content: space-around;
+      gap: 12px; margin-bottom: 16px; flex-wrap: wrap;
+    }
+    .formula-item { text-align: center; max-width: 220px; }
+    .formula-val { font-size: 18px; font-weight: 700; color: var(--text-main); }
+    .formula-lbl { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+    .formula-op { font-size: 18px; color: var(--text-muted); font-weight: 700; }
+    .close-btn { border: none; background: transparent; font-size: 20px; color: var(--text-muted); cursor: pointer; }
+    .close-btn:hover { color: var(--text-main); }
+
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: #1f2937; color: #fff; padding: 8px 16px; border-radius: 6px;
+      font-size: 12px; z-index: 80; display: none;
+    }
+
+    @media (max-width: 1024px) {
+      .prd-shell { grid-template-columns: 1fr; }
+      .prd-toc { display: none; }
+      .sidebar { display: none; }
+      .health-hero { grid-template-columns: 1fr 1fr; }
+      .bottom-strip { grid-template-columns: 1fr; gap: 8px; }
+      .strip-cell { border-right: none; padding: 2px 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Unified Delivery Header -->
+  <header class="proto-header">
+    <div class="proto-bar">
+      <div class="proto-bar-left">
+        <span class="proto-title">店铺指标（TikTok 店铺评分接入）</span>
+        <span class="proto-sub">正式需求以 PRD 为准 · 标注与交互原型同包交付</span>
+      </div>
+      <div class="proto-bar-right">
+        <span class="pill-tag">PRD v1.1</span>
+        <span class="pill-tag">TikTok · 爬虫 T-1</span>
+        <div class="state-switcher" id="stateSwitcher" title="切换正常态与爬虫滞后态">
+          <button class="state-btn active" onclick="setMode('normal', this)">正常态</button>
+          <button class="state-btn" onclick="setMode('crawler_err', this)">抓取滞后</button>
+        </div>
+        <button id="annoToggleBtn" class="btn btn-primary btn-sm" style="display:none;" onclick="toggleAnnotations()">查看标注 (6)</button>
+      </div>
+    </div>
+    <div class="proto-tabs">
+      <div class="tab-list">
+        <button class="top-tab active" id="tabPrd" onclick="switchMainTab('prd')">逻辑文档（PRD）</button>
+        <button class="top-tab" id="tabProto" onclick="switchMainTab('proto')">原型与标注</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== TAB 1: COMPACT DELIVERY PRD ==================== -->
+  <div id="prdView" class="prd-shell">
+    <article class="prd-card">
+      <h1 class="prd-h1">店铺指标（TikTok 店铺评分接入）PRD</h1>
+      <div class="prd-meta">
+        <span>入口：店铺管理 / 店铺指标（复用 Shopee 单店详情页）</span>
+        <span>数据源：爬虫抓取商家后台 T-1 快照</span>
+        <span>v1.1 · 2026-12-18</span>
+      </div>
+
+      <h2 class="prd-h2">1. 需求说明与范围</h2>
+      <ul class="prd-ul">
+        <li><strong>目标</strong>：在现有「店铺管理 / 店铺指标」单店详情页中接入 TikTok 店铺评分（SPS），整体布局、画布尺寸和表格交互与 Shopee 保持一致。</li>
+        <li><strong>数据源</strong>：TikTok 官方 SPS 接口（<code>/analytics/202606/shop_performances/metrics</code>）实测不支持东南亚站点（返回 <code>38011502</code>），本期全部数据改为<strong>爬虫每日定时抓取商家后台「账号健康 → 店铺评分」T-1 快照</strong>。</li>
+        <li><strong>范围边界</strong>：只做店铺评分概览、主要问题 Top 3、三大维度 6 项指标、受影响订单下钻抽屉与导出；不做 GMV 经营分析、账号健康分（0–1000）、历史日期切换和平台申诉操作。</li>
+      </ul>
+
+      <h2 class="prd-h2">2. 页面交互与路由规则</h2>
+      <p class="prd-p">入口与权限完全复用现有「店铺指标」：按当前店铺平台自动渲染 Shopee 或 TikTok 视图，无权限返回 403。</p>
+      <table class="erp-table">
+        <thead><tr><th style="width:20%">页面区域</th><th style="width:66%">展示与交互说明</th><th style="width:14%">原型位置</th></tr></thead>
+        <tbody>
+          <tr><td><strong>顶部店铺栏</strong></td><td>静态展示当前店铺编码、<code>TikTok · 站点</code>标签和最近成功抓取时间；不提供店铺切换下拉。</td><td><button class="proto-jump" onclick="jumpToProto(1)">原型 #1</button></td></tr>
+          <tr><td><strong>店铺评分概览</strong></td><td>沿用 Shopee 4 列结构：左列总分（<code>x/5</code>）、状态、超过同行%与类目；右 3 列展示商品满意度（70%）、物流和履约（15%）、客户服务（15%）得分。</td><td><button class="proto-jump" onclick="jumpToProto(2)">原型 #2</button></td></tr>
+          <tr><td><strong>底部主要问题条</strong></td><td>沿用 Shopee 概览卡底部 3 栏条，展示后台主要问题 Top 3 及「查看」快捷入口；无问题时隐藏。</td><td><button class="proto-jump" onclick="jumpToProto(3)">原型 #3</button></td></tr>
+          <tr><td><strong>指标详情分组表</strong></td><td>按三大维度拆为 3 张表，每条指标占一行：<code>指标 ｜ 本期 ｜ 评级 / 对比 ｜ 查看详情</code>。评级文案（优秀/良好/普通）原样取后台，外层不放计算公式。</td><td><button class="proto-jump" onclick="jumpToProto(4)">原型 #4</button></td></tr>
+          <tr><td><strong>查看详情抽屉</strong></td><td>点击「查看详情」右侧滑出抽屉：支持同维度 Tab 切换，展示计算规则（<code>当前值 = 分子 ÷ 分母</code>）、受影响订单表和「导出订单」。0 单时展示空态。</td><td><button class="proto-jump" onclick="jumpToProto(5)">原型 #5</button></td></tr>
+          <tr><td><strong>抓取滞后提示</strong></td><td>当日爬虫失败时不清空数据，继续展示上次成功快照，并在顶部显示黄色滞后提示条与「重新抓取」按钮。</td><td><button class="proto-jump" onclick="jumpToProto(6)">原型 #6</button></td></tr>
+        </tbody>
+      </table>
+
+      <h2 class="prd-h2">3. 爬虫采集字段与约束</h2>
+      <p class="prd-p">每日定时抓一次昨日（T-1）快照，按 <code>(shop_id, snapshot_date)</code> 唯一键幂等覆盖。<strong>硬约束：所有数值和评级原样落库不重算；18–19 位订单号、SKU ID 全程按字符串存储和文本导出。</strong></p>
+      <table class="erp-table">
+        <thead><tr><th style="width:16%">层级</th><th style="width:22%">对象</th><th style="width:62%">采集字段</th></tr></thead>
+        <tbody>
+          <tr><td><strong>L1 概览</strong></td><td>每日 1 条/店</td><td>快照日期（T-1）、总分、状态文案、超过同行%、主营类目、3 大维度分及较昨日变化、主要问题 Top 3、抓取时间。</td></tr>
+          <tr><td><strong>L2 指标</strong></td><td>6 项指标</td><td>商品满意度（60天差评率、60天商责退货退款率）、物流和履约（30天快速发货率、30天商责取消率）、客户服务（60天商家售后处理时长、30天12小时响应率）的本期值、后台评级、较昨日变化/下级标准、分子分母数值及口径文案。</td></tr>
+          <tr><td><strong>L3 明细单</strong></td><td>受影响订单</td><td>• 差评率：<code>order_id</code>、商品名、<code>sku_id</code>、下单/送达时间、星级、评论；<br/>• 快速发货率（不达标）：<code>order_id</code>、下单时间、实际交接时间、<code>sku_id</code>、发货地、履约方式；<br/>• 商责退货退款 / 取消 / 售后时长：<code>order_id</code>、<code>sku_id</code>、商责原因、申请/取消/处理时间；<br/>• 12小时响应率：<span class="tag-ev tag-tbd">待核对</span> 若后台无单据明细则抽屉仅展示口径说明。</td></tr>
+        </tbody>
+      </table>
+
+      <h2 class="prd-h2">4. 异常、导出与待核对</h2>
+      <ul class="prd-ul">
+        <li><strong>异常处理</strong>：抓取失败保留上次成功快照并顶栏标黄；首次接入尚无成功快照的新店展示空态页。</li>
+        <li><strong>导出</strong>：页头「导出指标」导评分概览 + 6 项指标；抽屉「导出订单」导当前指标受影响订单（大 ID 强制文本格式）。</li>
+        <li><strong>待核对（研发确认）</strong>：1）每日定时抓取时间（暂建议北京时间 <code>09:30</code>）；2）历史快照保留周期（建议 90 或 180 天）；3）12 小时响应率后台是否提供明细。</li>
+      </ul>
+
+      <h2 class="prd-h2">5. 验收要点</h2>
+      <table class="erp-table">
+        <thead><tr><th style="width:18%">场景</th><th style="width:32%">前置与操作</th><th style="width:50%">预期结果</th></tr></thead>
+        <tbody>
+          <tr><td><strong>数据一致</strong></td><td><code>TIK008_TH_BT</code> 完成抓取，进入店铺指标页</td><td>总分、3 维度分、6 项指标及评级与商家后台完全一致，Shopee 店原有视图不受影响。</td></tr>
+          <tr><td><strong>抽屉下钻</strong></td><td>点击任意指标「查看详情」并切换同维度 Tab</td><td>正确展示 <code>分子 ÷ 分母</code> 公式与对应受影响订单；0 单时展示空态不报错。</td></tr>
+          <tr><td><strong>抓取失败</strong></td><td>当日爬虫失败（存在历史成功快照）</td><td>仍展示上次成功快照，顶部出现黄色滞后条和「重新抓取」按钮。</td></tr>
+          <tr><td><strong>导出格式</strong></td><td>抽屉内导出受影响订单并用 Excel 打开</td><td>18 位订单号与 SKU ID 末位完整，无科学计数法或精度丢失。</td></tr>
+          <tr><td><strong>权限控制</strong></td><td>无「店铺指标」权限账号访问页面或导出接口</td><td>页面拦截提示无权限，接口返回 403。</td></tr>
+        </tbody>
+      </table>
+    </article>
+  </div>
+
+  <!-- ==================== TAB 2: PROTOTYPE & ANNOTATIONS ==================== -->
+  <div id="protoView">
+    <div class="erp-topbar">
+      <div class="brand">
+        <span class="brand-icon">云</span>
+        <span>云易盒</span>
+      </div>
+      <div class="topbar-right">
+        <span class="pill-tag">快照预览</span>
+        <span>运营</span>
+      </div>
+    </div>
+
+    <div class="erp-layout">
+      <aside class="sidebar">
+        <div>
+          <div class="nav-group-title">
+            <span>店铺管理</span>
+            <span>▾</span>
+          </div>
+          <div class="nav-item active">
+            <span>店铺指标</span>
+          </div>
+        </div>
+        <div class="sidebar-footer">运营系统</div>
+      </aside>
+
+      <div class="workspace-wrap">
+        <main class="main">
+          <div class="breadcrumb">店铺管理 / <span>店铺指标</span></div>
+          <div class="page-header">
+            <div class="page-title">店铺指标</div>
+            <button class="btn" onclick="showToast('已导出：店铺指标_TIK008_TH_BT_2026-12-17.xlsx')">⬇ 导出指标</button>
+          </div>
+
+          <!-- #1 Shop Context Bar -->
+          <div class="shop-bar" id="target-anno-1">
+            <span class="anno-pin" onclick="focusAnno(1)">1</span>
+            <div class="shop-bar-left">
+              <span class="shop-label">当前店铺</span>
+              <span class="shop-code">TIK008_TH_BT</span>
+            </div>
+            <div class="shop-bar-right">
+              <span class="platform-badge">TikTok · TH</span>
+              <span id="syncTimeText">获取时间：2026-12-17 09:30:00</span>
+            </div>
+          </div>
+
+          <!-- Lagged Crawler Alert -->
+          <div id="alertSlot"></div>
+
+          <!-- #2 Overview Card -->
+          <section class="card" id="target-anno-2">
+            <span class="anno-pin" onclick="focusAnno(2)">2</span>
+            <div class="card-header">
+              <span class="card-title">店铺评分概览</span>
+              <span class="card-right-code">TIK008_TH_BT</span>
+            </div>
+            <div class="card-body">
+              <div class="health-hero">
+                <div class="hero-main">
+                  <div class="score-ring">
+                    <div class="score-ring-val">4</div>
+                    <div class="score-ring-max">/ 5</div>
+                  </div>
+                  <div>
+                    <div class="hero-status">表现稳定</div>
+                    <div class="hero-sub">过去 30 天超过 <strong>78%</strong> 的同行 · 类目 Tools &amp; Hardware</div>
+                  </div>
+                </div>
+                <div class="pillar-col">
+                  <div class="pillar-lbl">商品满意度（70%）</div>
+                  <div class="pillar-num">3.9<span class="pillar-unit">/ 5.0</span></div>
+                </div>
+                <div class="pillar-col">
+                  <div class="pillar-lbl">物流和履约（15%）</div>
+                  <div class="pillar-num">4.5<span class="pillar-unit">/ 5.0</span></div>
+                </div>
+                <div class="pillar-col">
+                  <div class="pillar-lbl">客户服务（15%）</div>
+                  <div class="pillar-num">4.4<span class="pillar-unit">/ 5.0</span></div>
+                </div>
+              </div>
+
+              <!-- #3 Bottom Strip -->
+              <div class="bottom-strip" id="target-anno-3">
+                <span class="anno-pin" onclick="focusAnno(3)">3</span>
+                <div class="strip-cell">
+                  <div class="strip-left">
+                    <span class="strip-tag">问题 1</span>
+                    <span class="strip-text" title="你的 60 天差评率即将降至 4 分以下">60 天差评率即将降至 4 分以下</span>
+                  </div>
+                  <button class="link-btn" style="font-size:12px; flex-shrink:0;" onclick="openDrawer('product', 'nrr')">查看</button>
+                </div>
+                <div class="strip-cell">
+                  <div class="strip-left">
+                    <span class="strip-tag">问题 2</span>
+                    <span class="strip-text" title="你的 60 天商责退货退款率仅高于 68.01% 同行">60 天商责退货退款率待提升</span>
+                  </div>
+                  <button class="link-btn" style="font-size:12px; flex-shrink:0;" onclick="openDrawer('product', 'rr')">查看</button>
+                </div>
+                <div class="strip-cell">
+                  <div class="strip-left">
+                    <span class="strip-tag">问题 3</span>
+                    <span class="strip-text" title="你的 60 天商家售后处理时长仅高于 71.30% 同行">60 天售后处理时长仅高于 71.3%</span>
+                  </div>
+                  <button class="link-btn" style="font-size:12px; flex-shrink:0;" onclick="openDrawer('service', 'aht')">查看</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- #4 Metric Details Card -->
+          <section class="card" id="target-anno-4">
+            <span class="anno-pin" onclick="focusAnno(4)">4</span>
+            <div class="card-header">
+              <span class="card-title">指标详情</span>
+            </div>
+            <div class="card-body">
+              <div class="info-note">ⓘ 指标数据来自 TikTok 商家后台 T-1 固定快照（滚动 30/60 天口径），评级与考核标准均与平台后台保持一致。</div>
+
+              <div class="dim-table-wrap">
+                <div class="dim-head">
+                  <span class="dim-name">商品满意度</span>
+                  <span class="dim-sub">3.9 / 5.0 · 较昨日 ↑0</span>
+                </div>
+                <table class="metric-table">
+                  <thead>
+                    <tr>
+                      <th>指标</th>
+                      <th style="text-align:right; width:180px;">本期</th>
+                      <th style="text-align:right; width:280px;">评级 / 对比</th>
+                      <th style="text-align:right; width:120px;"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr id="target-anno-5" style="position:relative;">
+                      <td>60 天差评率</td>
+                      <td class="col-val">0.22%</td>
+                      <td class="col-meta"><span class="m-tier good">良好</span><span class="m-divider">|</span>较昨日 ↑0%</td>
+                      <td class="col-action"><button class="link-btn" onclick="openDrawer('product', 'nrr')">查看详情</button></td>
+                    </tr>
+                    <tr>
+                      <td>60 天商责退货退款率</td>
+                      <td class="col-val">0.56%</td>
+                      <td class="col-meta"><span class="m-tier normal">普通</span><span class="m-divider">|</span>下个层级标准：0.40%</td>
+                      <td class="col-action"><button class="link-btn" onclick="openDrawer('product', 'rr')">查看详情</button></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="dim-table-wrap">
+                <div class="dim-head">
+                  <span class="dim-name">物流和履约</span>
+                  <span class="dim-sub">4.5 / 5.0 · 较昨日 ↑0</span>
+                </div>
+                <table class="metric-table">
+                  <thead>
+                    <tr>
+                      <th>指标</th>
+                      <th style="text-align:right; width:180px;">本期</th>
+                      <th style="text-align:right; width:280px;">评级 / 对比</th>
+                      <th style="text-align:right; width:120px;"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>30 天快速发货率</td>
+                      <td class="col-val">98.37%</td>
+                      <td class="col-meta"><span class="m-tier good">优秀</span><span class="m-divider">|</span>较昨日 <span class="delta-up-good">↑0.12%</span></td>
+                      <td class="col-action"><button class="link-btn" onclick="openDrawer('logistics', 'fdr')">查看详情</button></td>
+                    </tr>
+                    <tr>
+                      <td>30 天商责取消率</td>
+                      <td class="col-val">0.33%</td>
+                      <td class="col-meta"><span class="m-tier good">良好</span><span class="m-divider">|</span>较昨日 <span class="delta-up-bad">↓0.06%</span></td>
+                      <td class="col-action"><button class="link-btn" onclick="openDrawer('logistics', 'cancel')">查看详情</button></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="dim-table-wrap">
+                <div class="dim-head">
+                  <span class="dim-name">客户服务</span>
+                  <span class="dim-sub">4.4 / 5.0 · 较昨日 ↑0</span>
+                </div>
+                <table class="metric-table">
+                  <thead>
+                    <tr>
+                      <th>指标</th>
+                      <th style="text-align:right; width:180px;">本期</th>
+                      <th style="text-align:right; width:280px;">评级 / 对比</th>
+                      <th style="text-align:right; width:120px;"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>60 天商家售后处理时长</td>
+                      <td class="col-val">48.0小时</td>
+                      <td class="col-meta"><span class="m-tier normal">普通</span><span class="m-divider">|</span>下个层级标准：15.0小时</td>
+                      <td class="col-action"><button class="link-btn" onclick="openDrawer('service', 'aht')">查看详情</button></td>
+                    </tr>
+                    <tr>
+                      <td>30 天 12 小时响应率</td>
+                      <td class="col-val">97.37%</td>
+                      <td class="col-meta"><span class="m-tier good">优秀</span><span class="m-divider">|</span>较昨日 ↑0%</td>
+                      <td class="col-action"><button class="link-btn" onclick="openDrawer('service', 'im')">查看详情</button></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+            </div>
+          </section>
+        </main>
+
+        <!-- Right-side Annotation Panel -->
+        <aside class="anno-panel" id="annoPanel">
+          <div class="anno-panel-title">
+            <span>需求标注清单（6 项）</span>
+            <button class="link-btn" style="font-size:12px;" onclick="switchMainTab('prd')">返回 PRD ›</button>
+          </div>
+          <div id="annoList"></div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-Over Detail Drawer -->
+  <div class="drawer-mask" id="drawerMask" onclick="if(event.target===this) closeDrawer()">
+    <div class="drawer">
+      <div class="drawer-header">
+        <div>
+          <div class="drawer-title" id="drawerTitle">指标详情</div>
+          <div style="font-size:12px; color:var(--text-muted);">数据来源：TikTok 商家后台指标诊断工具（2026-12-17 T-1 快照）</div>
+        </div>
+        <button class="close-btn" onclick="closeDrawer()">×</button>
+      </div>
+      <div class="drawer-tabs" id="drawerTabs"></div>
+      <div class="drawer-body" id="drawerBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const ANNOTATIONS = [
+      { id: 1, title: '1. 店铺上下文栏（R3）', desc: '静态展示当前店铺编码、TikTok · TH 标签与最近成功抓取时间，不提供切换店铺下拉，与 Shopee 店铺指标保持一致。' },
+      { id: 2, title: '2. 店铺评分概览卡（R4）', desc: '沿用 Shopee 4 列横向比例：左列展示总分（4/5）、状态与同行百分位，右 3 列展示商品满意度、物流和履约、客户服务得分。' },
+      { id: 3, title: '3. 底部主要问题条（R4）', desc: '沿用 Shopee 底部 3 栏横向条，展示后台主要问题 Top 3 及「查看」快捷入口；无问题时隐藏。' },
+      { id: 4, title: '4. 分组指标详情表（R5）', desc: '按三大维度分组，单行紧凑展示「指标 | 本期 | 评级/对比 | 查看详情」；评级文案 100% 沿用后台原值（优秀/良好/普通）。' },
+      { id: 5, title: '5. 查看详情抽屉（R6、R8）', desc: '外层不展示计算公式；点击「查看详情」右侧抽屉展示「结果 = 分子 ÷ 分母」、受影响订单明细及文本格式导出。' },
+      { id: 6, title: '6. 爬虫抓取失败降级（R9）', desc: '当日抓取失败时保留上次成功快照，顶部展示黄色滞后提示条与「重新抓取」按钮，严禁清空历史数据。' }
+    ];
+
+    const DRAWER_GROUPS = {
+      product: {
+        title: '商品满意度 · 指标详情',
+        tabs: [
+          { key: 'nrr', label: '60 天差评率 (0.22%)' },
+          { key: 'rr', label: '60 天商责退货退款率 (0.56%)' }
+        ]
+      },
+      logistics: {
+        title: '物流和履约 · 指标详情',
+        tabs: [
+          { key: 'fdr', label: '30 天快速发货率 (98.37%)' },
+          { key: 'cancel', label: '30 天商责取消率 (0.33%)' }
+        ]
+      },
+      service: {
+        title: '客户服务 · 指标详情',
+        tabs: [
+          { key: 'aht', label: '60 天商家售后处理时长 (48.0小时)' },
+          { key: 'im', label: '30 天 12 小时响应率 (97.37%)' }
+        ]
+      }
+    };
+
+    const METRIC_DETAILS = {
+      nrr: {
+        formula: { res: '0.22%', num: '22', numLbl: '近 60 天内 1~2 星评价已送达单', den: '10,001', denLbl: '近 60 天内送达订单数', std: '当前主要类目考核标准：0.20%（不低于 4 分）' },
+        headers: ['订单 ID', '商品名称 / SKU ID', '下单 / 送达时间', '用户评价星级', '用户评论'],
+        rows: [
+          ['586666605381846292', 'moketa ตู้เชื่อม...<br><span style="color:#8c95a3">1733451232810469240</span>', '2026/10/19 10:32<br><span style="color:#8c95a3">送达 2026/10/21 18:35</span>', '★☆☆☆☆', 'ได้รับสินค้าเรียบร้อย แต่ลองใช้ไม่ได้ครับ...'],
+          ['586667218209899856', 'พัดลมเทอร์โบเจ็ท...<br><span style="color:#8c95a3">1732301843195725688</span>', '2026/10/19 11:14<br><span style="color:#8c95a3">送达 2026/10/20 15:02</span>', '★★☆☆☆', 'ไม่ตรงปก'],
+          ['586743593519973766', '2PCS ยางรัดของ...<br><span style="color:#8c95a3">1730258711207316344</span>', '2026/10/23 15:08<br><span style="color:#8c95a3">送达 2026/10/26 18:45</span>', '★☆☆☆☆', 'ใส่แล้วขาดเหมือนเสื่อมสภาพจากสต็อก'],
+          ['586788006813730288', 'moketa ตู้เชื่อม...<br><span style="color:#8c95a3">1733451232810469240</span>', '2026/10/25 22:31<br><span style="color:#8c95a3">送达 2026/10/29 14:51</span>', '★★☆☆☆', '--'],
+          ['586805888257393711', 'MOKETA เครื่อง...<br><span style="color:#8c95a3">1731340159563631480</span>', '2026/10/26 23:00<br><span style="color:#8c95a3">送达 2026/10/31 13:48</span>', '★☆☆☆☆', '--']
+        ]
+      },
+      rr: {
+        formula: { res: '0.56%', num: '56', numLbl: '近 60 天因商家责任退货退款已送达单', den: '9,980', denLbl: '近 60 天内送达订单数', std: '下个层级的考核标准：0.40%' },
+        headers: ['订单 ID', 'SKU ID', '售后原因（商责）', '申请时间'],
+        rows: [
+          ['586910220478219807', '1732301843195725688', '商品质量问题 / 无法使用', '2026/11/06 10:12'],
+          ['587160407326950879', '1733451232810469240', '发错货 / 与描述不符', '2026/11/16 14:28']
+        ]
+      },
+      fdr: {
+        formula: { res: '98.37%', num: '4,597', numLbl: '近 30 天截止前交接物流单数', den: '4,673', denLbl: '近 30 天下单订单数', std: '考核标准：95.00%（不低于 4 分）· 不达标共 76 单' },
+        headers: ['Order ID / Placement time', 'Actual handover time', 'SKU ID', 'Shipping location / Pickup type'],
+        rows: [
+          ['587079225886410561<br><span style="color:#8c95a3">2026/11/09 20:06:11</span>', '2026/11/13 11:25:52', '1731818337085261688', 'Domestic warehouse · drop off'],
+          ['587160511853200480<br><span style="color:#8c95a3">2026/11/13 15:33:51</span>', '2026/11/15 09:15:09', '1736874232160749432', 'Domestic warehouse · drop off'],
+          ['587210326853387322<br><span style="color:#8c95a3">2026/11/16 09:52:42</span>', '2026/11/19 14:58:28', '1736874232160749432', 'Domestic warehouse · drop off'],
+          ['587227916896011608<br><span style="color:#8c95a3">2026/11/17 09:28:27</span>', '2026/11/18 09:18:59', '1731533213061711736', 'Domestic warehouse · drop off'],
+          ['587246299602847030<br><span style="color:#8c95a3">2026/11/18 10:05:13</span>', '2026/11/19 09:31:13', '1733451232810469240', 'Domestic warehouse · drop off']
+        ]
+      },
+      cancel: {
+        formula: { res: '0.33%', num: '15', numLbl: '近 30 天商责取消订单数', den: '4,673', denLbl: '近 30 天下单订单数', std: '评级：良好' },
+        headers: ['订单 ID', 'SKU ID', '取消原因', '取消时间'],
+        rows: [['587246566406063566', '1735892604681619320', '缺货取消（商责）', '2026/11/19 11:02']]
+      },
+      aht: {
+        formula: { res: '48.0小时', num: '48.0h', numLbl: '近 60 天商家平均售后处理时长', den: '15.0h', denLbl: '下个层级的考核标准', std: '评级：普通' },
+        headers: ['售后单号 / 订单 ID', '买家申请时间', '商家处理完成时间', '处理耗时'],
+        rows: [['R2026111200891 / 586868650509042759', '2026/11/12 09:10', '2026/11/14 13:40', '52.5 小时']]
+      },
+      im: {
+        formula: { res: '97.37%', num: '97.37%', numLbl: '30 天 12 小时响应率', den: '85.00%', denLbl: '考核达标线', std: '评级：优秀' },
+        headers: ['说明'],
+        rows: [['该指标为客服会话维度统计；若后台未提供订单级明细，则展示说明空态。']]
+      }
+    };
+
+    let currentGroup = 'product';
+    let currentKey = 'nrr';
+    let annoOpen = false;
+
+    function renderAnnoList() {
+      document.getElementById('annoList').innerHTML = ANNOTATIONS.map(a => `
+        <div class="anno-item" id="anno-card-${a.id}" onclick="focusAnno(${a.id})">
+          <div class="anno-item-head"><span class="anno-num">${a.id}</span><span>${a.title.replace(/^\d+\.\s*/, '')}</span></div>
+          <div class="anno-item-desc">${a.desc}</div>
+        </div>
+      `).join('');
+    }
+
+    function switchMainTab(tab) {
+      const isProto = tab === 'proto';
+      document.getElementById('protoView').style.display = isProto ? 'block' : 'none';
+      document.getElementById('prdView').style.display = isProto ? 'none' : 'block';
+      document.getElementById('tabProto').classList.toggle('active', isProto);
+      document.getElementById('tabPrd').classList.toggle('active', !isProto);
+      document.getElementById('stateSwitcher').style.display = isProto ? 'inline-flex' : 'none';
+      document.getElementById('annoToggleBtn').style.display = isProto ? 'inline-flex' : 'none';
+    }
+
+    function jumpToProto(annoId) {
+      switchMainTab('proto');
+      setTimeout(() => focusAnno(annoId), 40);
+    }
+
+    function toggleAnnotations() {
+      annoOpen = !annoOpen;
+      document.body.classList.toggle('show-anno', annoOpen);
+      document.getElementById('annoToggleBtn').textContent = annoOpen ? '隐藏标注 (6)' : '查看标注 (6)';
+      if (!annoOpen) clearHighlight();
+    }
+
+    function clearHighlight() {
+      document.querySelectorAll('.anno-highlight').forEach(el => el.classList.remove('anno-highlight'));
+      document.querySelectorAll('.anno-item.active').forEach(el => el.classList.remove('active'));
+    }
+
+    function focusAnno(id) {
+      if (!annoOpen) toggleAnnotations();
+      clearHighlight();
+      if (id === 6) {
+        setMode('crawler_err', document.querySelectorAll('.state-btn')[1]);
+      }
+      const card = document.getElementById(`anno-card-${id}`);
+      if (card) {
+        card.classList.add('active');
+        card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      const target = document.getElementById(`target-anno-${id}`);
+      if (target) {
+        target.classList.add('anno-highlight');
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function setMode(mode, btn) {
+      document.querySelectorAll('.state-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const alertSlot = document.getElementById('alertSlot');
+      const syncTxt = document.getElementById('syncTimeText');
+      if (mode === 'crawler_err') {
+        alertSlot.innerHTML = `
+          <div class="alert-warn" id="target-anno-6">
+            <span class="anno-pin" onclick="focusAnno(6)">6</span>
+            <span>⚠ <strong>今日（2026-12-18）店铺评分抓取失败</strong>：商家后台登录态失效，当前保留展示最近一次成功快照（2026-12-16）。</span>
+            <button class="btn btn-sm" onclick="showToast('已触发单店重新抓取任务')">重新抓取</button>
+          </div>`;
+        syncTxt.textContent = '获取时间：2026-12-16 09:30:00（抓取滞后）';
+      } else {
+        alertSlot.innerHTML = '';
+        syncTxt.textContent = '获取时间：2026-12-17 09:30:00';
+      }
+    }
+
+    function openDrawer(group, key) {
+      currentGroup = group;
+      currentKey = key;
+      renderDrawer();
+      document.getElementById('drawerMask').classList.add('open');
+    }
+
+    function renderDrawer() {
+      const grp = DRAWER_GROUPS[currentGroup];
+      const detail = METRIC_DETAILS[currentKey];
+      document.getElementById('drawerTitle').textContent = grp.title;
+      document.getElementById('drawerTabs').innerHTML = grp.tabs.map(t => `
+        <button class="drawer-tab ${t.key === currentKey ? 'active' : ''}" onclick="currentKey='${t.key}'; renderDrawer();">${t.label}</button>
+      `).join('');
+
+      const f = detail.formula;
+      const isSimple = currentKey === 'aht' || currentKey === 'im';
+      document.getElementById('drawerBody').innerHTML = `
+        <div class="formula-box">
+          <div class="formula-item">
+            <div class="formula-val" style="color:var(--primary)">${f.res}</div>
+            <div class="formula-lbl">当前值</div>
+          </div>
+          ${!isSimple ? `
+            <div class="formula-op">=</div>
+            <div class="formula-item">
+              <div class="formula-val">${f.num}</div>
+              <div class="formula-lbl">${f.numLbl}</div>
+            </div>
+            <div class="formula-op">÷</div>
+            <div class="formula-item">
+              <div class="formula-val">${f.den}</div>
+              <div class="formula-lbl">${f.denLbl}</div>
+            </div>
+          ` : `
+            <div class="formula-item">
+              <div class="formula-val">${f.den}</div>
+              <div class="formula-lbl">${f.denLbl}</div>
+            </div>
+          `}
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span style="font-size:12px; color:var(--text-secondary)">${f.std}</span>
+          <button class="btn btn-sm" onclick="showToast('已导出：TIK008_TH_BT_受影响订单_2026-12-17.xlsx（大 ID 文本格式）')">⬇ 导出订单</button>
+        </div>
+        <table class="erp-table">
+          <thead><tr>${detail.headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+          <tbody>${detail.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>
+        </table>
+      `;
+    }
+
+    function closeDrawer() { document.getElementById('drawerMask').classList.remove('open'); }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2200);
+    }
+
+    renderAnnoList();
+  </script>
+</body>
+</html>
