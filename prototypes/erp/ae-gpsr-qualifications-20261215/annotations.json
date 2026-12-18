@@ -37,7 +37,7 @@
       "id": "ANN-002",
       "displayNumber": "1.2",
       "title": "贴标规则",
-      "summary": "贴标适用范围合并展示小包欧洲、JIT欧洲、仓发欧洲和仓发全部仓库。小包欧洲由 GPSR 自动带出。",
+      "summary": "贴标适用范围仅维护本体标签的 3 项：JIT欧洲、仓发欧洲、仓发全部仓库；小包欧洲由 GPSR 资质模板独立管理。页面与导出均不展示标签状态列，导出含系统 SKU、贴标适用范围、缺失字段、开发专员 4 列。",
       "requirementId": "F-002",
       "pageId": "P-001",
       "anchorId": "F-002",
@@ -48,7 +48,7 @@
       "sections": [
         {
           "title": "状态与操作",
-          "content": "贴标适用范围合并展示小包欧洲、JIT欧洲、仓发欧洲和仓发全部仓库。小包欧洲由 GPSR 自动带出。"
+          "content": "贴标适用范围仅维护本体标签的 3 项：JIT欧洲、仓发欧洲、仓发全部仓库；小包欧洲由 GPSR 资质模板独立管理。页面与导出均不展示标签状态列，导出含系统 SKU、贴标适用范围、缺失字段、开发专员 4 列。"
         },
         {
           "title": "边界与异常",
@@ -83,7 +83,7 @@
         },
         {
           "title": "边界与异常",
-          "content": "SKU 按文本匹配。重复行和不存在的编码不写入。只改范围可复用有效标签。"
+          "content": "SKU 按文本匹配，遇中间空行跳过不截断。重复行和不存在的编码不写入。只改范围可复用有效标签。"
         },
         {
           "title": "数据来源",
@@ -98,101 +98,70 @@
     {
       "id": "ANN-004",
       "displayNumber": "2.1",
-      "title": "标签状态",
-      "summary": "本体标签默认检查 FCC ID 和电压，校验项由后端配置。缺项时点击补充。",
-      "requirementId": "F-004",
+      "title": "出图拦截与钉钉群推送（方案 A）",
+      "summary": "定时任务生成速卖通本体标签时，仅校验 FCC ID 和电压；缺任一项或生成失败均不出图。汇总 1 份 3 列 Excel（系统SKU、电压、FCC ID）上传 OSS，通过自定义群机器人发 1 条 Markdown 消息（提示话术 + 下载链接 + 固定 @对接人）。",
+      "requirementId": "F-009",
       "pageId": "P-002",
-      "anchorId": "F-004",
+      "anchorId": "F-009",
       "category": "data",
       "strictAnchor": true,
       "anchorSelector": "[data-annotation-anchor=\"a4\"]",
-      "sourceRef": "prd.html#F-004",
+      "sourceRef": "prd.html#F-009",
       "sections": [
         {
           "title": "状态与操作",
-          "content": "本体标签默认检查 FCC ID 和电压，校验项由后端配置。缺项时点击补充。"
+          "content": "定时任务生成速卖通本体标签时，仅校验 FCC ID 和电压；缺任一项或生成失败均不出图。汇总 1 份 3 列 Excel（系统SKU、电压、FCC ID）上传 OSS，通过自定义群机器人发 1 条 Markdown 消息（提示话术 + 下载链接 + 固定 @对接人）。"
         },
         {
           "title": "边界与异常",
-          "content": "模板未命中不等于生成失败。旧文件在必填字段缺失时不能下发。"
+          "content": "只有本体标签需要这两个字段，不影响 GPSR 及其他平台。无需按开发专员拆分；按天去重防刷屏，补齐出图后自动移出提醒。"
         },
         {
           "title": "数据来源",
-          "content": "产品资料、后端配置和出图结果"
+          "content": "定时出图任务与 OSS 下载链接"
         },
         {
           "title": "打开方式与复用",
-          "content": "资质信息管理，查看标签状态列"
+          "content": "资质信息管理点击「模拟钉钉提醒预览」查看消息与 Excel 效果"
         }
       ]
     },
     {
       "id": "ANN-005",
       "displayNumber": "2.2",
-      "title": "质检异常排查",
-      "summary": "按平台单号、质检编号或 SKU 检索。",
-      "requirementId": "F-005",
+      "title": "资质信息管理单口触发与局部导入",
+      "summary": "产品列表修改电压/FCC ID 后会自动同步到资质信息管理；统一在资质信息管理识别到新增/变更且两项齐全时，自动单独重新生成该 SKU 标签。批量导入仅在资质信息管理提供，采用按列名局部更新，导入后弹窗提示失败/未生图的具体 SKU 明细。",
+      "requirementId": "F-009",
       "pageId": "P-002",
-      "anchorId": "F-005",
+      "anchorId": "F-009",
       "category": "logic",
       "strictAnchor": true,
       "anchorSelector": "[data-annotation-anchor=\"a5\"]",
-      "sourceRef": "prd.html#F-005",
+      "sourceRef": "prd.html#F-009",
       "sections": [
         {
           "title": "状态与操作",
-          "content": "按平台单号、质检编号或 SKU 检索。"
+          "content": "产品列表修改电压/FCC ID 后会自动同步到资质信息管理；统一在资质信息管理识别到新增/变更且两项齐全时，自动单独重新生成该 SKU 标签。批量导入仅在资质信息管理提供，采用按列名局部更新，导入后弹窗提示失败/未生图的具体 SKU 明细。"
         },
         {
           "title": "边界与异常",
-          "content": "同单多个 SKU 应逐行匹配。证据不足的记录须人工核实。"
+          "content": "仅更新表格中填入的非空字段，空白单元格和未传入列绝不覆盖原值；仅对本次变动 SKU 异步单 SKU 出图；导入异常明细支持复制或导出。"
         },
         {
           "title": "数据来源",
-          "content": "速卖通质检周报及发货明细"
+          "content": "资质信息管理写入/同步事件与导入接口"
         },
         {
           "title": "打开方式与复用",
-          "content": "资质信息管理，打开质检异常排查"
+          "content": "资质信息管理点击「批量导入资质（局部更新）」或单行编辑"
         }
       ]
     },
     {
       "id": "ANN-006",
-      "displayNumber": "2.3",
-      "title": "发货当时",
-      "summary": "显示当时规则、文件和实际推仓结果。整改后单独更新当前状态。",
-      "requirementId": "F-006",
-      "pageId": "P-002",
-      "anchorId": "F-006",
-      "category": "data",
-      "strictAnchor": true,
-      "anchorSelector": "[data-annotation-anchor=\"a6\"]",
-      "sourceRef": "prd.html#F-006",
-      "sections": [
-        {
-          "title": "状态与操作",
-          "content": "显示当时规则、文件和实际推仓结果。整改后单独更新当前状态。"
-        },
-        {
-          "title": "边界与异常",
-          "content": "缺少历史证据时不推断责任。已发送或接收文件均不能证明贴标。"
-        },
-        {
-          "title": "数据来源",
-          "content": "单据决策记录、推仓报文和可用回执"
-        },
-        {
-          "title": "打开方式与复用",
-          "content": "质检异常排查，点击排查详情"
-        }
-      ]
-    },
-    {
-      "id": "ANN-007",
       "displayNumber": "1.4",
       "title": "原有匹配条件",
-      "summary": "保留所有平台导入入口。本体模板的 SKU 清单与贴标规则双向同步。点击查看贴标规则可切换。",
+      "summary": "保留所有平台导入入口。本体模板的 SKU 清单与贴标规则双向同步。",
       "requirementId": "F-007",
       "pageId": "P-001",
       "anchorId": "F-007",
@@ -203,7 +172,7 @@
       "sections": [
         {
           "title": "状态与操作",
-          "content": "保留所有平台导入入口。本体模板的 SKU 清单与贴标规则双向同步。点击查看贴标规则可切换。"
+          "content": "保留所有平台导入入口。本体模板的 SKU 清单与贴标规则双向同步。"
         },
         {
           "title": "边界与异常",
@@ -220,17 +189,17 @@
       ]
     },
     {
-      "id": "ANN-008",
+      "id": "ANN-007",
       "displayNumber": "1.5",
       "title": "编辑模板",
       "summary": "使用原画布编辑尺寸、字段、图片和辅助线。",
-      "requirementId": "F-008",
+      "requirementId": "F-007",
       "pageId": "P-001",
-      "anchorId": "F-008",
+      "anchorId": "F-007",
       "category": "logic",
       "strictAnchor": true,
       "anchorSelector": "[data-annotation-anchor=\"a8\"]",
-      "sourceRef": "prd.html#F-008",
+      "sourceRef": "prd.html#F-007",
       "sections": [
         {
           "title": "状态与操作",
