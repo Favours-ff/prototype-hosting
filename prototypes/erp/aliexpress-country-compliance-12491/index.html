@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>速卖通国别发品与合规前置 · V2.5 需求文档与交互原型</title>
+<title>速卖通国别发品与合规前置 · V2.6 需求文档与交互原型</title>
 <style>
   :root {
     --primary: #1677ff;
@@ -522,8 +522,8 @@
       <rect x="4" y="4" width="16" height="16" rx="4" transform="rotate(45 12 12)" stroke="#1677ff" stroke-width="2.2"/>
       <circle cx="12" cy="12" r="2.8" fill="#ff4d4f"/>
     </svg>
-    <span class="brand-title">速卖通「国别发品与合规前置」前后端需求文档</span>
-    <span class="tag tag-red hide-sm">公告 #12491 · 01-26 强校验</span>
+    <span class="brand-title">速卖通「国别发品与合规前置」产品需求</span>
+    
   </div>
 
   <div class="mode-switch" role="tablist">
@@ -540,24 +540,21 @@
   </div>
 </header>
 
-<!-- ==================== 视图一：前后端 PRD 正文 ==================== -->
 <div id="view-prd" class="main-view active">
   <div class="prd-shell">
     <aside class="toc-card" aria-label="需求目录">
       <div class="toc-head">需求目录</div>
-      <a class="toc-link active" href="#s1">本次范围</a>
+      <a class="toc-link active" href="#s1">为什么改</a>
       <a class="toc-link" href="#s3-1">刊登页</a>
       <a class="toc-link" href="#s3-2">在线商品</a>
       <a class="toc-link" href="#statusRules">资质状态</a>
-      <a class="toc-link" href="#s4">接口取数</a>
-      <a class="toc-link" href="#s6">验收与联调</a>
+      <a class="toc-link" href="#s6">怎么验收</a>
     </aside>
     <main class="prd-content">
       <div class="prd-banner">
         <h1>速卖通国别发品与合规前置</h1>
-        <p class="sub">发品时选择计划售卖国家。取得商品 ID 后，从在线商品补交资质、调整售卖范围并核对实际国别状态。</p>
+        <p class="sub">产品需求 · V2.6</p>
         <div class="f-row">
-          <span class="tag ev-spec">V2.5</span>
           <button type="button" class="btn btn-sm" onclick="jumpToProto('proto-add')">体验刊登</button>
           <button type="button" class="btn btn-primary btn-sm" onclick="jumpToProto('proto-online')">体验在线商品</button>
           <a href="https://open.aliexpress.com/announcement/index.htm#/announcement/detail?id=12491&amp;queryid=129" target="_blank" rel="noopener">速卖通公告 #12491</a>
@@ -565,93 +562,67 @@
       </div>
 
       <section id="s1" class="sec-card">
-        <h2>本次范围</h2>
-        <p>适用跨境 POP 和 POP + 半托管。页面涉及刊登和在线商品。全托、海托的发品影响单独排查。</p>
-        <p id="s2">优先完成选国、发品及资质回查，内部目标为 2026-12-29。国别详情与改国的内部目标为 2027-01-18。原方案记录的平台强校验日期为 2027-01-26。</p>
+        <h2>为什么改</h2>
+        <p>运营需要在刊登时选定计划售卖的国家，发品后再跟进资质和各国的实际上架结果。</p>
+        <p id="s2">本次覆盖跨境 POP 和 POP + 半托管，涉及刊登和在线商品两个页面。</p>
       </section>
 
       <section id="s3" class="sec-card">
-        <h2>页面改动</h2>
-        <h3 id="s3-1">刊登页</h3>
+        <h2 id="s3-1">刊登页</h2>
         <ul>
-          <li>新增「计划售卖国家/地区设置」。选定店铺和叶子类目后加载国家，默认只选平台必选国。必选国锁定，禁用国显示原因。切换店铺或类目时重新校验。</li>
-          <li>保存草稿时记录已选国家，重开时回显。复制、导入和定时发布共用新发校验。国家数据加载失败或未选有效国家时，可留草稿，发布需先补齐。</li>
-          <li>资质上传移到发品之后。已发布商品在编辑页只读展示售卖国家，改国从在线商品进入。区域零售价和常用模板沿用现有流程。</li>
+          <li>新增「计划售卖国家/地区设置」。选定店铺和具体类目后，默认勾选平台必选国。必选国不可取消，不可选的国家显示原因。</li>
+          <li>草稿保留已选国家。切换店铺或类目后，提示核对更新后的售卖范围。国家暂时加载失败或未选有效国家时，可以保存草稿，补齐后再发布。</li>
+          <li>发品后到在线商品上传资质。编辑已发布商品时，可查看已设的售卖范围，调整范围从在线商品进入。</li>
         </ul>
-
-        <h3 id="s3-2">在线商品</h3>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th scope="col">位置</th><th scope="col">展示与操作</th></tr></thead>
-            <tbody>
-              <tr><td>列表与筛选</td><td>新增「商品资质状态」一列。顶部按同一状态筛选，可与店铺、关键词和商品状态组合查询。重置后恢复「全部」。上架国家与各模块待办在对应抽屉查看。</td></tr>
-              <tr><td>上传资质</td><td>打开资质抽屉，分别处理资质文件、商品说明书、欧代和制造商绑定。平台识别完成后才能提交资质，提交后回查审核状态。只读账号进入「查看资质」。</td></tr>
-              <tr><td>修改售卖范围</td><td>在售商品打开国家选择器。已设范围可搜索、按区域调整。活动期间锁定原已选项，仅允许新增。核对变更后提交完整范围，平台回查一致后更新。</td></tr>
-              <tr><td>查看上架详情</td><td>从「修改售卖范围」进入。展示各国实际上架状态和未上架原因。「风控不通过」及「平台管控」两个页签为只读明细。</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h3 id="statusRules">商品资质状态</h3>
-        <p>按下表从上到下判定，取首个命中的状态。说明书、欧代和制造商各自回查。</p>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th scope="col">状态</th><th scope="col">判定条件</th></tr></thead>
-            <tbody>
-              <tr><td>平台识别中</td><td><code>render.status=pending</code>。</td></tr>
-              <tr><td>无需上传</td><td>识别完成，无必填单项或必填组合。</td></tr>
-              <tr><td>需上传（含驳回）</td><td>必填单项漏交或驳回，或必填组合内无通过项及待审项。</td></tr>
-              <tr><td>资质审核中</td><td>要求均已提交，仍有单项待审或组合仅有待审项。</td></tr>
-              <tr><td>资质已通过</td><td>必填单项均通过，每个必填组合至少有一项通过。</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p>首次未同步显示“—”。刷新失败时沿用最近一次有效结果并标记过期。</p>
       </section>
 
       <section id="s4" class="sec-card">
-        <h2>接口取数</h2>
-        <div class="table-wrap" id="s4-1">
+        <h2 id="s3-2">在线商品</h2>
+        <div class="table-wrap">
           <table>
-            <thead><tr><th scope="col">用途</th><th scope="col">取数与提交路径</th></tr></thead>
+            <thead><tr><th scope="col">入口</th><th scope="col">运营可以做什么</th></tr></thead>
             <tbody>
-              <tr><td>刊登选国</td><td>在 <code>aliexpress.product.sale.country.query</code> 用 <code>category_id</code> 查询新发候选，存量用 <code>product_id</code>。传 <code>business_model</code> 和 <code>lang</code>，按 <code>continent</code> 分组，取 <code>country_code</code>、<code>country_name</code>、<code>required</code>、<code>disabled</code>、<code>disable_reason</code>。发品或保存半托管草稿时传完整 <code>saled_country_list</code>。</td></tr>
-              <tr><td>资质状态</td><td>在 <code>aliexpress.item.Qualification.render</code> 和 <code>aliexpress.item.Qualification.status</code> 用 <code>product_id</code>、<code>locale</code> 查要求及审核结果。按原始 <code>key</code> 匹配，取 <code>status</code>、<code>remark</code> 汇总 <code>qual_compliance_status</code>。列表和筛选用同一个字段。</td></tr>
-              <tr><td>上传资质</td><td>在 <code>aliexpress.item.qualification.upload</code> 传 <code>file_data</code>、<code>src_file_name</code>，取 <code>url</code>。再用 <code>aliexpress.item.Qualification.submit</code> 按 <code>product_id</code> 提交变更项 <code>qualification_data</code>。原样透传 <code>key</code>，明确删除的项传 <code>deleted_qualifications</code>。</td></tr>
-              <tr><td>售卖范围</td><td>在 <code>aliexpress.offer.product.query</code> 用 <code>product_id</code> 取已设置的 <code>saled_country_list</code>，结合可选国家回显。核对原值和商品状态后，在 <code>aliexpress.product.sale.country.setting</code> 按 <code>product_id</code> 提交完整 <code>saled_country_list</code>，保存后回查。</td></tr>
-              <tr><td>上架详情</td><td>在 <code>aliexpress.product.country.status.detail</code> 用 <code>product_id</code>、<code>lang</code> 查在售商品。按 <code>result.product_country_status.tabs[].tab_type</code> 分组。取 <code>countries[]</code> 的 <code>country_code</code>、<code>country_name</code>、<code>offline_reason</code>。风控取 <code>CRO_COMPLIANCE</code>，平台管控取 <code>PLATFORM_RULE</code>。</td></tr>
+              <tr><td>商品资质状态</td><td>列表新增一列，筛选区新增同名下拉。可与店铺、关键词、商品状态一起筛选，重置后恢复全部。国家明细和补交事项在各自的详情里查看。</td></tr>
+              <tr id="s4-1"><td>上传资质</td><td>打开商品资质、说明书、欧代与制造商三个页签。查看材料要求、审核状态和驳回原因，按需补交或调整绑定。只读账号通过「查看资质」查看。</td></tr>
+              <tr id="s4-2"><td>修改售卖范围</td><td>在售商品可编辑已选国家，支持搜索或按区域选择。活动期间原已选国家锁定，可以新增。保存前核对新增和移除的国家。</td></tr>
+              <tr id="s4-3"><td>查看上架详情</td><td>从「修改售卖范围」进入，查看各国的实际结果。「风控不通过」和「平台管控」页签只展示国家、国家代码和平台原因。</td></tr>
             </tbody>
           </table>
         </div>
-        <details id="s4-2">
-          <summary>说明书、绑定与同步字段</summary>
-          <ul>
-            <li>说明书在 <code>aliexpress.item.manual.query</code> 用 <code>product_id_list</code> 和 <code>local</code> 查询，取 <code>item_manual_list.item_manual[]</code> 的 <code>item_manual_url</code>、<code>status</code>、<code>reject_reason</code>。在 <code>aliexpress.item.manual.submit</code> 按 <code>product_id</code> 提交 URL，确认删除时传空字符串。</li>
-            <li>在 <code>aliexpress.item.gpsr.query</code> 用 <code>product_id_list</code> 查询，取 <code>item_eurep_manufacturer_list.item_eu_rep_manufacturer[]</code> 下的 <code>msr_eu_id</code>、<code>manufacturer_id</code>。选项取店铺欧代与制造商列表。用 <code>aliexpress.product.bind.brandmanufacturer</code> 保存变更项。<code>msr_eu_id=-2</code> 是查询中的已解绑状态。</li>
-            <li id="s4-3">同步按店铺授权和应用分组。资质逐商品查，说明书和绑定各按 20 个商品分批。<code>missingQuery</code> 只辅助判断必填项是否全部缺失。记录失败项并单独重试。</li>
-            <li id="s4-4">按同一授权店铺和 <code>product_id</code> 关联商品与合规快照。ERP 传输与页面显示使用字符串保存大 ID。</li>
-          </ul>
-        </details>
-        <p id="s5">改国提交前重新核对平台范围。若有并发修改，刷新后让运营重新确认。活动状态未知时暂停减少国家。平台回包超时或结果不明确时先回查。</p>
+        <p id="s5">有未保存的变更时，离开前可选择继续修改或放弃。若售卖范围已被改动，显示最新范围供运营重新确认。保存结果尚未确认时，提示等待确认。</p>
+
+        <h3 id="statusRules">商品资质状态</h3>
+        <div class="table-wrap" id="s4-4">
+          <table>
+            <thead><tr><th scope="col">状态</th><th scope="col">含义</th></tr></thead>
+            <tbody>
+              <tr><td>平台识别中</td><td>平台仍在确认需要哪些材料。识别完成后可以提交。</td></tr>
+              <tr><td>无需上传</td><td>平台未要求上传必填的商品资质。</td></tr>
+              <tr><td>需上传（含驳回）</td><td>有必填资质缺失，或已提交的材料被驳回。任选一项的资质组合按平台要求提交。</td></tr>
+              <tr><td>资质审核中</td><td>必填资质已提交，仍有材料等待审核。</td></tr>
+              <tr><td>资质已通过</td><td>已满足商品资质要求。说明书、欧代与制造商的状态在各自页签查看。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>首次暂无结果时显示「—」。状态更新失败时展示上次结果，并提示该结果可能已过期。</p>
       </section>
 
       <section id="s6" class="sec-card">
-        <h2>关键验收</h2>
+        <h2>怎么验收</h2>
         <ul>
-          <li>选择店铺和类目后，只预选必选国。保存草稿、重开并发品，确认国家范围一致。</li>
-          <li>按资质状态筛选，列表只显示匹配商品。重置后恢复全部，两个新增操作均能打开对应抽屉。</li>
-          <li>活动商品可新增国家，原已选国家保持锁定。保存、回查、重开后，选择与平台范围一致。</li>
-          <li>平台识别中禁止提交。补交驳回项后，状态按回查更新，其他已通过材料保留。</li>
-          <li>从改国抽屉查看上架详情。风控不通过和平台管控直接展示国家码及原因。</li>
+          <li>新发商品默认只选必选国，禁用国能查看原因。重开草稿后，国家选择与保存时一致。</li>
+          <li>资质状态筛选只显示匹配的商品。操作列能打开「上传资质」和「修改售卖范围」。</li>
+          <li>平台识别中无法提交。有材料驳回时，可以查看原因并补交对应材料。</li>
+          <li>活动商品能新增国家，已设置的国家保持锁定。放弃编辑后，重开仍显示原范围。</li>
+          <li id="s7">在售卖范围里能查看上架详情。风控不通过和平台管控能直接看到原因。</li>
         </ul>
-        <h3 id="s7">上线前联调</h3>
-        <p>核实旧发布入口及多应用授权、半托管草稿与二阶段的关联、区域零售价报文兼容、活动标记、上传方法名及解绑入参。用有命中的实际商品核对国别回包及原因字段。原型使用模拟数据。</p>
+        <p class="f-help">交互原型使用模拟数据。</p>
       </section>
     </main>
   </div>
 </div>
 
-<!-- ==================== 视图二：交互原型 ==================== -->
+<!-- 交互原型 -->
 <div id="view-proto" class="main-view">
   <div class="proto-shell">
     <!-- 左侧菜单：完整保留现有 yh-aliexpress 菜单，标出本次改动的 2 个页面 -->
@@ -660,7 +631,7 @@
       <button class="sider-btn unchanged" onclick="showToast('「基础配置」本期公告改造无改动，原样保留','')">
         <span>基础配置</span><span class="tag tag-gray" style="height:18px;font-size:10.5px;">无改动</span>
       </button>
-      <button class="sider-btn unchanged" onclick="showToast('「刊登管理」列表无改动；点击添加/编辑进入改造后的 productAdd','')">
+      <button class="sider-btn unchanged" onclick="showToast('从「添加/编辑商品」体验刊登。','')">
         <span>刊登管理</span><span class="tag tag-gray" style="height:18px;font-size:10.5px;">无改动</span>
       </button>
       <button class="sider-btn active" id="navProtoAdd" onclick="switchProtoPage('proto-add')">
@@ -675,7 +646,7 @@
 
       <div class="sider-note">
         <strong>原型范围说明</strong><br/>
-<b>V2.5 · 模拟数据</b><br>操作仅在本页生效，不会修改店铺。点击 F1–F9 查看对应规则。<br>
+<b>V2.6 · 模拟数据</b><br>操作仅在本页生效，不会修改店铺。点击 F1–F9 查看对应规则。<br>
       </div>
     </aside>
 
@@ -685,10 +656,10 @@
         <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
           <div>
             <h2 style="font-size:18px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              添加 / 编辑商品（<code>/yh-aliexpress/productAdd</code>）
+              添加 / 编辑商品
               <span class="tag tag-blue" id="paModeBadge">新发模式 · 可售国必填</span>
             </h2>
-            <p class="f-help" style="margin-top:3px;">保留原有全部发品区块，仅新增「可售国家设置（F1）」、编辑存量只读引导（F2，不改现有区域零售价）并剥离旧资质区块（F3）。</p>
+            <p class="f-help" style="margin-top:3px;">发品时选择计划售卖国家。资质材料在发品后补交。</p>
           </div>
           <div class="f-row">
             <span class="f-help">原型状态切换：</span>
@@ -702,15 +673,15 @@
         <div class="p-card">
           <div class="p-card-head">
             <div class="p-card-title">基础信息 <span class="tag tag-gray">现有区块 · 原样保留</span></div>
-            <span class="f-help">选择店铺与叶子类目后，自动触发 F1 拉取可售国家</span>
+            <span class="f-help">选择店铺和商品类目后可查看可选国家。</span>
           </div>
           <div class="p-card-body">
             <div class="form-2">
               <div class="f-item">
                 <label class="f-label"><span class="req">*</span>店铺别名</label>
                 <select id="paShop" onchange="onPaShopOrCatChange()">
-                  <option value="SMT001">SMT001（POP + 半托管 · 已命中灰度）</option>
-                  <option value="SMT065">SMT065（纯 POP · 已命中灰度）</option><option value="SMT030">SMT030（POP + 半托管 · 未命中灰度）</option>
+                  <option value="SMT001">SMT001（POP + 半托管）</option>
+                  <option value="SMT065">SMT065（纯 POP）</option><option value="SMT030">SMT030（POP + 半托管）</option>
                 </select>
               </div>
               <div class="f-item">
@@ -744,12 +715,12 @@
               <span class="tag tag-del">本次下线剥离</span>
               <button class="pin" onclick="openPinDrawer('F3')">F3</button>
             </div>
-            <span class="f-help">停用 <code>aliexpress.category.qualifications.list</code></span>
+            
           </div>
           <div class="p-card-body" style="padding:12px 18px;">
             <div class="alert alert-info" style="margin:0;">
-              根据速卖通公告 #12491，商品资质已与发品解耦。请先完成商品发布获取 <code>product_id</code>，随后前往
-              <button class="btn-link" onclick="switchProtoPage('proto-online')">在线商品 → 合规资质管理</button>
+              发品完成后，请前往
+              <button class="btn-link" onclick="switchProtoPage('proto-online')">在线商品 → 上传资质</button>
               提交资质文件、商品说明书及绑定欧代/制造商。
             </div>
           </div>
@@ -763,7 +734,7 @@
               <span class="tag tag-gray">现有区块 · 零改动不联动</span>
               <button class="pin" onclick="openPinDrawer('F2')">F2</button>
             </div>
-            <span class="f-help">保持你现有的 POP 国家/地区选择与「常用模板」不变，不和上方可售国家做前端强联动</span>
+            <span class="f-help">区域售价和常用模板沿用现有流程。</span>
           </div>
           <div class="p-card-body">
             <div class="f-row" style="justify-content:space-between;">
@@ -784,7 +755,7 @@
         <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
           <div>
             <h2 style="font-size:18px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              在线商品（<code>/yh-aliexpress/productOnline</code>）
+              在线商品
 
             </h2>
 
@@ -862,11 +833,11 @@
 <div id="paStickyBar" class="sticky-bar">
   <div class="f-row" style="min-width:0;flex:1;flex-wrap:nowrap;overflow:hidden;">
     <button class="btn" onclick="switchTopMode('prd')">返回 PRD</button>
-    <span class="f-help" id="paFooterApi" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">提交接口：<code>/aliExpressApi/product/postProduct</code> · 强制校验 <code>saled_country_list</code></span>
+    
   </div>
   <div class="f-row" style="flex-shrink:0;flex-wrap:nowrap;">
 <button class="btn" id="restoreDemo" onclick="restoreDemo()" hidden>重开草稿</button><button class="btn" id="saveDemo" onclick="saveDemo()">保存草稿</button>
-    <button class="btn btn-primary" onclick="mockPublishValidate()">预检并查看发品报文</button>
+    <button class="btn btn-primary" id="paReviewAction" onclick="mockPublishValidate()">核对并发布</button>
   </div>
 </div>
 
@@ -968,64 +939,25 @@ function jumpToOnlineCountryDrawer() {
   setTimeout(()=>editMarkets(editIdx),150);
 }
 
-// ===== F1–F9 需求标注字典（点击原型角标直出前后端 PRD 细则） =====
+// 产品交互标注
 const PIN_DOCS = {
-  F1: {
-    title: "F1 · productAdd 新增必填「可售国家设置」",
-fe:"点击选择框展开双栏，左侧切换区域，右侧选择国家。搜索后批量操作只影响匹配结果，必选与禁用项受保护。",
-    be: "按店铺授权查灰度与可选国家。默认仅选必选国，未命中灰度也保留入口。新发和草稿保存透传 saled_country_list。"
-  },
-  F2: {
-    title: "F2 · 编辑存量只读态（区域零售价保持原样不联动）",
-    fe: "现有区域零售价和常用模板零改动，不与 F1 做前端强联动；编辑存量已发布商品时 F1 可售国区只读并引导去在线商品改国。",
-    be: "编辑接口不传可售国家。只在平台确认价格冲突时提示过滤范围，仅调整本次提交报文。模板、草稿保留原值。"
-  },
-  F3: {
-    title: "F3 · 剥离原「资质信息」区块与旧接口下线",
-    fe: "移除原类目资质表单与上传控件，原位置改为蓝色提示条引导至在线商品合规资质抽屉。",
-    be: "停止调用 CategoryController.getCategoryQualifications（aliexpress.category.qualifications.list）；历史草稿旧资质字段只读保留不再写入。"
-  },
-  F4: {
-    title: "F4 · 商品资质状态、筛选与行内操作",
-    fe: "列表展示商品资质状态，顶部按同一状态筛选。操作列新增「上传资质」和「修改售卖范围」。上架详情通过售卖范围选择器打开。",
-    be: "在 Qualification.render 和 Qualification.status 用 product_id 查询，汇总为 qual_compliance_status。missingQuery 辅助判断缺失。"
-  },
-  F5: {
-    title: "F5 · 抽屉 A：国别状态详情 & 全量覆盖修改可售国",
-    fe:"修改售卖范围时常驻显示区域和国家，可搜索、按状态筛选、重置并核对变更。平台活动期间原已选国锁定，本次新增仍可撤销。",
-    be: "候选国家取 sale.country.query，已选取商品详情 saled_country_list，在售取 country.status.detail。提交前复核，变更后全量保存并回查。"
-  },
-  F6: {
-    title: "F6 · 抽屉 B-1：商品资质 4 步闭环",
-fe:"识别中禁止提交。完成后按市场分组展示资质卡片、材料要求和驳回原因。上传文件仅修改对应的 key。",
-    be: "中台新增 qualificationRender / Status / Upload / Submit；铁律：key 逐字符原样透传严禁修改大小写/trim；locale=zh_CN；仅变更项传 qualification_data。"
-  },
-  F7: {
-    title: "F7 · 抽屉 B-2：商品说明书独立提交与删除",
-    fe: "回显审核状态（-1/0/1/2）与驳回原因；上传新文件先换 URL 再提交；点击删除弹窗确认后传空字符串删除。",
-    be: "中台新增 manualQuery（注意官方参数名拼写为 local 无 e，单次 ≤20）与 manualSubmit（item_manual_url 传空即删除）。"
-  },
-  F8: {
-    title: "F8 · 抽屉 B-3：欧代 & 制造商独立绑定/解绑",
-    fe: "回显已绑定欧代与制造商（msr_eu_id=-2 明确展示为「已解绑」），支持单独绑定或解绑其一不互相覆盖。",
-    be: "中台新增 merchant/msrList、product/bindBrandManufacturer、compliance/gpsrQuery（单次 ≤20），复用既有 MerchantController.getManufactureList。"
-  },
-  F9: {
-    title: "F9 · 资质状态同步与只读权限",
-    fe: "展示最近一次有效的商品资质状态，只读账号可查看资质。",
-    be: "同步任务按店铺分组。逐商品查 render、status 更新资质五态。说明书和绑定各按 20 条分批查询，失败时保留最近的有效数据。"
-  }
+  F1: { title:"计划售卖国家/地区", rule:"选定店铺和类目后选择国家。平台必选国已勾选且锁定，不可选的国家显示原因。草稿自动带回已选项。" },
+  F2: { title:"查看已设置的售卖范围", rule:"编辑已经发布的商品时可查看售卖范围。要调整国家，从在线商品进入「修改售卖范围」。" },
+  F3: { title:"发品后补充资质", rule:"在在线商品找到已发布商品，点击「上传资质」，按需要补交商品资质、说明书或完善绑定。" },
+  F4: { title:"商品资质状态与操作", rule:"运营可在列表查看商品资质状态，也可按状态筛选。点击行尾「上传资质」或「修改售卖范围」进入对应页面。" },
+  F5: { title:"修改售卖范围", rule:"搜索或按区域选择国家，核对本次新增和移除后保存。活动期间原已选国家锁定，可新增国家。「查看上架详情」展示实际结果。" },
+  F6: { title:"补交商品资质", rule:"平台识别完成后，按适用市场查看材料要求和驳回原因。补交时只影响本次编辑的材料。" },
+  F7: { title:"商品说明书", rule:"查看当前说明书、审核状态和驳回原因。可上传新说明书，删除前需确认。" },
+  F8: { title:"欧代与制造商", rule:"查看当前绑定，可分别调整欧代和制造商。修改一项时保留另一项。" },
+  F9: { title:"状态展示与权限", rule:"状态更新失败时展示上次结果并提示过期。只读账号可查看资质内容。" }
 };
 function openPinDrawer(code) {
-  const d = PIN_DOCS[code];
-  if (!d) return;
+  const annotation = PIN_DOCS[code];
+  if (!annotation) return;
   openDrawer(
-    `<span class="pin" style="margin:0 6px 0 0;">${code}</span> ${esc(d.title)}`,
-    `<div class="alert alert-info" style="margin-top:0;"><strong>前端交互规则：</strong><br/>${esc(d.fe)}</div>
-     <div class="alert alert-ok"><strong>后端与中台契约：</strong><br/>${esc(d.be)}</div>
-     <p class="f-help">完整字段、错误码、表字段建议 与验收用例可切换顶部「需求文档（前后端 PRD）」查阅。</p>`,
-    `<button class="btn" onclick="closeDrawer()">关闭</button>
-     <button class="btn btn-primary" onclick="closeDrawer();switchTopMode('prd')">前往 PRD 正文</button>`
+    esc(annotation.title),
+    '<p>' + esc(annotation.rule) + '</p>',
+    '<button class="btn" onclick="closeDrawer()">关闭</button><button class="btn btn-primary" onclick="closeDrawer();switchTopMode(\'prd\')">查看需求</button>'
   );
 }
 
@@ -1134,9 +1066,7 @@ function setAddMode(mode,idx=editIdx){
   document.getElementById("paModeBadge").className = "tag " + (mode === "new" ? "tag-blue" : "tag-warn");
   document.getElementById("paEditReadonlyTip").style.display = mode === "edit" ? "block" : "none";
 
-  document.getElementById("paFooterApi").innerHTML = mode === "new"
-    ? `提交接口：<code>/aliExpressApi/product/postProduct</code>（半托走 <code>choicePreProductDraft</code>）· 必传 <code>saled_country_list</code>`
-    : `提交接口：<code>/aliExpressApi/product/editProduct</code> · 不传 <code>saled_country_list</code>（改国走在线商品）`;
+  el("paReviewAction").textContent = mode === "edit" ? "核对并保存" : "核对并发布";
   applyAdd(s);
 }
 
@@ -1146,26 +1076,22 @@ function onPaShopOrCatChange(){
 }
 
 function mockPublishValidate() {
-  const codes = PA_COUNTRY_GROUPS.flatMap(g => g.items).filter(c => c.checked).map(c => c.code);
-  if (paMode === "new" && !codes.length) {
-    showToast("拦截：saled_country_list 为必填，请至少选择 1 个可售国家！", "err");
-    return;
-  }
-  const shop = document.getElementById("paShop").value;
-  const api = paMode === "edit" ? "/aliExpressApi/product/editProduct" : (shop !== "SMT065" ? "/aliExpressApi/product/choicePreProductDraft (半托管一阶段)" : "/aliExpressApi/product/postProduct (POP)");
-  const payload = {
-    shop_alias: shop,
-    category_id: document.getElementById("paCat").value,
-    subject: document.getElementById("paTitle").value,
-    ...(paMode === "new" ? { saled_country_list: codes } : { product_id: ONLINE_DATA[editIdx].id })
-
-  };
+  const data = stateAdd();
+  const editing = paMode === "edit";
+  if (!data.title.trim()) return showToast("请填写产品标题", "warn");
+  if (!editing && !data.codes.length) return showToast("请至少选择一个计划售卖国家或地区", "err");
+  const title = editing ? "核对商品变更" : "核对发布信息";
+  const action = editing ? "模拟更新商品" : data.shop === "SMT065" ? "模拟发布" : "模拟保存半托管草稿";
+  const countries = data.codes.map(code => esc(countryName(code))).join("、");
+  const category = esc(el("paCat").selectedOptions[0]?.textContent || "");
   openModal(
-    "模拟预检 · 核对关键字段",
-    `<div class="alert alert-ok" style="margin-top:0;">前置校验通过！目标中台接口：<code>${esc(api)}</code></div>
-     <pre style="background:#141824;color:#e2e8f0;padding:12px 14px;border-radius:6px;font-size:12px;overflow:auto;">${esc(JSON.stringify(payload, null, 2))}</pre>`,
-    `<button class="btn" onclick="closeModal()">关闭</button>
-     <button class="btn btn-primary" onclick="publishDemo()">${paMode==="edit"?"模拟更新商品":shop==="SMT065"?"模拟发布":"模拟保存一阶段草稿"}</button>`
+    title,
+    `<table class="ae-reasons"><tbody><tr><th scope="row">店铺</th><td>${esc(data.shop)}</td></tr>
+    <tr><th scope="row">类目</th><td>${category}</td></tr>
+    <tr><th scope="row">商品标题</th><td>${esc(data.title)}</td></tr>
+    <tr><th scope="row">计划售卖国家/地区</th><td>${countries}</td></tr></tbody></table>`,
+    `<button class="btn" onclick="closeModal()">返回</button>
+     <button class="btn btn-primary" onclick="publishDemo()">${action}</button>`
   );
 }
 let demoSeq=0;
@@ -1175,7 +1101,7 @@ function publishDemo(second=false){
  if(paMode==='edit'){ONLINE_DATA[editIdx].title=data.title;renderOnlineTable();return showToast('已模拟更新标题，国家保持原样','ok')}
  if(data.shop!=='SMT065'&&!second){
    saveDemo();
-   return openModal('半托管 · 一阶段草稿已保存','<p>店铺 '+data.shop+'　已选国家 '+data.codes.join('、')+'</p><p>二阶段提交沿用当前草稿，成功后进入商品审核。</p>','<button class="btn" onclick="closeModal()">保留草稿</button><button class="btn btn-primary" onclick="publishDemo(true)">模拟提交第二阶段</button>')
+   return openModal('半托管草稿已保存','<p>店铺 '+data.shop+'　已选国家 '+data.codes.join('、')+'</p><p>现在可以提交发布，也可以保留草稿稍后继续。</p>','<button class="btn" onclick="closeModal()">保留草稿</button><button class="btn btn-primary" onclick="publishDemo(true)">模拟提交发布</button>')
  }
  const r={id:'DEMO-'+(++demoSeq),spu:'模拟新发',shop:data.shop,cat:data.cat,mode:data.shop==='SMT065'?'纯 POP':'POP+半托管',title:data.title,status:'AUDITING',statusText:'平台审核中',qualStatus:'PENDING_IDENTIFY',renderStatus:'pending',saled:data.codes,manual:{status:-1,url:'',reason:''},gpsr:{msrEuId:'',manufacturerId:''}};
  const idx=ONLINE_DATA.push(r)-1;
@@ -1513,10 +1439,10 @@ function openComplianceDrawer(idx,pane=0,code="") {
   if (isPending) {
     body = `
       <div class="alert alert-warn" style="margin-top:0;">
-        <strong>平台算法识别中（<code>render.status = "pending"</code>）：</strong><br/>
-        当前返回的资质列表不是最终要求，系统已禁用提交按钮。请 30 秒后点击下方「刷新资质要求」，待变为 <code>finish</code> 后再提交。
+        <strong>平台识别中</strong><br/>
+        平台正在确认需要哪些材料。请稍后刷新，识别完成后再提交。
       </div>
-      <button class="btn btn-primary" onclick="mockFinishPending(${idx})">模拟 30 秒后刷新（切换为 finish）</button>
+      <button class="btn btn-primary" onclick="mockFinishPending(${idx})">刷新资质要求</button>
     `;
   } else {
     const mStatusMap = { "-1":"未提交", "0":"待审核", "1":"审核通过", "2":"审核拒绝" };
@@ -1537,10 +1463,10 @@ function openComplianceDrawer(idx,pane=0,code="") {
       <div id="cp-manual" class="comp-pane" style="display:none;">
         <div style="border:1px solid var(--border-light);border-radius:6px;padding:12px;">
           <div style="margin-bottom:8px;">
-            当前审核状态：<span class="tag ${mTagMap[String(item.manual.status)]}">${mStatusMap[String(item.manual.status)]} (status=${item.manual.status})</span>
+            当前审核状态：<span class="tag ${mTagMap[String(item.manual.status)]}">${mStatusMap[String(item.manual.status)]}</span>
           </div>
           ${item.manual.reason ? `<div class="alert alert-danger" style="margin:6px 0 10px;">驳回原因：${esc(item.manual.reason)}</div>` : ''}
-          <div class="f-help" style="margin-bottom:10px;">当前说明书 URL：<code>${item.manual.url || '暂无'}</code></div>
+          <div class="f-help" style="margin-bottom:10px;">当前说明书　${esc(item.manual.url || '暂无')}</div>
           ${!ro ? `<div class="f-row">
             <button class="btn btn-primary btn-sm" onclick="mockUploadManual(${idx})">模拟上传并提交 PDF</button>
 ${item.manual.status!==-1?`<button class="btn btn-danger-ghost btn-sm" onclick="mockDeleteManual(${idx})">删除说明书</button>`:""}
@@ -1552,7 +1478,7 @@ ${item.manual.status!==-1?`<button class="btn btn-danger-ghost btn-sm" onclick="
       <div id="cp-gpsr" class="comp-pane" style="display:none;">
         <div style="border:1px solid var(--border-light);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:12px;">
           <div class="f-item">
-            <label class="f-label">欧盟责任人（<code>msr_eu_id</code>，<code>-2</code> 表示已解绑）</label>
+            <label class="f-label">欧盟责任人</label>
             <select id="gpsrMsrSel" ${ro?'disabled':''}>
               <option value="536" ${item.gpsr.msrEuId==='536'?'selected':''}>APEX CE SPECIALISTS GMBH (ID: 536)</option>
               <option value="-2" ${item.gpsr.msrEuId==='-2'?'selected':''}>解绑欧盟责任人</option>
@@ -1560,13 +1486,13 @@ ${item.manual.status!==-1?`<button class="btn btn-danger-ghost btn-sm" onclick="
             </select>
           </div>
           <div class="f-item">
-            <label class="f-label">制造商（<code>manufacturer_id</code>，来自既有 <code>merchant.manufacture.list</code>）</label>
+            <label class="f-label">制造商</label>
             <select id="gpsrMfgSel" ${ro?'disabled':''}>
               <option value="259254944" ${item.gpsr.manufacturerId==='259254944'?'selected':''}>Shenzhen Rongbo Jiachuang Tech Co., Ltd. (ID: 259254944)</option>
               <option value="" ${item.gpsr.manufacturerId===''?'selected':''}>未绑定 / 解绑制造商</option>
             </select>
           </div>
-          <div class="f-help">提交调用 <code>aliexpress.product.bind.brandmanufacturer</code>，支持单独绑定或解绑其一。</div>${!ro?`<button class="btn btn-primary" onclick="saveGpsr(${idx})">保存绑定变更</button>`:""}
+          ${!ro?`<button class="btn btn-primary" onclick="saveGpsr(${idx})">保存绑定变更</button>`:""}
         </div>
       </div>
     `;
@@ -1591,7 +1517,7 @@ function mockFinishPending(idx) {
   ONLINE_DATA[idx].renderStatus = "finish";
   ONLINE_DATA[idx].qualStatus = "NEED_SUBMIT";
   ONLINE_DATA[idx].needBind=true; ONLINE_DATA[idx].needManual=true;
-  showToast("已重新调用 Qualification.render：状态已更新为 finish，现可提交资质", "ok");
+  showToast("资质要求已更新，可以提交材料", "ok");
   renderOnlineTable();
   openComplianceDrawer(idx);
 }
@@ -1692,6 +1618,7 @@ if(location.hash==='#country-status') openCountryDrawer(0,3);
 </script>
 </body>
 </html>
+
 
 
 
