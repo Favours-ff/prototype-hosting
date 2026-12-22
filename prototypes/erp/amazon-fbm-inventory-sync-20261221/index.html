@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>亚马逊 FBM Listing 拉取改造与多仓库存同步 PRD</title>
+  <title>亚马逊 FBM Listing 拉取改造与多仓库存同步 PRD（v1.1）</title>
   <style>
     :root {
       --bg:#f6f8fb; --card:#fff; --ink:#172133; --muted:#617086; --line:#e3e8f0;
@@ -44,6 +44,7 @@
     .bg-box p + p { margin-top:6px; }
     .alert { padding:12px 15px; border-radius:10px; font-size:13px; margin-bottom:14px; border:1px solid #f2d79c; background:var(--warn-bg); color:#6d4406; }
     .alert.red { border-color:#efc2c6; background:var(--red-bg); color:#822127; }
+    .alert.blue { border-color:#c6daf7; background:var(--blue-bg); color:#1a3f82; }
     .alert ul { margin:6px 0 0; padding-left:18px; }
     .alert li { margin-bottom:3px; }
 
@@ -151,7 +152,7 @@
     <header class="top">
       <div>
         <h1>亚马逊 FBM Listing 拉取改造与多仓库存同步 PRD</h1>
-        <p class="sub">版本 v1.0 · 2026-12-21 · 基于 AMZ67_US SP-API 实测与需求评审定稿 · 状态：<span class="tag blue">需求稿</span></p>
+        <p class="sub">DEMO-5443 · 版本 v1.1 · 2026-12-22 评审修订定稿（已补齐分仓明细子表、互斥校验、防重锁与双层解析口径）· <span class="tag blue">需求稿</span></p>
       </div>
       <div class="top-actions">
         <button class="btn" id="toggleAllBtn" type="button">展开全部章节</button>
@@ -162,15 +163,15 @@
     <nav class="tabs" role="tablist">
       <button class="tab active" data-tab="overview" type="button">
         1. 业务总览与核心规则
-        <small>背景范围 · 流程图 · R1~R9 规则</small>
+        <small>背景范围 · 流程图 · R1~R10 规则</small>
       </button>
       <button class="tab" data-tab="design" type="button">
         2. 数据模型与页面改造
-        <small>表结构扩展 · 仓库映射 · 任务调度</small>
+        <small>4 张表结构 · 仓库互斥映射 · 调度</small>
       </button>
       <button class="tab" data-tab="dev" type="button">
         3. 研发接口契约与验收
-        <small>中台接口 · 实测报文 · AC-01~12</small>
+        <small>中台接口 · 双层解析 · AC-01~14</small>
       </button>
     </nav>
 
@@ -179,12 +180,12 @@
       <div class="card">
         <div class="card-head">
           <h2>一、需求背景与目标</h2>
-          <span class="hint">证据口径：<span class="tag ok">实测</span> 已验证数据 / <span class="tag blue">需求稿</span> 拟定规则 / <span class="tag warn">待核对</span> 需实跑确认</span>
+          <span class="hint">证据口径：<span class="tag ok">实测</span> 已验证数据 / <span class="tag blue">需求稿</span> 拟定规则 / <span class="tag warn">待核对</span> 需联调确认</span>
         </div>
 
         <div class="bg-box">
-          <p><strong>现状问题（<span class="tag ok">实测</span>）：</strong>ERP 现有亚马逊商品表 <code>amazon_db.amazon_listing</code> 仅通过旧 FBA 报表拉取数据，全表 17,326 条均为 FBA 记录且停更于 2025-01-10。当前自发货（FBM / MFN）店铺（如 <code>AMZ67_US</code>，近 30 天出单 1,703 笔、在售 FBM 链接 79 条、后台配置 4 个发货仓）缺乏 Listing 底表与库存自动同步能力，依赖人工在亚马逊后台改库存，多仓发货易错、易超卖。</p>
-          <p><strong>本期目标（<span class="tag blue">需求稿</span>）：</strong>通过服务中台接入亚马逊现代 SP-API（Listings Items API + Supply Sources API + JSON_LISTINGS_FEED），补齐 FBM Listing 与店铺多仓拉取，打通「ERP 系统仓可用库存（扣减 Pending 与未锁库占用）→ 亚马逊 FBM 多仓库存」自动同步闭环。</p>
+          <p><strong>现状问题（<span class="tag ok">实测</span>）：</strong>ERP 现有亚马逊商品表 <code>amazon_db.amazon_listing</code> 仅通过旧 FBA 报表拉取数据，全表 17,326 条均为 FBA 记录且停更于 2025-01-10。当前自发货（FBM / MFN）店铺（如 <code>AMZ67_US</code>，近 30 天出单 1,703 笔、在售 FBM 链接 79 条、后台配置 4 个发货仓）缺乏 Listing 底表与库存自动同步能力，依赖人工在亚马逊后台改库存，多仓发货效率低且易出错。</p>
+          <p><strong>本期目标（<span class="tag blue">需求稿</span>）：</strong>通过服务中台接入亚马逊现代 SP-API（Listings Items API + Supply Sources API + JSON_LISTINGS_FEED），补齐 FBM Listing 与店铺多仓拉取，打通「ERP 系统仓可用库存 → 亚马逊 FBM 多仓库存」自动同步闭环，并做好并发防重、互斥校验与备货天数防覆盖保护。</p>
         </div>
 
         <div class="kpi-grid">
@@ -193,8 +194,8 @@
             <strong>店铺 + 站点 + MSKU + 仓库 ID</strong>
           </div>
           <div class="kpi">
-            <span>真实库存取值字段</span>
-            <strong>顶层 fulfillmentAvailability</strong>
+            <span>库存 / 备货双层来源</span>
+            <strong>顶层取库存 · 属性层取备货日</strong>
           </div>
           <div class="kpi">
             <span>线上写权限验证</span>
@@ -211,20 +212,20 @@
             <h3><span class="tag ok">本期范围</span> 做什么</h3>
             <ul>
               <li>中台新增亚马逊 Listings Items API（拉取与单条改库）和 Supply Sources API（拉取多仓）。</li>
-              <li>改造亚马逊 Listing 拉取任务，全量/增量拉回 FBM、FBA 与变体父体并打标隔离。</li>
-              <li>新增「亚马逊店铺仓（<code>supplySourceId</code> / <code>DEFAULT</code>）↔ ERP 系统发货仓」映射配置。</li>
-              <li>实现 FBM 多仓库存自动同步（含 Pending 待付款及已付款未锁库订单扣减）与人工手动触发同步。</li>
+              <li>改造亚马逊 Listing 拉取任务，全量/增量拉回 FBM、FBA 与变体父体，分仓数据落入明细子表。</li>
+              <li>新增「亚马逊店铺仓（<code>supplySourceId</code> / <code>DEFAULT</code>）↔ ERP 系统发货仓」映射配置及互斥校验。</li>
+              <li>实现 FBM 多仓库存自动同步（含分布式防重锁与异步 Feed 在途保护）与人工手动触发同步。</li>
               <li>复用在售列表 SKU 维度同步开关、假期模式跳过与同步日志回溯。</li>
             </ul>
           </div>
           <div class="scope-box">
-            <h3><span class="tag red">明确不做</span> 本期边界</h3>
+            <h3><span class="tag red">明确不做</span> 本期边界（含二期预留）</h3>
             <ul>
+              <li><strong>一期暂不做 Pending（待付款/风控审核中）及已付款未锁库订单扣减</strong>（多仓场景下 Pending 单未分仓，扣减归属放二期规划；一期通过安全库存兜底）。</li>
               <li><strong>严禁修改 FBA（<code>AMAZON_*</code>）库存</strong>与 FBA 货件入库数据。</li>
               <li>不做商品标题、图片、售价、促销活动或备货天数的主动编辑。</li>
-              <li>不处理 FBM 促销活动独立锁库池（亚马逊 FBM 促销共扣同一可售池，无独立锁库接口）。</li>
+              <li>不处理 FBM 促销活动独立锁库池（FBM 促销共扣同一可售池，无独立锁库接口）。</li>
               <li>不兼容已废弃的旧 XML（<code>POST_INVENTORY_AVAILABILITY_DATA</code>）与平铺库存文件。</li>
-              <li>不新做多仓切换向导页（若链接从 <code>DEFAULT</code> 切多仓，需先实测过渡规则再按需迭代）。</li>
             </ul>
           </div>
         </div>
@@ -233,7 +234,7 @@
       <div class="card">
         <div class="card-head">
           <h2>二、业务流程全景图</h2>
-          <span class="hint">按「数据准备 → 库存计算与推送 → 门禁与异常恢复」三层拆解</span>
+          <span class="hint">按「数据准备 → 库存计算与推送 → 并发锁与异常恢复」三层拆解</span>
         </div>
 
         <div class="flow-board">
@@ -251,13 +252,13 @@
               </div>
               <div class="f-node">
                 <div class="n-top"><span class="n-step">Step 2</span></div>
-                <strong>拉取店铺多仓列表</strong>
-                <p>调 <code>Supply Sources API</code> 拉取 <code>supplySourceId</code>、别名与地址，供绑定 ERP 系统仓。</p>
+                <strong>拉取多仓并配置互斥映射</strong>
+                <p>调 <code>Supply Sources API</code> 拉回 <code>supplySourceId</code> 绑定 ERP 仓；同店同站 <code>DEFAULT</code> 与多仓互斥。</p>
               </div>
               <div class="f-node">
                 <div class="n-top"><span class="n-step">Step 3</span></div>
-                <strong>拉取 Listing 底表</strong>
-                <p>调 <code>searchListingsItems</code> 落库 FBM/FBA 渠道、父子体标记、真实可售数及历史备货/补货字段。</p>
+                <strong>双层解析落库主子表</strong>
+                <p>调 <code>searchListingsItems</code>：顶层取线上实时库存，属性层取各仓备货/补货日，落入分仓明细子表。</p>
               </div>
               <div class="f-node">
                 <div class="n-top"><span class="n-step">Step 4</span></div>
@@ -271,33 +272,33 @@
           <div class="lane main">
             <div class="lane-head">
               <div class="lane-title"><span class="lane-num">2</span> FBM 多仓库存计算与自动同步主流程</div>
-              <span class="lane-sub">按「店铺 + 站点 + MSKU」整组聚合该 SKU 下全部启用仓推送</span>
+              <span class="lane-sub">加防重锁 → 过滤在途与无变更 → 按 MSKU 整组聚合全仓推送</span>
             </div>
             <div class="h-flow-5">
               <div class="f-node">
                 <div class="n-top"><span class="n-step">Step 1</span></div>
-                <strong>前置门禁过滤</strong>
-                <p>仅放行：授权有效、非假期模式、FBM 子体、SKU 同步开关开启且存在有效映射的记录。</p>
+                <strong>门禁过滤与加锁</strong>
+                <p>过滤授权/假期/FBA/父体/开关/互斥冲突；按店铺+站点加分布式锁，跳过存在在途 Feed 的 MSKU。</p>
               </div>
               <div class="f-node key">
-                <div class="n-top"><span class="n-step">Step 2</span><span class="n-badge">防超卖核心</span></div>
-                <strong>按仓计算推送库存</strong>
-                <p>仓可用库存减去 <code>Pending</code> 待付款与已付款未锁库订单件数，按组合倍率换算并扣安全库存。</p>
+                <div class="n-top"><span class="n-step">Step 2</span><span class="n-badge">比对与去重</span></div>
+                <strong>计算库存与无变更跳过</strong>
+                <p>按绑定仓可用库存与组合倍率扣安全库存；常规同步仅比对 <code>last_push_quantity</code>，一致则跳过。</p>
               </div>
               <div class="f-node">
                 <div class="n-top"><span class="n-step">Step 3</span></div>
                 <strong>整组拼装防覆盖</strong>
-                <p>按 MSKU 聚合全部启用仓数组；历史备货天数/补货日非空则原样带回，为空则不传。</p>
+                <p>按 MSKU 聚合全部启用仓数组；分仓子表历史备货/补货日非空则原样带回，为空则不传。</p>
               </div>
               <div class="f-node">
                 <div class="n-top"><span class="n-step">Step 4</span></div>
                 <strong>分通道调用中台</strong>
-                <p>单条/小批量走 <code>patchListingsItem</code>；定时大批量打包走 <code>JSON_LISTINGS_FEED</code>。</p>
+                <p>单店待改 ≤ 50 条走 <code>patchListingsItem</code>；&gt; 50 条打包走 <code>JSON_LISTINGS_FEED</code> 并标「受理中」。</p>
               </div>
               <div class="f-node done">
                 <div class="n-top"><span class="n-step">Step 5</span></div>
-                <strong>回写结果与留痕</strong>
-                <p>记录每次请求快照、<code>requestId/feedId</code>、逐行成功/失败原因并刷新线上库存缓存。</p>
+                <strong>回写终态与释放锁</strong>
+                <p>成功后更新各仓 <code>last_push_quantity</code>；Feed 终态或超时释放 <code>in_flight_status</code> 并落日志。</p>
               </div>
             </div>
           </div>
@@ -305,17 +306,17 @@
           <!-- 泳道 3 -->
           <div class="lane guard">
             <div class="lane-head">
-              <div class="lane-title"><span class="lane-num">3</span> 异常分流与保护机制</div>
-              <span class="lane-sub">拦截不误推 · 限流可恢复 · 密钥过期早发现</span>
+              <div class="lane-title"><span class="lane-num">3</span> 异常分流与并发保护机制</div>
+              <span class="lane-sub">硬拦截不误推 · 在途不覆盖 · 限流可恢复</span>
             </div>
             <div class="tri">
               <div class="mini red">
                 <strong>硬拦截（不发起写请求）</strong>
-                <p>FBA 渠道（<code>AMAZON_*</code>）、变体父体、SKU 开关关闭、店铺假期模式、缺失仓库/SKU 映射、店铺授权失效。</p>
+                <p>FBA 渠道（<code>AMAZON_*</code>）、变体父体、SKU 开关关闭、店铺假期模式、同店同站 <code>DEFAULT</code> 与多仓同时启用、缺失映射或授权失效。</p>
               </div>
               <div class="mini blue">
-                <strong>可恢复重试（自动/兜底）</strong>
-                <p>HTTP <code>429</code> 限流按响应头指数退避重试；通用 <code>productType="PRODUCT"</code> 报 <code>INVALID</code> 时，兜底换真实 <code>productType</code> 重试 1 次。</p>
+                <strong>并发保护与可恢复重试</strong>
+                <p>存在在途 Feed（<code>in_flight_status=1</code>）本轮跳过，超 30 分钟超时释放；HTTP <code>429</code> 退避重试；<code>productType="PRODUCT"</code> 报 <code>INVALID</code> 兜底换真实类目重试 1 次。</p>
               </div>
               <div class="mini warn">
                 <strong>终态失败（落日志人工处理）</strong>
@@ -328,13 +329,13 @@
 
       <div class="card">
         <div class="card-head">
-          <h2>三、核心业务规则定义（单一规则源 R1 ~ R9）</h2>
+          <h2>三、核心业务规则定义（单一规则源 R1 ~ R10）</h2>
           <span class="hint">下文页面、接口与验收均引用此处编号，不重复定义</span>
         </div>
 
         <div class="formula-box">
-          <div class="formula">【R4 推送库存公式】 单仓可推送库存 = max(0, floor((绑定系统仓可用库存 - Pending待付款占用 - 已付款未锁库占用) / 组合倍率) - 安全库存)</div>
-          <div class="formula-note">说明：亚马逊改库存为<strong>绝对覆盖值</strong>。ERP 付款后才锁仓，在订单处于 Pending（30 分钟~数天）及已付款未执行锁库期间，亚马逊已扣可售数而 ERP 仓未扣。无论同步频率多高，均必须扣减这两类在途单，否则高频同步会立刻把已扣库存刷回前台导致超卖。</div>
+          <div class="formula">【R4 一期推送库存公式】 单仓可推送库存 = max(0, floor(绑定系统仓可用库存 / 组合倍率) - 安全库存)</div>
+          <div class="formula-note">一期口径说明（2026-12-22 评审确认）：一期<strong>暂不扣减</strong> Pending（待付款/风控审核中）及已付款未锁库订单，直接以绑定系统仓当前可用库存折算并扣减安全库存。若多条 MSKU 映射同一系统仓的同一系统 SKU，按各自组合倍率分别计算后推送。</div>
         </div>
 
         <div class="table-wrap">
@@ -342,7 +343,7 @@
             <thead>
               <tr>
                 <th style="width:68px;">编号</th>
-                <th style="width:165px;">规则名称</th>
+                <th style="width:170px;">规则名称</th>
                 <th>规则内容与边界</th>
                 <th style="width:82px;">口径状态</th>
               </tr>
@@ -350,8 +351,11 @@
             <tbody>
               <tr>
                 <td><code>R1</code></td>
-                <td>改库唯一主键与多仓模式</td>
-                <td>多仓分传唯一键为 <code>店铺(auth_id/sellerId) + 站点(marketplace_id) + MSKU(sku) + 仓库 ID(supplySourceId)</code>；未开启亚马逊多地点库存（MLI）的链接兼容单仓渠道 <code>DEFAULT</code>（由 ERP 汇总绑定仓可用库存后推送）。<strong>严禁按 ASIN 改库存</strong>（一个 ASIN 可挂多个 MSKU），多仓必须传 <code>supplySourceId</code> 而非 <code>supplySourceCode</code>。</td>
+                <td>改库唯一主键与单/多仓互斥</td>
+                <td>
+                  ① 多仓分传唯一键为 <code>店铺(auth_id/sellerId) + 站点(marketplace_id) + MSKU(sku) + 仓库 ID(supplySourceId)</code>；未开多地点库存（MLI）的店铺兼容单仓渠道 <code>DEFAULT</code>（由 ERP 汇总绑定仓可用库存后推送）。<strong>严禁按 ASIN 改库存</strong>，多仓必须传 <code>supplySourceId</code> 而非 <code>supplySourceCode</code>。<br>
+                  ② <strong>单/多仓互斥硬校验</strong>：同一「店铺 + 站点」下，<code>DEFAULT</code> 渠道与任意具体 <code>supplySourceId</code> <strong>禁止同时启用</strong>（配置保存拦截 + 推送前二次校验阻断），防止同一请求混推报错或互相覆盖。
+                </td>
                 <td><span class="tag ok">实测</span><br><span class="tag blue">需求稿</span></td>
               </tr>
               <tr>
@@ -362,14 +366,18 @@
               </tr>
               <tr>
                 <td><code>R3</code></td>
-                <td>线上真实可售库存取值</td>
-                <td>拉取并展示亚马逊线上当前可售库存时，<strong>必须取顶层 <code>fulfillmentAvailability[].quantity</code></strong>，严禁取属性层 <code>attributes.fulfillment_availability[].quantity</code>（实测属性层仅保存上次申报值，不随出单扣减，与真实可售数差异显著）。</td>
+                <td>双层字段解析来源（库存 vs 备货日）</td>
+                <td>
+                  拉取 Listing 时必须按以下双层路径分别解析，写入分仓子表 <code>amazon_listing_supply_stock</code>：<br>
+                  ① <strong>线上真实可售库存</strong>：严格取顶层 <code>fulfillmentAvailability[]</code>（匹配 <code>fulfillmentChannelCode</code> 取 <code>quantity</code>），<strong>严禁取属性层申报值</strong>；<br>
+                  ② <strong>历史备货天数 / 补货日期</strong>：严格取属性层 <code>attributes.fulfillment_availability[]</code>（按相同 <code>fulfillment_channel_code</code> 匹配取 <code>lead_time_to_ship_max_days</code> 与 <code>restock_date</code>），避免仅读顶层误判为空而清空后台配置。
+                </td>
                 <td><span class="tag ok">实测</span></td>
               </tr>
               <tr>
                 <td><code>R4</code></td>
-                <td>待付款与未锁库防超卖扣减</td>
-                <td>执行上方推送公式。扣减范围包含本店铺该 MSKU（或映射同一系统 SKU 且归属同一系统仓的未锁库订单）中状态为 <strong>Pending（待付款/风控审核中）</strong> 与 <strong>Unshipped 但尚未完成 ERP 库存锁定</strong> 的有效订单件数。若多条 MSKU 映射同一系统仓的同一系统 SKU，按各自组合倍率分别计算后推送。</td>
+                <td>一期库存计算公式</td>
+                <td>执行上方一期公式：<code>max(0, floor(绑定系统仓可用库存 / 组合倍率) - 安全库存)</code>。一期暂跳过 Pending 与已付款未锁库订单扣减；单仓 <code>DEFAULT</code> 模式绑定多个系统仓时，先对各系统仓可用库存求和再按公式折算。</td>
                 <td><span class="tag blue">需求稿</span></td>
               </tr>
               <tr>
@@ -381,25 +389,39 @@
               <tr>
                 <td><code>R6</code></td>
                 <td>备货天数与补货日期防覆盖</td>
-                <td><code>lead_time_to_ship_max_days</code>（备货天数）与 <code>restock_date</code>（补货日期）<strong>均非改库必填字段</strong>。但因接口对 <code>/attributes/fulfillment_availability</code> 执行 <code>replace</code>，同步拼装时按规则处理：<strong>拉取底表中原值非空 → 原样带回；原值为空 → 不传该字段</strong>，不主动修改且防误清空。</td>
+                <td><code>lead_time_to_ship_max_days</code> 与 <code>restock_date</code> <strong>均非改库必填字段</strong>。同步拼装每个仓库对象时，从分仓子表 <code>amazon_listing_supply_stock</code> 读取该仓历史值：<strong>非空 → 原样带回；为空（NULL）→ 不传该字段</strong>，不主动修改且防 <code>replace</code> 误清。</td>
                 <td><span class="tag ok">实测</span><br><span class="tag blue">需求稿</span></td>
               </tr>
               <tr>
                 <td><code>R7</code></td>
                 <td>运营开关与店铺门禁</td>
-                <td>① <strong>SKU 维度同步开关</strong>：复用在售列表现有同步开关，关闭状态的 MSKU 跳过自动同步，保护人工下架（归零）商品不被自动恢复；<br>② <strong>假期模式跳过</strong>：当 <code>shop_auth.holiday_mode_on = 1</code> 时，整店跳过自动同步并记录跳过原因；<br>③ 店铺停用、逻辑删除或授权状态异常时整店跳过。</td>
+                <td>① <strong>SKU 维度同步开关</strong>：复用在售列表现有同步开关，关闭状态的 MSKU 跳过自动同步，保护人工下架商品不被自动恢复；<br>② <strong>假期模式跳过</strong>：当 <code>shop_auth.holiday_mode_on = 1</code> 时整店跳过自动同步并记原因；<br>③ 店铺停用、逻辑删除或授权状态异常时整店跳过。</td>
                 <td><span class="tag blue">需求稿</span></td>
               </tr>
               <tr>
                 <td><code>R8</code></td>
-                <td>多仓整组推送与渠道切换保护</td>
-                <td>同一 MSKU 绑定多个 <code>supplySourceId</code> 时，单次改库请求必须聚合该 MSKU 下<strong>全部启用仓库</strong>组成数组一并推送，禁止仅推单个变动仓导致 <code>replace</code> 清空其他仓。<strong>无变更跳过</strong>：若各仓计算值与上次成功推送值（及线上最新可售值）完全一致，跳过本次接口调用以节省配额。</td>
+                <td>多仓整组推送与无变更跳过基准</td>
+                <td>
+                  ① <strong>整组推送</strong>：同一 MSKU 启用多个 <code>supplySourceId</code> 时，单次改库必须聚合该 MSKU 下<strong>全部启用仓库</strong>组成数组一并推送，禁止仅推单个变动仓导致 <code>replace</code> 清空其他仓。<br>
+                  ② <strong>无变更跳过唯一基准</strong>：常规自动同步（<code>forcePush=false</code>）<strong>仅比对</strong>「本次各仓计算值」与分仓子表「<code>last_push_quantity</code>（上次成功推送值）」——不与 2 小时拉取一次的线上缓存 <code>fbm_available_quantity</code> 比对，避免缓存滞后导致漏推或无效重推。<br>
+                  ③ 首次同步（<code>last_push_quantity IS NULL</code>）、页面手动同步、任务传 <code>forcePush=true</code> 或每日定时全量纠偏时，跳过无变更拦截并强制推送。
+                </td>
                 <td><span class="tag blue">需求稿</span></td>
               </tr>
               <tr>
                 <td><code>R9</code></td>
                 <td>任务调度与单入口手动补拉</td>
-                <td>Listing 拉取、多仓拉取、FBM 库存同步均接入任务中心（XXL-Job）。<strong>同一任务入口同时支持定时全量与手动传参补拉</strong>（支持按 <code>authIds</code> / <code>marketplaceIds</code> / <code>skus</code> / <code>dryRun</code> 定向执行），不另建独立补拉任务。</td>
+                <td>多仓拉取、Listing 拉取、FBM 库存同步、Feed 回查均接入任务中心（XXL-Job）。<strong>同一任务入口同时支持定时全量与手动传参补拉</strong>（支持按 <code>authIds</code> / <code>marketplaceIds</code> / <code>skus</code> / <code>dryRun</code> / <code>forcePush</code> 定向执行），不另建独立补拉任务。</td>
+                <td><span class="tag blue">需求稿</span></td>
+              </tr>
+              <tr>
+                <td><code>R10</code></td>
+                <td>并发防重锁与异步 Feed 在途保护</td>
+                <td>
+                  ① <strong>分布式防重锁</strong>：定时同步、页面手动同步、任务中心补拉执行前，按 <code>lock:amz:stock:sync:{authId}:{marketplaceId}</code>（Feed 批量）或 <code>...:{sku}</code>（单条 PATCH）加锁，锁超时 5 分钟。抢锁失败时定时任务本轮跳过，页面手动触发提示「同步中，请稍后重试」。<br>
+                  ② <strong>异步 Feed 在途状态机</strong>：提交 <code>JSON_LISTINGS_FEED</code> 时将所含 MSKU 的 <code>in_flight_status</code> 置为 <code>1（受理中）</code> 并写入 <code>in_flight_batch_no</code>。存在在途批次的 MSKU，<strong>下一轮定时同步直接跳过</strong>，防止旧 Feed 晚处理覆盖新库存。<br>
+                  ③ <strong>终态释放与超时熔断</strong>：Feed 回查收到 <code>DONE</code> / <code>FATAL</code> / <code>CANCELLED</code>，或提交超过 <strong>30 分钟</strong> 仍未完结时，置终态（超时标失败）并立即释放 <code>in_flight_status=0</code>，避免 SKU 永久锁死。
+                </td>
                 <td><span class="tag blue">需求稿</span></td>
               </tr>
             </tbody>
@@ -412,11 +434,11 @@
     <section class="pane" id="pane-design" hidden>
       <div class="card">
         <div class="card-head">
-          <h2>一、数据表结构改造方案</h2>
-          <span class="hint">所有平台大 ID 与编码统一使用字符串存储；沿用 <code>amazon_db</code></span>
+          <h2>一、数据表结构改造方案（共 4 张表）</h2>
+          <span class="hint">平台大 ID 与编码统一字符串存储；MSKU 汇总入主表，分仓库存/备货日/在途锁入子表</span>
         </div>
 
-        <h3>1. 扩展商品底表：<code>amazon_db.amazon_listing</code>（改造）</h3>
+        <h3>1. 扩展商品主表：<code>amazon_db.amazon_listing</code>（改造 · 存 MSKU 级公共属性）</h3>
         <div class="table-wrap" style="margin-bottom:16px;">
           <table>
             <thead>
@@ -432,19 +454,45 @@
               <tr><td><code>seller_id</code></td><td><code>varchar(64)</code></td><td><span class="tag blue">新增</span></td><td>卖家号（对应 <code>shop_auth.shop_id</code>，如 <code>A2DB11HA2O3NKX</code>）</td></tr>
               <tr><td><code>listing_type</code></td><td><code>tinyint</code></td><td><span class="tag ok">调整口径</span></td><td><code>1=FBA</code>、<code>2=FBM</code>、<code>3=变体父体</code>（原表全为 1，按 <code>R2</code> 区分）</td></tr>
               <tr><td><code>is_parent</code></td><td><code>tinyint(1)</code></td><td><span class="tag blue">新增</span></td><td><code>1=变体父体</code>、<code>0=子体/单品</code>（按 <code>relationships</code> 判断）</td></tr>
-              <tr><td><code>fulfillment_channel_code</code></td><td><code>varchar(100)</code></td><td><span class="tag blue">新增</span></td><td>当前履约渠道：<code>DEFAULT</code> / <code>supplySourceId</code> / <code>AMAZON_NA</code>（多仓可拆存子表）</td></tr>
               <tr><td><code>product_type</code></td><td><code>varchar(100)</code></td><td><span class="tag blue">新增</span></td><td>来自 <code>summaries[0].productType</code>（如 <code>LAMP</code>），作为改库兜底值</td></tr>
               <tr><td><code>listing_status</code></td><td><code>varchar(100)</code></td><td><span class="tag blue">新增</span></td><td>来自 <code>summaries[0].status</code>（如 <code>BUYABLE,DISCOVERABLE</code>）</td></tr>
-              <tr><td><code>fbm_available_quantity</code></td><td><code>int</code></td><td><span class="tag blue">新增</span></td><td>线上真实可售总库存，严格取顶层 <code>fulfillmentAvailability</code> 汇总（<code>R3</code>）</td></tr>
-              <tr><td><code>lead_time_to_ship_max_days</code></td><td><code>int</code></td><td><span class="tag blue">新增</span></td><td>历史备货天数，空则存 <code>NULL</code>（<code>R6</code> 防覆盖带回用）</td></tr>
-              <tr><td><code>restock_date</code></td><td><code>varchar(32)</code></td><td><span class="tag blue">新增</span></td><td>历史补货日期，空则存 <code>NULL</code>（<code>R6</code> 防覆盖带回用）</td></tr>
+              <tr><td><code>fbm_available_quantity</code></td><td><code>int</code></td><td><span class="tag blue">新增</span></td><td>该 MSKU 线上 FBM 可售总库存（汇总自子表各仓 <code>fbm_available_quantity</code>，仅供列表展示）</td></tr>
               <tr><td><code>is_sync_stock</code></td><td><code>tinyint(1)</code></td><td><span class="tag blue">新增/复用</span></td><td>SKU 维度库存同步开关：<code>1=开启</code>、<code>0=关闭</code>（<code>R7</code>）</td></tr>
-              <tr><td><strong>唯一索引</strong></td><td colspan="3">建议变更为 <code>uk_auth_mp_sku (auth_id, marketplace_id, sku)</code>（替代仅按 <code>auth_id + sku</code> 或 <code>asin</code>，符合 <code>R1</code>）。多仓 FBM 明细库存拆入下表 <code>amazon_listing_supply_stock</code>。</td></tr>
+              <tr><td><strong>唯一索引</strong></td><td colspan="3">变更为 <code>uk_auth_mp_sku (auth_id, marketplace_id, sku)</code>（符合 <code>R1</code>）。各仓维度库存、备货天数、补货日期、上次推送值与在途状态统一归入下表 <code>amazon_listing_supply_stock</code>。</td></tr>
             </tbody>
           </table>
         </div>
 
-        <h3>2. 新增店铺多仓及映射表：<code>amazon_db.amazon_supply_source_rel</code>（新增）</h3>
+        <h3>2. 新增分仓 FBM 库存明细子表：<code>amazon_db.amazon_listing_supply_stock</code>（新增 · 存 MSKU+仓 级动态数据）</h3>
+        <div class="table-wrap" style="margin-bottom:16px;">
+          <table>
+            <thead>
+              <tr>
+                <th>字段名</th>
+                <th>类型</th>
+                <th>说明与来源（引用规则）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>id</code></td><td><code>bigint unsigned</code></td><td>主键自增 ID</td></tr>
+              <tr><td><code>listing_id</code></td><td><code>int unsigned</code></td><td>关联主表 <code>amazon_listing.id</code></td></tr>
+              <tr><td><code>auth_id</code> / <code>marketplace_id</code> / <code>sku</code></td><td><code>int</code> / <code>varchar(32)</code> / <code>varchar(100)</code></td><td>店铺授权 ID、站点 ID、MSKU</td></tr>
+              <tr><td><code>supply_source_id</code></td><td><code>varchar(64)</code></td><td>履约渠道/仓库 ID：具体多仓 <code>supplySourceId</code> 或单仓 <code>DEFAULT</code>（<code>R1</code>）</td></tr>
+              <tr><td><code>fbm_available_quantity</code></td><td><code>int</code></td><td>该仓线上真实可售数，严格取顶层 <code>fulfillmentAvailability</code>（<code>R3</code>，仅供展示与核对）</td></tr>
+              <tr><td><code>lead_time_to_ship_max_days</code></td><td><code>int</code></td><td>该仓历史备货天数，严格取属性层 <code>attributes.fulfillment_availability</code>，无则 <code>NULL</code>（<code>R3</code> <code>R6</code>）</td></tr>
+              <tr><td><code>restock_date</code></td><td><code>varchar(32)</code></td><td>该仓历史补货日期，严格取属性层 <code>attributes.fulfillment_availability</code>，无则 <code>NULL</code>（<code>R3</code> <code>R6</code>）</td></tr>
+              <tr><td><code>last_push_quantity</code></td><td><code>int</code></td><td>上次成功推送给亚马逊的库存值（<code>NULL</code> 表示从未推送；供 <code>R8</code> 无变更跳过比对）</td></tr>
+              <tr><td><code>last_push_time</code></td><td><code>datetime</code></td><td>上次成功推送完成时间</td></tr>
+              <tr><td><code>in_flight_status</code></td><td><code>tinyint</code></td><td>在途状态：<code>0=空闲</code>、<code>1=受理中（Feed 未完结）</code>（供 <code>R10</code> 防旧覆盖新）</td></tr>
+              <tr><td><code>in_flight_batch_no</code></td><td><code>varchar(64)</code></td><td>当前在途批次号 / <code>feedId</code>（完结或超时释放时置空）</td></tr>
+              <tr><td><code>in_flight_start_time</code></td><td><code>datetime</code></td><td>在途开始时间（超 30 分钟触发超时熔断释放，见 <code>R10</code>）</td></tr>
+              <tr><td><code>create_time</code> / <code>update_time</code> / <code>is_del</code></td><td><code>datetime</code> / <code>tinyint(1)</code></td><td>审计与逻辑删除字段（若亚马逊已移除该仓渠道则标记 <code>is_del=1</code>）</td></tr>
+              <tr><td><strong>唯一索引</strong></td><td colspan="2"><code>uk_auth_mp_sku_source (auth_id, marketplace_id, sku, supply_source_id)</code>；辅助索引 <code>idx_inflight (in_flight_status, in_flight_start_time)</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>3. 新增店铺多仓及映射表：<code>amazon_db.amazon_supply_source_rel</code>（新增）</h3>
         <div class="table-wrap" style="margin-bottom:16px;">
           <table>
             <thead>
@@ -455,20 +503,18 @@
               </tr>
             </thead>
             <tbody>
-              <tr><td><code>auth_id</code> / <code>seller_id</code></td><td><code>int</code> / <code>varchar(64)</code></td><td>ERP 店铺授权 ID 与亚马逊卖家号</td></tr>
-              <tr><td><code>marketplace_id</code></td><td><code>varchar(32)</code></td><td>适用站点 ID（如 <code>ATVPDKIKX0DER</code>）</td></tr>
-              <tr><td><code>supply_source_id</code></td><td><code>varchar(64)</code></td><td>亚马逊仓库 ID（来自 Supply Sources API，或固定值 <code>DEFAULT</code> 兼容单仓）</td></tr>
+              <tr><td><code>auth_id</code> / <code>seller_id</code> / <code>marketplace_id</code></td><td><code>int</code> / <code>varchar(64)</code> / <code>varchar(32)</code></td><td>ERP 店铺授权 ID、亚马逊卖家号、站点 ID</td></tr>
+              <tr><td><code>supply_source_id</code></td><td><code>varchar(64)</code></td><td>亚马逊仓库 ID（来自 Supply Sources API），或固定值 <code>DEFAULT</code> 兼容单仓</td></tr>
               <tr><td><code>supply_source_code</code></td><td><code>varchar(100)</code></td><td>亚马逊仓库编码（仅展示留存，<strong>改库不传此字段</strong>，见 <code>R1</code>）</td></tr>
-              <tr><td><code>supply_source_alias</code></td><td><code>varchar(200)</code></td><td>亚马逊后台仓库别名（如 <code>尊佑美西</code>、<code>SUNYOU NJ Warehouse</code>）</td></tr>
-              <tr><td><code>address_summary</code></td><td><code>varchar(300)</code></td><td>仓库省市邮编国家，便于运营核对绑定关系</td></tr>
-              <tr><td><code>erp_ware_code</code></td><td><code>varchar(64)</code></td><td>映射的 ERP 系统发货仓库编码（支持 <code>DEFAULT</code> 渠道绑定多个系统仓求和，<code>supplySourceId</code> 建议 1 对 1 绑定）</td></tr>
-              <tr><td><code>sync_status</code></td><td><code>tinyint(1)</code></td><td>该仓同步启用状态（<code>1=启用</code>、<code>0=停用</code>）</td></tr>
+              <tr><td><code>supply_source_alias</code> / <code>address_summary</code></td><td><code>varchar(200)</code> / <code>varchar(300)</code></td><td>亚马逊后台仓库别名（如 <code>尊佑美西</code>）及省市邮编地址摘要</td></tr>
+              <tr><td><code>erp_ware_code</code></td><td><code>varchar(64)</code></td><td>映射的 ERP 系统发货仓库编码（<code>DEFAULT</code> 支持绑多个系统仓求和，<code>supplySourceId</code> 1 对 1 绑定）</td></tr>
+              <tr><td><code>sync_status</code></td><td><code>tinyint(1)</code></td><td>该仓同步启用状态（<code>1=启用</code>、<code>0=停用</code>；<strong>同店同站下 <code>DEFAULT</code> 与多仓互斥启用</strong>，见 <code>R1</code>）</td></tr>
               <tr><td><strong>唯一索引</strong></td><td colspan="2"><code>uk_auth_mp_source_ware (auth_id, marketplace_id, supply_source_id, erp_ware_code)</code></td></tr>
             </tbody>
           </table>
         </div>
 
-        <h3>3. 新增同步任务与明细表：<code>amazon_db.amazon_stock_sync_log</code>（新增）</h3>
+        <h3>4. 新增同步任务与明细表：<code>amazon_db.amazon_stock_sync_log</code>（新增）</h3>
         <div class="table-wrap">
           <table>
             <thead>
@@ -478,11 +524,11 @@
               </tr>
             </thead>
             <tbody>
-              <tr><td><code>batch_no</code> / <code>trigger_type</code></td><td>批次号；触发方式（<code>1=定时自动</code>、<code>2=页面手动</code>、<code>3=任务中心补拉</code>）</td></tr>
+              <tr><td><code>batch_no</code> / <code>trigger_type</code></td><td>批次号；触发方式（<code>1=定时自动</code>、<code>2=页面手动</code>、<code>3=任务中心补拉</code>、<code>4=每日全量纠偏</code>）</td></tr>
               <tr><td><code>channel_mode</code> / <code>feed_id</code> / <code>request_id</code></td><td>推送通道（<code>PATCH</code> / <code>FEED</code>）；亚马逊 <code>feedId</code> 或 <code>x-amzn-requestid</code></td></tr>
               <tr><td><code>auth_id</code> / <code>marketplace_id</code> / <code>sku</code></td><td>店铺、站点、MSKU</td></tr>
-              <tr><td><code>push_payload_json</code></td><td>冻结提交快照：含各仓 <code>supplySourceId</code>、仓可用数、Pending 扣减数、未锁库扣减数、最终推送值与备货天数</td></tr>
-              <tr><td><code>sync_status</code> / <code>error_code</code> / <code>error_msg</code></td><td>行状态（<code>0=待提交</code>、<code>1=受理中</code>、<code>2=成功</code>、<code>3=失败</code>、<code>4=跳过</code>）及亚马逊返回的 <code>issues</code> 明细</td></tr>
+              <tr><td><code>push_payload_json</code></td><td>冻结提交快照：含各仓 <code>supplySourceId</code>、绑定系统仓可用数、组合倍率、安全库存、上次推送值、本次推送值及带回的备货/补货日</td></tr>
+              <tr><td><code>sync_status</code> / <code>error_code</code> / <code>error_msg</code></td><td>行状态（<code>0=待提交</code>、<code>1=受理中</code>、<code>2=成功</code>、<code>3=失败</code>、<code>4=跳过</code>）及亚马逊 <code>issues</code> / 跳过原因（如在途跳过、无变更跳过、互斥阻断）</td></tr>
             </tbody>
           </table>
         </div>
@@ -509,26 +555,26 @@
                 <td><strong>店铺仓库映射</strong><br>（店铺配置/仓库映射页）</td>
                 <td>运营主管 / 供应链配置</td>
                 <td>
-                  1. 选定亚马逊店铺 + 站点，点击「同步亚马逊仓库」自动拉取 <code>Supply Sources</code> 列表（默认附带一条 <code>DEFAULT</code> 渠道行）。<br>
-                  2. 为每个启用仓选择对应的 ERP 系统发货仓并开启同步状态。
+                  1. 选定亚马逊店铺 + 站点，点击「同步亚马逊仓库」自动拉取 <code>Supply Sources</code> 列表（默认附带一条 <code>DEFAULT</code> 单仓汇总行）。<br>
+                  2. 为需同步的仓库选择对应 ERP 系统发货仓并开启 <code>sync_status</code>。
                 </td>
-                <td>未选系统仓不可开启同步；拉取失败提示原始错误码（如授权失效）并保留上次有效列表；无权限账号隐藏编辑按钮。</td>
+                <td><strong>互斥硬校验（<code>R1</code>）</strong>：同一店铺+站点下，开启任意具体 <code>supplySourceId</code> 时若 <code>DEFAULT</code> 为启用态，弹窗拦截提示「单仓汇总 DEFAULT 与多仓分传不可同时启用，请先停用 DEFAULT」；反向同理。未选系统仓不可开启同步；无权限账号隐藏编辑按钮。</td>
               </tr>
               <tr>
                 <td><strong>亚马逊在售列表</strong><br>（Listing 列表页）</td>
                 <td>店铺运营</td>
                 <td>
-                  1. <strong>筛选区新增</strong>：配送方式（FBM / FBA / 父体）、站点、库存同步开关（开/关）、最近同步状态（成功/失败/跳过）。<br>
-                  2. <strong>数据列补充</strong>：展示各仓线上实时可售数（<code>R3</code>）、ERP 计算可推送数、Pending/未锁库占用数、最近同步时间与失败原因 Tooltip。<br>
-                  3. <strong>行操作</strong>：复用现有 <strong>SKU 维度库存同步开关</strong>（<code>R7</code>）；支持勾选 FBM 子体点击「手动同步库存」（轻量确认弹窗，展示待同步条数与计算预览）。
+                  1. <strong>筛选区新增</strong>：配送方式（FBM / FBA / 父体）、站点、库存同步开关（开/关）、最近同步状态（成功/失败/受理中/跳过）。<br>
+                  2. <strong>数据列补充</strong>：展示各仓线上实时可售数（支持展开查看子表多仓明细）、上次成功推送值、当前计算可推送数、最近同步状态与失败原因 Tooltip。<br>
+                  3. <strong>行操作</strong>：复用现有 <strong>SKU 维度库存同步开关</strong>（<code>R7</code>）；支持勾选 FBM 子体点击「手动同步库存」（强制推送 <code>forcePush=true</code>，轻量确认弹窗展示待同步条数）。
                 </td>
-                <td>勾选含 FBA 或父体时自动过滤并在弹窗提示跳过条数；店铺处于假期模式时阻断手动同步并提示原因；部分行失败时展示「成功 X 条 / 失败 Y 条」并支持点击查看失败详情抽屉，重试仅带失败行。</td>
+                <td>勾选含 FBA、父体或处于「受理中」在途 SKU 时自动过滤并提示原因；店铺假期模式或抢防重锁失败时明确提示不可操作原因；部分行失败展示「成功 X / 失败 Y」并支持点击抽屉查看明细，重试仅带失败行。</td>
               </tr>
               <tr>
                 <td><strong>同步日志查看</strong><br>（抽屉 / 明细页）</td>
                 <td>运营 / 研发排查</td>
-                <td>支持按 MSKU、店铺、批次号、状态筛选查看每次推送快照（仓可用、Pending 扣减、未锁库扣减、安全库存、最终推数、<code>requestId/feedId</code> 与亚马逊回包）。</td>
-                <td>空结果展示标准空态；失败行高亮亚马逊原始 <code>code + message</code>，方便定位 90244/429/403 等问题。</td>
+                <td>支持按 MSKU、店铺、批次号、通道（PATCH/FEED）、状态筛选查看每次推送快照（仓可用数、上次推送值、本次推送值、备货天数、<code>requestId/feedId</code> 与原始回包）。</td>
+                <td>空结果展示标准空态；失败行高亮亚马逊原始 <code>code + message</code>，方便排查 90244 / 429 / 403 等问题。</td>
               </tr>
             </tbody>
           </table>
@@ -537,7 +583,7 @@
 
       <div class="card">
         <div class="card-head">
-          <h2>三、定时任务与单入口补拉契约（R9）</h2>
+          <h2>三、定时任务与单入口补拉契约（R9 / R10）</h2>
           <span class="hint">统一接入 XXL-Job；并发复用有界线程池 Bean；采集/同步层不直接写钉钉告警</span>
         </div>
 
@@ -556,25 +602,25 @@
                 <td>亚马逊多仓拉取任务</td>
                 <td>每日 1 次</td>
                 <td><code>{"authIds":[1253]}</code></td>
-                <td>按启用亚马逊店铺调中台 <code>getSupplySources</code>，增量更新仓库别名/状态，不清空已有 ERP 仓绑定关系。</td>
+                <td>按启用亚马逊店铺调中台 <code>getSupplySources</code>，增量更新仓库别名/地址，不清空已有 ERP 仓绑定与启用态。</td>
               </tr>
               <tr>
                 <td>亚马逊 Listing 拉取任务</td>
                 <td>每 2 小时增量；每日 1 次全量</td>
                 <td><code>{"authIds":[1253],"marketplaceIds":["ATVPDKIKX0DER"],"skus":[],"fullSync":false}</code></td>
-                <td>增量传 <code>lastUpdatedAfter</code>；<code>auth_site</code> 为空店铺先查 <code>marketplaceParticipations</code>；按 <code>R2</code>/<code>R3</code> 落库，父体与 FBA 打标留存。</td>
+                <td>增量传 <code>lastUpdatedAfter</code>；<code>auth_site</code> 为空先查 <code>marketplaceParticipations</code>；按 <code>R2</code>/<code>R3</code> 双层解析写入主表与分仓子表（不覆盖子表 <code>last_push_quantity</code> 与 <code>in_flight_*</code>）。</td>
               </tr>
               <tr>
                 <td>FBM 库存自动同步任务</td>
-                <td>每 10~15 分钟（按业务可调）</td>
+                <td>每 10~15 分钟增量；每日凌晨 1 次全量纠偏（<code>forcePush=true</code>）</td>
                 <td><code>{"authIds":[1253],"skus":["lyq-PBCA0001-001"],"dryRun":true,"forcePush":false}</code></td>
-                <td><code>dryRun=true</code> 时仅计算公式并写预检日志（或调 <code>mode=VALIDATION_PREVIEW</code>），不改线上库存；单店铺待改 SKU ≤ 50 条优先走 <code>PATCH</code>，&gt; 50 条打包走 <code>JSON_LISTINGS_FEED</code>（单文件上限 25,000 条，5 分钟内单店提交 ≤ 5 次）。</td>
+                <td>先校验 <code>R1</code> 互斥与加 <code>R10</code> 防重锁 → 跳过 <code>in_flight_status=1</code> → 常规模式仅比对 <code>last_push_quantity</code> 无变更跳过（<code>R8</code>）→ 单店待改 ≤ 50 条走 <code>PATCH</code>，&gt; 50 条打包 <code>JSON_LISTINGS_FEED</code>（≤ 25,000 条/批，5 分钟内 ≤ 5 次）。<code>dryRun=true</code> 仅算不改库。</td>
               </tr>
               <tr>
                 <td>Feed 处理结果回查任务</td>
                 <td>每 2 分钟</td>
                 <td><code>{"feedIds":["..."]}</code></td>
-                <td>扫描状态为「受理中」的 <code>feedId</code>，调 <code>getFeed</code> 轮询至 <code>DONE</code>，下载 GZIP 结果文档按 <code>messageId</code> 回写逐行状态。</td>
+                <td>扫描 <code>in_flight_status=1</code> 且有 <code>feedId</code> 的批次，调 <code>getFeed</code> 轮询至 <code>DONE</code>，解压结果文档按 <code>messageId</code> 更新子表 <code>last_push_quantity</code> 并释放 <code>in_flight_status=0</code>；超 30 分钟未完结触发超时熔断释放（<code>R10</code>）。</td>
               </tr>
             </tbody>
           </table>
@@ -592,7 +638,16 @@
 
         <div class="alert red">
           <strong>线上前置阻塞提醒（<span class="tag ok">实测</span>）：</strong>
-          <code>data_center_db.developer_account</code>（<code>id=4</code>）的 LWA Client Secret 已在亚马逊开发者后台完成轮换（有效期至 2027-06-19），但生产库 <code>default1</code> 字段截至 2026-12-21 12:22 仍为旧密钥。研发/运维须先更新生产库 <code>default1</code> 并刷新 ES/缓存，否则全部亚马逊 SP-API 仍会返回 <code>403: The LWA secret token you provided has expired.</code>。
+          <code>data_center_db.developer_account</code>（<code>id=4</code>）的 LWA Client Secret 已在亚马逊开发者后台完成轮换（有效期至 2027-06-19），但生产库 <code>default1</code> 字段需确认已更新并刷新 ES/缓存，否则 SP-API 会返回 <code>403: The LWA secret token you provided has expired.</code>。
+        </div>
+
+        <div class="alert blue">
+          <strong>研发必看 · Listing 双层字段解析规范（<code>R3</code> / <code>R6</code>）：</strong>
+          调用 <code>searchListingsItems</code> / <code>getListingsItem</code> 时必须同时请求 <code>includedData=summaries,attributes,fulfillmentAvailability,offers,relationships,issues</code>，并严格按双层分别取值：
+          <ul>
+            <li><strong>线上真实可售库存（<code>fbm_available_quantity</code>）</strong> → 取顶层 <code>fulfillmentAvailability[]</code>（匹配 <code>fulfillmentChannelCode</code> 取 <code>quantity</code>）；</li>
+            <li><strong>历史备货天数（<code>lead_time_to_ship_max_days</code>）与补货日期（<code>restock_date</code>）</strong> → <strong>必须取属性层</strong> <code>attributes.fulfillment_availability[]</code>（按相同 <code>fulfillment_channel_code</code> 匹配），顶层对象不含这两个字段，切勿只读顶层误判为空！</li>
+          </ul>
         </div>
 
         <div class="table-wrap">
@@ -610,19 +665,19 @@
                 <td>分页拉取 Listing</td>
                 <td><code>GET /listings/2021-08-01/items/{sellerId}</code></td>
                 <td><span class="tag blue">中台新增</span></td>
-                <td><strong>5.0 req/s</strong>（实测）。必传 <code>marketplaceIds</code>、<code>includedData=summaries,attributes,fulfillmentAvailability,offers,relationships,issues</code>、<code>pageSize=20</code>；增量传 <code>lastUpdatedAfter</code>。</td>
+                <td><strong>5.0 req/s</strong>（实测）。必传 <code>marketplaceIds</code>、<code>includedData</code>（含 <code>attributes</code> 与 <code>fulfillmentAvailability</code>）、<code>pageSize=20</code>；增量传 <code>lastUpdatedAfter</code>。</td>
               </tr>
               <tr>
                 <td>单条查询 Listing</td>
                 <td><code>GET /listings/2021-08-01/items/{sellerId}/{sku}</code></td>
                 <td><span class="tag blue">中台新增</span></td>
-                <td><strong>5.0 req/s</strong>（实测）。注意 <code>sku</code> 需做 URL Path 编码（兼容 <code>*</code>、空格、<code>/</code> 等特殊字符）。</td>
+                <td><strong>5.0 req/s</strong>（实测）。<code>sku</code> 必须做 URL Path 编码（兼容 <code>*</code>、空格、<code>/</code> 等特殊字符）。</td>
               </tr>
               <tr>
                 <td>单条改 FBM 库存</td>
                 <td><code>PATCH /listings/2021-08-01/items/{sellerId}/{sku}</code></td>
                 <td><span class="tag blue">中台新增</span></td>
-                <td><strong>5.0 req/s</strong>（实测）。Query 传 <code>marketplaceIds</code>，干跑时加 <code>mode=VALIDATION_PREVIEW</code>；Body 传 <code>productType:"PRODUCT"</code> + <code>patches</code>。</td>
+                <td><strong>5.0 req/s</strong>（实测）。Query 传 <code>marketplaceIds</code>，干跑加 <code>mode=VALIDATION_PREVIEW</code>；Body 传 <code>productType:"PRODUCT"</code> + <code>patches</code>。</td>
               </tr>
               <tr>
                 <td>拉取店铺多仓列表</td>
@@ -652,7 +707,7 @@
             <button class="active" data-code="patchMulti" type="button">1. 多仓 PATCH（主方案）</button>
             <button data-code="patchDefault" type="button">2. 单仓 DEFAULT PATCH</button>
             <button data-code="feedBatch" type="button">3. 大批量 JSON_LISTINGS_FEED</button>
-            <button data-code="listingResp" type="button">4. Listing 实测回包</button>
+            <button data-code="listingResp" type="button">4. Listing 双层解析实测回包</button>
             <button data-code="supplyResp" type="button">5. 多仓实测回包</button>
           </div>
           <button class="btn" id="copyCodeBtn" type="button">复制报文</button>
@@ -666,7 +721,7 @@
           <span class="hint">测试店铺：<code>AMZ67_US</code>（<code>auth_id=1253</code> / <code>sellerId=A2DB11HA2O3NKX</code> / <code>ATVPDKIKX0DER</code>）</span>
         </div>
 
-        <div class="table-wrap" style="margin-bottom:14px;">
+        <div class="table-wrap">
           <table>
             <thead>
               <tr>
@@ -692,19 +747,14 @@
                 <td>仅传 <code>fulfillment_channel_code + quantity</code> 且 <code>productType="PRODUCT"</code>，返回 <code>200 VALID</code>（<code>c27e899e-...</code>）；带 <code>lead_time_to_ship_max_days</code> 同样 <code>VALID</code>（<code>af314953-...</code>）。</td>
               </tr>
               <tr>
-                <td>全店 97 条 Listing 构成与真实库存字段</td>
+                <td>全店 97 条 Listing 构成与双层库存差异</td>
                 <td><span class="tag ok">实测证实</span></td>
                 <td>79 条 FBM 子体（当前线上均为 <code>DEFAULT</code>）+ 18 条变体父体（<code>fulfillmentAvailability=[]</code>）。样本 <code>lyq-PBCA0001-001</code> 顶层可售 <code>76</code> vs 属性层申报 <code>200</code>。</td>
               </tr>
               <tr>
                 <td>单仓 <code>DEFAULT</code> 首次切换为多仓 <code>supplySourceId</code> 真实生效表现</td>
                 <td><span class="tag warn">待核对</span></td>
-                <td><code>AMZ67_US</code> 当前 79 条线上仍是 <code>DEFAULT</code>，仅通过干跑预检，尚未发真实写请求。开发提测前需指定 1 个测试 SKU 实测「<code>DEFAULT=0</code> + <code>supplySourceId=N</code>」真实落库与卖家后台多仓展示效果。</td>
-              </tr>
-              <tr>
-                <td>多仓单条 <code>MSKU</code> 推送部分仓库时是否清空未传仓库</td>
-                <td><span class="tag warn">待核对</span></td>
-                <td>本期按 <code>R8</code> 强制整组推送该 MSKU 下全部启用仓，从规则层规避风险；联调时同步实测确认。</td>
+                <td><code>AMZ67_US</code> 当前 79 条线上仍是 <code>DEFAULT</code>，仅通过干跑预检，尚未发真实写请求。开发提测前需指定 1 个测试 SKU 实测「单仓切多仓」真实落库与卖家后台多仓展示效果。</td>
               </tr>
             </tbody>
           </table>
@@ -713,7 +763,7 @@
 
       <div class="card">
         <div class="card-head">
-          <h2>四、验收测试用例（AC-01 ~ AC-12）</h2>
+          <h2>四、验收测试用例（AC-01 ~ AC-14）</h2>
           <span class="hint">格式：前置数据 → 操作或事件 → 可观察结果</span>
         </div>
 
@@ -722,7 +772,7 @@
             <thead>
               <tr>
                 <th style="width:68px;">编号</th>
-                <th style="width:68px;">规则</th>
+                <th style="width:72px;">规则</th>
                 <th>前置数据</th>
                 <th>操作或事件</th>
                 <th>可观察结果</th>
@@ -732,86 +782,100 @@
               <tr>
                 <td><code>AC-01</code></td>
                 <td><code>R2</code> <code>R3</code></td>
-                <td>测试店含 FBM 子体（顶层可售 76、属性层 200）、FBA 子体（<code>AMAZON_NA</code>）及变体父体（无 <code>fulfillmentAvailability</code>）。</td>
+                <td>测试店含 FBM 子体（顶层可售 76、属性层申报 200 且备货天数 3 天）、FBA 子体及变体父体。</td>
                 <td>触发 Listing 拉取任务。</td>
-                <td>3 类记录均落库；FBM 标 <code>listing_type=2</code> 且 <code>fbm_available_quantity=76</code>；FBA 标 <code>1</code>；父体标 <code>is_parent=1</code>。</td>
+                <td>主表正确标 FBM/FBA/父体；子表 <code>amazon_listing_supply_stock</code> 落库 <code>fbm_available_quantity=76</code> 且 <code>lead_time_to_ship_max_days=3</code>（双层准确解析，不覆盖既有 <code>last_push_quantity</code>）。</td>
               </tr>
               <tr>
                 <td><code>AC-02</code></td>
                 <td><code>R1</code></td>
                 <td><code>AMZ67_US</code> 后台已配置 4 个发货仓。</td>
                 <td>点击「同步亚马逊仓库」并绑定 ERP 系统仓。</td>
-                <td>成功拉回 4 个 <code>supplySourceId</code> 与别名及 <code>DEFAULT</code> 行；保存后唯一键落库，再次拉取不清空已有 ERP 仓绑定。</td>
+                <td>拉回 4 个 <code>supplySourceId</code> 与别名及 <code>DEFAULT</code> 行；再次拉取不清空已有 ERP 仓绑定。</td>
               </tr>
               <tr>
                 <td><code>AC-03</code></td>
-                <td><code>R1</code> <code>R8</code></td>
-                <td>某 FBM MSKU 绑定美西仓（可推 50）与 NJ 仓（可推 30），开关开启、非假期模式。</td>
-                <td>执行 FBM 库存同步（单条 <code>PATCH</code> 通道）。</td>
-                <td>请求体 <code>fulfillment_availability</code> 同时包含 2 个 <code>supplySourceId</code>（非 code）与对应数量 50、30；返回 <code>ACCEPTED</code> 且日志落库快照。</td>
+                <td><code>R1</code></td>
+                <td>某店铺美区已启用 <code>DEFAULT</code> 单仓汇总模式。</td>
+                <td>尝试同时开启该店美区下某 <code>supplySourceId</code> 多仓，或接口模拟同时启用两者后触发推送。</td>
+                <td>配置页保存被拦截提示互斥错误；推送前二次校验亦阻断整店推送并记互斥配置异常日志，0 次混推发往亚马逊。</td>
               </tr>
               <tr>
                 <td><code>AC-04</code></td>
                 <td><code>R4</code></td>
-                <td>某系统仓可用库存 10，该店对应 MSKU 有 Pending 订单 2 件、已付款未锁库订单 1 件，组合倍率 1，安全库存 1。</td>
-                <td>触发高频率库存同步。</td>
-                <td>按公式算出 <code>max(0, 10-2-1-1) = 6</code> 并推送 <code>6</code>；扣减后若为负数则推送 <code>0</code>，不报负库存错误。</td>
+                <td>美西仓可用库存 10、安全库存 2，MSKU-A（倍率 1）与 MSKU-B（倍率 2）均映射该仓同一系统 SKU（存在 Pending 订单 2 件，一期不扣减）。</td>
+                <td>触发 FBM 库存同步。</td>
+                <td>MSKU-A 推送 <code>max(0, floor(10/1)-2)=8</code>；MSKU-B 推送 <code>max(0, floor(10/2)-2)=3</code>；计算为负数时推送 <code>0</code>。</td>
               </tr>
               <tr>
                 <td><code>AC-05</code></td>
-                <td><code>R4</code></td>
-                <td>MSKU-A（1 件装，倍率 1）与 MSKU-B（2 件装，倍率 2）映射同一系统仓的同一系统 SKU（净可用 7 件，安全库存 0）。</td>
-                <td>触发库存同步。</td>
-                <td>MSKU-A 推送 <code>7</code>，MSKU-B 按向下取整推送 <code>3</code>。</td>
+                <td><code>R1</code> <code>R8</code></td>
+                <td>某 FBM MSKU 绑定美西仓（可推 50）与 NJ 仓（可推 30），开关开启、非假期模式。</td>
+                <td>执行单条 <code>PATCH</code> 库存同步。</td>
+                <td>请求体 <code>fulfillment_availability</code> 整组包含 2 个 <code>supplySourceId</code>（非 code）与数量 50、30；返回 <code>ACCEPTED</code> 后子表两仓均更新 <code>last_push_quantity</code>。</td>
               </tr>
               <tr>
                 <td><code>AC-06</code></td>
                 <td><code>R6</code></td>
-                <td>MSKU-1 历史备货天数 <code>3</code>、补货日为空；MSKU-2 两者均为空。</td>
+                <td>分仓子表中仓 A 历史备货天数 <code>3</code>、补货日为空；仓 B 两者均为空。</td>
                 <td>触发库存同步。</td>
-                <td>MSKU-1 请求带回 <code>lead_time_to_ship_max_days: 3</code>、不传 <code>restock_date</code>；MSKU-2 仅传 <code>fulfillment_channel_code</code> 与 <code>quantity</code>，不报错且不覆盖后台原配置。</td>
+                <td>仓 A 请求对象带回 <code>lead_time_to_ship_max_days: 3</code>、不传 <code>restock_date</code>；仓 B 仅传 <code>fulfillment_channel_code</code> 与 <code>quantity</code>，不覆盖后台原配置。</td>
               </tr>
               <tr>
                 <td><code>AC-07</code></td>
                 <td><code>R2</code> <code>R7</code></td>
                 <td>同批次含：FBA SKU、变体父体、同步开关关闭的 FBM SKU、假期模式店铺 SKU。</td>
                 <td>执行自动或手动库存同步。</td>
-                <td>上述 4 类记录全部拦截跳过，<strong>0 次</strong>发往亚马逊写接口，同步日志记录各自准确跳过原因。</td>
+                <td>4 类记录全部拦截跳过，<strong>0 次</strong>发往亚马逊写接口，日志记录各自准确跳过原因。</td>
               </tr>
               <tr>
                 <td><code>AC-08</code></td>
                 <td><code>R8</code></td>
-                <td>某 MSKU 上次成功推送库存与本次计算值完全一致，且 <code>forcePush=false</code>。</td>
-                <td>触发定时库存同步。</td>
-                <td>跳过本次写接口调用，不消耗 SP-API 限流配额，日志标记无变更跳过。</td>
+                <td>某 MSKU 子表 <code>last_push_quantity=50</code>、线上缓存 <code>fbm_available_quantity=48</code>（2 小时前旧缓存），本次计算值仍为 <code>50</code>。</td>
+                <td>分别以 <code>forcePush=false</code>（定时）和 <code>forcePush=true</code>（手动/纠偏）触发同步。</td>
+                <td><code>forcePush=false</code> 仅比对 <code>last_push_quantity=50</code>，判定无变更跳过；<code>forcePush=true</code> 强制推送 <code>50</code> 并写日志。</td>
               </tr>
               <tr>
                 <td><code>AC-09</code></td>
                 <td><code>R1</code></td>
                 <td>单店铺待同步 FBM MSKU 数量为 120 条（超过单条阈值 50 条）。</td>
                 <td>触发定时库存同步并运行 Feed 回查任务。</td>
-                <td>自动打包 1 个 <code>JSON_LISTINGS_FEED</code> 提交，获得 <code>feedId</code>；回查 <code>DONE</code> 后解压结果文档并按 <code>messageId</code> 逐行更新成功/失败状态（部分失败不影响成功行）。</td>
+                <td>自动打包 1 个 <code>JSON_LISTINGS_FEED</code> 提交，子表置 <code>in_flight_status=1</code>；回查 <code>DONE</code> 后解压结果按 <code>messageId</code> 逐行更新成功/失败（部分失败不影响成功行）并释放 <code>in_flight_status=0</code>。</td>
               </tr>
               <tr>
                 <td><code>AC-10</code></td>
-                <td>异常恢复</td>
-                <td>某 MSKU 传 <code>productType="PRODUCT"</code> 返回 <code>INVALID</code>，或接口返回 HTTP <code>429</code> 限流。</td>
-                <td>触发同步任务。</td>
-                <td><code>INVALID</code> 自动换底表真实 <code>productType</code> 重试 1 次；<code>429</code> 按退避策略重试，超过上限落失败日志并保留 <code>requestId</code>，不中断其他店铺/SKU 执行。</td>
+                <td><code>R10</code></td>
+                <td>某 MSKU 已在上一轮提交 <code>JSON_LISTINGS_FEED</code> 且仍处于 <code>in_flight_status=1</code>（未满 30 分钟）。</td>
+                <td>下一轮定时同步任务到达，或运营点击手动同步。</td>
+                <td>定时任务跳过该 MSKU 并记录「存在在途 Feed 批次」跳过日志；不产生重复提交或旧包覆盖新库存。</td>
               </tr>
               <tr>
                 <td><code>AC-11</code></td>
-                <td><code>R9</code></td>
-                <td>在任务中心传入 <code>{"authIds":[1253],"skus":["lyq-PBCA0001-001"],"dryRun":true}</code>。</td>
-                <td>手动触发一次 FBM 库存同步任务。</td>
-                <td>仅处理指定的 1 个店铺和 1 个 SKU；不改线上真实库存，输出完整计算过程与预检日志。</td>
+                <td><code>R10</code></td>
+                <td>某批次 Feed 提交超过 30 分钟仍未收到 <code>DONE</code>，且同时触发定时任务与页面手动同步（并发抢锁）。</td>
+                <td>运行 Feed 回查任务并并发触发同步。</td>
+                <td>超 30 分钟批次触发超时熔断标失败并释放 <code>in_flight_status=0</code>；并发场景仅 1 个请求抢到分布式锁执行，另一个定时跳过/页面提示「同步中，请稍后重试」。</td>
               </tr>
               <tr>
                 <td><code>AC-12</code></td>
+                <td>异常恢复</td>
+                <td>某 MSKU 传 <code>productType="PRODUCT"</code> 返回 <code>INVALID</code>，或接口返回 HTTP <code>429</code> 限流。</td>
+                <td>触发同步任务。</td>
+                <td><code>INVALID</code> 自动换主表真实 <code>productType</code> 重试 1 次；<code>429</code> 按退避重试，超上限落失败日志并保留 <code>requestId</code>，不中断其他店铺/SKU 执行。</td>
+              </tr>
+              <tr>
+                <td><code>AC-13</code></td>
+                <td><code>R9</code></td>
+                <td>在任务中心传入 <code>{"authIds":[1253],"skus":["lyq-PBCA0001-001"],"dryRun":true}</code>。</td>
+                <td>手动触发一次 FBM 库存同步任务。</td>
+                <td>仅处理指定的 1 个店铺和 1 个 SKU；不改线上真实库存、不改 <code>last_push_quantity</code>，输出完整计算预检日志。</td>
+              </tr>
+              <tr>
+                <td><code>AC-14</code></td>
                 <td>权限边界</td>
                 <td>无店铺编辑权限的普通只读账号访问仓库映射与在售列表页。</td>
-                <td>尝试操作映射保存或点击手动同步。</td>
-                <td>前端隐藏/禁用操作入口，后端接口直接鉴权拦截返回无权限，不触发任何写操作。</td>
+                <td>尝试保存仓库映射或点击手动同步。</td>
+                <td>前端隐藏/禁用操作入口，后端接口鉴权拦截返回无权限，不触发写操作。</td>
               </tr>
             </tbody>
           </table>
@@ -833,9 +897,14 @@
             </thead>
             <tbody>
               <tr>
+                <td>2026-12-22</td>
+                <td><strong>v1.1</strong></td>
+                <td>采纳研发评审建议修订：1) 补齐分仓明细子表 <code>amazon_listing_supply_stock</code> 并下沉仓维度库存/备货日/推送值/在途状态；2) 明确一期暂跳过 Pending 与未锁库订单扣减；3) 新增同店同站 <code>DEFAULT</code> 与 <code>supplySourceId</code> 互斥硬校验；4) 定死 <code>R8</code> 无变更跳过仅比对 <code>last_push_quantity</code>；5) 新增 <code>R10</code> 分布式防重锁与 30 分钟异步 Feed 在途保护；6) 明示 <code>R3</code>/<code>R6</code> 顶层库存与属性层备货日双层解析规范。</td>
+              </tr>
+              <tr>
                 <td>2026-12-21</td>
                 <td>v1.0</td>
-                <td>完成 <code>AMZ67_US</code> SP-API 实测调研并形成初版 PRD：确立 FBM Listing 拉取改造、多仓 <code>supplySourceId</code> 维度映射、Pending 与未锁库防超卖扣减公式及备货天数防覆盖规则。</td>
+                <td>完成 <code>AMZ67_US</code> SP-API 实测调研并形成初版 PRD：确立 FBM Listing 拉取改造、多仓 <code>supplySourceId</code> 维度映射、库存计算及备货天数防覆盖规则。</td>
               </tr>
             </tbody>
           </table>
@@ -849,7 +918,8 @@
   <script>
     const codeSamples = {
       patchMulti: `// PATCH /listings/2021-08-01/items/A2DB11HA2O3NKX/lyq-PBCA0001-001?marketplaceIds=ATVPDKIKX0DER
-// 说明：多仓分传时必须传 supplySourceId（实测 VALID），不可传 supplySourceCode（实测 90244 INVALID）
+// 规则：多仓分传必须传 supplySourceId（实测 VALID），严禁传 supplySourceCode（实测 90244）
+// 规则：同一 MSKU 聚合全部启用仓整组推送；严禁与 DEFAULT 混推（R1/R8）
 // 干跑预检可加 Query 参数：&mode=VALIDATION_PREVIEW
 {
   "productType": "PRODUCT",
@@ -860,7 +930,8 @@
       "value": [
         {
           "fulfillment_channel_code": "0e096a59-7e24-4411-ac32-b5083fa6a6b0",
-          "quantity": 50
+          "quantity": 50,
+          "lead_time_to_ship_max_days": 2
         },
         {
           "fulfillment_channel_code": "3b0c9b53-97c2-4f1d-ad51-8161db01aa4e",
@@ -871,7 +942,7 @@
   ]
 }`,
       patchDefault: `// PATCH /listings/2021-08-01/items/A2DB11HA2O3NKX/lyq-PBCA0001-001?marketplaceIds=ATVPDKIKX0DER
-// 说明：单仓汇总模式兼容 DEFAULT；lead_time_to_ship_max_days 原值非空时原样带回，为空则不传
+// 规则：单仓汇总模式兼容 DEFAULT（与多仓互斥）；分仓子表历史备货天数非空则原样带回，为空则不传（R6）
 {
   "productType": "PRODUCT",
   "patches": [
@@ -881,8 +952,7 @@
       "value": [
         {
           "fulfillment_channel_code": "DEFAULT",
-          "quantity": 76,
-          "lead_time_to_ship_max_days": 2
+          "quantity": 76
         }
       ]
     }
@@ -890,6 +960,7 @@
 }`,
       feedBatch: `// feedType: JSON_LISTINGS_FEED  |  contentType: application/json; charset=UTF-8
 // 单文件上限 25,000 条 messages；单店 5 分钟内最多提交 5 次
+// 提交后子表置 in_flight_status=1，直至 getFeed 回查终态或 30 分钟超时释放（R10）
 {
   "header": {
     "sellerId": "A2DB11HA2O3NKX",
@@ -918,7 +989,9 @@
   ]
 }`,
       listingResp: `// AMZ67_US 实测回包（requestId: 77362ebc-4f66-4e92-b0a4-18d3bceaf35f，限流 5.0 req/s）
-// 关键避坑：读线上真实可售库存必须取顶层 fulfillmentAvailability(76)，禁取 attributes.fulfillment_availability(200)
+// 研发必看双层解析口径（R3/R6）：
+// 1) 线上真实可售库存 -> 取顶层 fulfillmentAvailability[].quantity (= 76)
+// 2) 历史备货天数/补货日 -> 取属性层 attributes.fulfillment_availability[]（顶层不含这两个字段！）
 {
   "sku": "lyq-PBCA0001-001",
   "summaries": [
@@ -939,7 +1012,8 @@
     "fulfillment_availability": [
       {
         "fulfillment_channel_code": "DEFAULT",
-        "quantity": 200
+        "quantity": 200,
+        "lead_time_to_ship_max_days": 2
       }
     ]
   },
