@@ -1,0 +1,1723 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>速卖通统一刊登系统重构（一期）前后端 PRD · v1.0</title>
+  <style>
+    :root {
+      --bg: #f5f5f5;
+      --card: #ffffff;
+      --head-bg: #fafafa;
+      --ink: rgba(0, 0, 0, 0.88);
+      --sub: rgba(0, 0, 0, 0.65);
+      --muted: rgba(0, 0, 0, 0.45);
+      --line: #f0f0f0;
+      --line-strong: #d9d9d9;
+      --primary: #1677ff;
+      --primary-hover: #4096ff;
+      --primary-bg: #e6f4ff;
+      --primary-ink: #0958d9;
+      --ok: #389e0d;
+      --ok-bg: #f6ffed;
+      --warn: #d48806;
+      --warn-bg: #fffbe6;
+      --red: #cf1322;
+      --red-bg: #fff2f0;
+      --purple: #531dab;
+      --purple-bg: #f9f0ff;
+      --cyan: #08979c;
+      --cyan-bg: #e6fffb;
+      --radius: 8px;
+      --radius-sm: 6px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 13.5px;
+      line-height: 1.64;
+      -webkit-font-smoothing: antialiased;
+    }
+    code {
+      font-family: var(--mono);
+      font-size: 12px;
+      background: #f5f5f5;
+      color: #0958d9;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid #ececec;
+      overflow-wrap: anywhere;
+    }
+    strong { font-weight: 600; color: var(--ink); }
+    .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    /* 顶栏 */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      height: 54px;
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .topbar-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* 按钮 */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: all .15s;
+    }
+    .btn:hover { border-color: var(--primary); color: var(--primary); }
+    .btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn.primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); color: #fff; }
+    .btn.sm { height: 26px; padding: 0 10px; font-size: 12px; }
+
+    /* 标签（无边框浅底语义胶囊） */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 8px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-weight: 500;
+      line-height: 20px;
+      white-space: nowrap;
+    }
+    .tag.fact { background: var(--ok-bg); color: var(--ok); }
+    .tag.spec { background: var(--primary-bg); color: var(--primary-ink); }
+    .tag.tbd { background: var(--warn-bg); color: var(--warn); }
+    .tag.p0 { background: var(--red-bg); color: var(--red); font-weight: 600; }
+    .tag.p1 { background: var(--primary-bg); color: var(--primary-ink); font-weight: 600; }
+    .tag.purple { background: var(--purple-bg); color: var(--purple); }
+    .tag.cyan { background: var(--cyan-bg); color: var(--cyan); }
+    .tag.gray { background: #f5f5f5; color: var(--sub); }
+    .tag.del { background: #f5f5f5; color: var(--muted); text-decoration: line-through; }
+
+    /* 容器 */
+    .wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 24px 68px;
+    }
+
+    /* 文档摘要卡 */
+    .hero-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 16px;
+    }
+    .hero-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .hero-card h1 {
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .hero-sub {
+      color: var(--sub);
+      font-size: 13px;
+      max-width: 960px;
+    }
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    /* 一级角色导航 Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 6px;
+      margin-bottom: 16px;
+    }
+    .tab {
+      border: 0;
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      background: transparent;
+      color: var(--sub);
+      text-align: left;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .tab .t-main { display: block; font-size: 13.5px; font-weight: 600; color: inherit; }
+    .tab .t-sub { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .tab:hover { background: #fafafa; color: var(--ink); }
+    .tab.active { background: var(--primary-bg); color: var(--primary-ink); }
+    .tab.active .t-sub { color: var(--primary-ink); opacity: 0.78; }
+
+    /* 页内锚点条 */
+    .sub-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .sub-nav a {
+      font-size: 12px;
+      color: var(--sub);
+      text-decoration: none;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 3px 11px;
+      transition: all .15s;
+    }
+    .sub-nav a:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* 章节卡片 */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 16px;
+      scroll-margin-top: 68px;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 11px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .card-head h2 {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sec-no {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 7px;
+      border-radius: 4px;
+      background: var(--primary-bg);
+      color: var(--primary-ink);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .hint { font-size: 12px; color: var(--muted); }
+
+    h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 18px 0 10px;
+      padding-left: 9px;
+      border-left: 3px solid var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    p { margin-bottom: 8px; color: var(--sub); }
+    ul, ol { margin: 4px 0 12px 20px; color: var(--sub); }
+    li { margin-bottom: 5px; }
+
+    /* 提示框 */
+    .callout {
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      line-height: 1.62;
+      margin: 10px 0 14px;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--primary);
+      background: #fafcff;
+      color: var(--sub);
+    }
+    .callout.red { border-left-color: var(--red); background: var(--red-bg); border-color: #ffccc7; color: #820014; }
+    .callout.warn { border-left-color: var(--warn); background: var(--warn-bg); border-color: #ffe58f; color: #874d00; }
+    .callout.ok { border-left-color: var(--ok); background: var(--ok-bg); border-color: #b7eb8f; color: #135200; }
+    .callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+
+    /* KPI 与范围网格 */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin: 12px 0 14px;
+    }
+    .kpi {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      background: var(--head-bg);
+    }
+    .kpi span { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 3px; }
+    .kpi strong { font-size: 13.5px; color: var(--ink); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 10px 0 14px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 10px 0 14px;
+    }
+    .box {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 13px 15px;
+      background: #fafafa;
+    }
+    .box.white { background: #fff; }
+    .box h4 {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .box ul { margin-bottom: 0; font-size: 12.5px; }
+    .box p { font-size: 12.5px; margin-bottom: 0; }
+
+    /* 红线卡片 */
+    .redline {
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--red);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      background: #fff;
+    }
+    .redline.warn { border-left-color: var(--warn); }
+    .redline h4 { font-size: 13px; font-weight: 600; margin-bottom: 5px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .redline p { font-size: 12.5px; margin: 0; color: var(--sub); }
+
+    /* 三泳道流程图 */
+    .flow-board { display: grid; gap: 12px; margin: 12px 0; }
+    .lane {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      background: #fafafa;
+    }
+    .lane.l1 { border-color: #d6e4ff; background: #fafcff; }
+    .lane.l2 { border-color: #d9f7be; background: #fcfff9; }
+    .lane.l3 { border-color: #ffe7ba; background: #fffdf7; }
+    .lane-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 11px;
+    }
+    .lane-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .lane-num {
+      display: inline-grid;
+      place-items: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #fff;
+      background: var(--primary);
+    }
+    .lane.l2 .lane-num { background: var(--ok); }
+    .lane.l3 .lane-num { background: var(--warn); }
+    .h-flow-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+      align-items: stretch;
+    }
+    .f-node {
+      position: relative;
+      background: #fff;
+      border: 1px solid #e6ebf2;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .f-node:not(:last-child)::after {
+      content: "→";
+      position: absolute;
+      right: -16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--primary);
+    }
+    .lane.l2 .f-node:not(:last-child)::after { color: var(--ok); }
+    .lane.l3 .f-node:not(:last-child)::after { color: var(--warn); }
+    .f-step { font-size: 11px; font-weight: 600; color: var(--primary-ink); }
+    .lane.l2 .f-step { color: var(--ok); }
+    .lane.l3 .f-step { color: var(--warn); }
+    .f-node strong { font-size: 12.5px; }
+    .f-node p { font-size: 12px; margin: 0; color: var(--sub); line-height: 1.5; }
+
+    /* 表格 */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      margin: 10px 0 14px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      background: #fff;
+    }
+    th, td {
+      padding: 9px 11px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--line);
+    }
+    th {
+      background: var(--head-bg);
+      color: var(--ink);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #fafafa; }
+
+    /* 可折叠报文 */
+    details.payload {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      margin: 10px 0;
+      background: #fafafa;
+    }
+    details.payload summary {
+      padding: 9px 13px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 12.5px;
+      color: var(--ink);
+      user-select: none;
+    }
+    details.payload pre {
+      background: #141824;
+      color: #e2e8f0;
+      padding: 13px 15px;
+      font-size: 12px;
+      line-height: 1.55;
+      overflow-x: auto;
+      font-family: var(--mono);
+      border-bottom-left-radius: var(--radius-sm);
+      border-bottom-right-radius: var(--radius-sm);
+    }
+
+    .pane[hidden] { display: none !important; }
+    .pane.show-all { display: block !important; }
+    .pane-divider {
+      display: none;
+      margin: 24px 0 12px;
+      padding: 7px 14px;
+      background: var(--primary-bg);
+      color: var(--primary-ink);
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 13.5px;
+    }
+    .pane.show-all .pane-divider { display: block; }
+
+    @media (max-width: 860px) {
+      .tabs, .kpi-grid, .h-flow-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .f-node::after { display: none; }
+      .wrap { padding: 14px 12px 48px; }
+    }
+    @media (max-width: 600px) {
+      .tabs, .kpi-grid, .h-flow-4, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+    @media print {
+      .topbar-actions, .tabs, .sub-nav { display: none !important; }
+      .pane { display: block !important; }
+      .pane-divider { display: block !important; }
+      body { background: #fff; }
+      .card { break-inside: avoid; border-color: #d9d9d9; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;">
+      <rect x="4" y="4" width="16" height="16" rx="4" transform="rotate(45 12 12)" stroke="#1677ff" stroke-width="2.2"/>
+      <circle cx="12" cy="12" r="2.8" fill="#ff4d4f"/>
+    </svg>
+    <span class="topbar-title">速卖通统一刊登系统重构（一期）前后端 PRD</span>
+    <span class="tag spec">需求稿 v1.0</span>
+    <span class="tag p0">01-26 强校验红线</span>
+  </div>
+  <div class="topbar-actions">
+    <a class="btn" href="./prototype.html" target="_blank">打开交互原型 ↗</a>
+    <button class="btn" id="toggleAllBtn" type="button">展开全部章节</button>
+    <button class="btn primary" onclick="window.print()" type="button">打印 / 存 PDF</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- 顶层摘要卡 -->
+  <section class="hero-card">
+    <div class="hero-head">
+      <div>
+        <h1>速卖通统一刊登系统重构（一期）前后端需求文档</h1>
+        <p class="hero-sub">
+          将现有 <code>yh-aliexpress</code>（POP / 半托管）与广告模块下的全托管在线页（<code>aemGoodsList</code>）融合重构，补齐<strong>全托管（<code>version=2</code> 商货融合）</strong>完整刊登与在售管理，清理历史冗余菜单与低效功能，并同步完成速卖通开放平台公告 <code>#12491</code>《国别发品、国别上架合规前置》全量适配。
+        </p>
+      </div>
+    </div>
+    <div class="meta-bar">
+      <span class="tag gray">日期：2026-12-23</span>
+      <span class="tag spec">适用模式：纯 POP / POP+半托管 / 全托管 v2</span>
+      <span class="tag purple">涉及服务：yh-aliexpress · yh-service-center (yh-aliexpress-api)</span>
+      <a class="tag cyan" href="./prototype.html" target="_blank" style="text-decoration:none;cursor:pointer;">配套定稿交互原型（点击打开 ↗）</a>
+      <span class="hint" style="margin-left:auto;">
+        证据口径：<span class="tag fact">实测</span> 源码/后台/公告证实 · <span class="tag spec">需求稿</span> 拟实施规格 · <span class="tag tbd">待核对</span> 联调确认项
+      </span>
+    </div>
+  </section>
+
+  <!-- 角色分页 Tabs -->
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="overview" type="button">
+      <span class="t-main">1. 业务总览与核心规则</span>
+      <span class="t-sub">范围边界 · 流程图 · 状态机 · R1–R12</span>
+    </button>
+    <button class="tab" data-tab="frontend" type="button">
+      <span class="t-main">2. 前端交互与页面规格</span>
+      <span class="t-sub">2 菜单 · 发品 5 分区 · 3 抽屉 · 选品弹窗</span>
+    </button>
+    <button class="tab" data-tab="backend" type="button">
+      <span class="t-main">3. 后端、中台与数据模型</span>
+      <span class="t-sub">凭证路由 · 29 接口契约 · 异步同步 · 5 表</span>
+    </button>
+    <button class="tab" data-tab="qa" type="button">
+      <span class="t-main">4. 红线、验收与排期</span>
+      <span class="t-sub">10 红线 · 错误码 · AC-01~18 · TBD</span>
+    </button>
+  </nav>
+
+  <!-- ==================== TAB 1：业务总览与核心规则 ==================== -->
+  <div class="pane" id="pane-overview">
+    <div class="pane-divider">第一部分 · 业务总览与核心规则</div>
+    <div class="sub-nav">
+      <a href="#sec-1-1">1.1 背景与一二期边界</a>
+      <a href="#sec-1-2">1.2 全景业务流程图</a>
+      <a href="#sec-1-3">1.3 三维状态机与 5 态真值表</a>
+      <a href="#sec-1-4">1.4 核心规则（R1–R12）与权限</a>
+    </div>
+
+    <section class="card" id="sec-1-1">
+      <div class="card-head">
+        <h2><span class="sec-no">1.1</span> 背景、痛点与一二期范围边界</h2>
+        <span class="tag fact">基于预发/测试环境与开放平台公告实测</span>
+      </div>
+
+      <div class="callout red">
+        <strong>强制合规死线（<span class="tag fact">实测</span>）：</strong>速卖通开放平台公告 <code>#12491</code> 已于 2026-12-08 生效，<strong>2027-01-26 兼容期结束后</strong>，新发商品未传必填 <code>saled_country_list</code> 将直接报错。旧类目资质接口 <code>aliexpress.category.qualifications.list</code> 与 <code>aliexpress.category.itemQualification.list</code> 均已停止使用并预计下线。
+      </div>
+
+      <div class="callout">
+        <p><strong>现状问题（<span class="tag fact">实测</span>）：</strong></p>
+        <ul>
+          <li><strong>全托管刊登缺失且入口割裂</strong>：全托管店铺已授权并拉取订单，在售商品散落在广告菜单 <code>/yh-advertisemen/aemGoodsList</code>，无 ERP 刊登与在线编辑能力。</li>
+          <li><strong>历史功能设计冗余且脱离平台事实</strong>：旧系统通过人工维护「类目配置」白名单限制发品类目；存在无实际价值的「售价配置」「售价预警」「商品审核」「待发布」死态与 5 个无效菜单；草稿库堆积 202,449 条历史记录，清理与迁移成本极高。</li>
+          <li><strong>服务中台存在多账号与错误包装隐患</strong>：<code>yh-aliexpress-api</code> 的 <code>Base.java</code> 使用全局单一 <code>appkey/secret</code>，多开发者账号易串签名；<code>ProductController.postProduct</code> 会将平台 <code>error_response</code> 包装为业务成功。</li>
+        </ul>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <span>一期保留菜单</span>
+          <strong>仅 2 项：刊登管理 / 在线商品</strong>
+        </div>
+        <div class="kpi">
+          <span>支持业务模式</span>
+          <strong>纯 POP · 半托管 · 全托管 v2</strong>
+        </div>
+        <div class="kpi">
+          <span>旧草稿处理口径</span>
+          <strong>202,449 条旧草稿全部废弃不迁移</strong>
+        </div>
+        <div class="kpi">
+          <span>基础配置一期策略</span>
+          <strong>隐藏入口（二期承接定价公式）</strong>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="box">
+          <h4><span class="tag fact">一期必做</span> 交付范围（需求稿已定稿）</h4>
+          <ul>
+            <li><strong>菜单收口</strong>：仅保留「刊登管理」「在线商品」2 个菜单；将原 <code>aemGoodsList</code> 收口为「在线商品」的「全托管在线」页签。</li>
+            <li><strong>全托管 v2 完整闭环</strong>：新增全托管（<code>version=2</code> 商货融合）发品、在线编辑（<code>choice.product.edit</code>）、JIT 只增不减补库存、3 种备货类型（JIT/仓发/海外备仓）及货品条码默认取系统 SKU。</li>
+            <li><strong>发品页 1:1 重构</strong>：对齐官方卖家中心 5 分区渐进式 2 阶段（先选店直查授权可售类目，再展开表单）；移除旧类目配置白名单、旧发货天及发品页旧资质上传区。</li>
+            <li><strong>公告 #12491 全量适配</strong>：发品页接入 8 大洲 123 国双栏级联「计划售卖国家/地区设置」；在线商品接入 5 态合规筛选、独立同步失败态、国别/改国抽屉与合规 3 Tab 抽屉。</li>
+            <li><strong>多 SKU 与选品优化</strong>：列表多 SKU 统一由 1020px「SKU 详情」宽抽屉承载；升级「从产品库选择」多条件选品弹窗（一期沿用现有带出逻辑）。</li>
+            <li><strong>中台底座治理</strong>：补齐多开发者账号动态凭证路由、统一错误响应解析与三层异步合规同步。</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h4><span class="tag p0">一期不做 / 删除</span> 明确边界与二期规划</h4>
+          <ul>
+            <li><strong>彻底删除的旧功能</strong>：旧「类目配置」「售价配置」「售价预警」「商品审核」「待发布」状态，以及「自动调整库存」「动作队列」「待优化商品」「采集列表」「采集队列」5 个无效菜单。</li>
+            <li><strong>不迁移旧草稿</strong>：原 202,449 条历史草稿全部废弃（只读归档留库，新表从零启用）。</li>
+            <li><strong>不做基础配置默认可售国</strong>：可售国家在发品页按店铺+类目实时查询并必填，不在基础配置维护默认国家预设。</li>
+            <li><strong>不做区域零售价前端联动</strong>：POP「区域零售价」与「常用模板」保持独立，仅由后端做有效报文预检与审计。</li>
+            <li><strong>暂不支持海外托管（<code>is_overseas_custody=1</code>）发品</strong>：选店时明确拦截提示。</li>
+            <li><strong>二期规划（架构预留扩展点）</strong>：重新启用「基础配置」上线<strong>定价公式</strong>（POP/半托/全托）；选系统产品后<strong>深度自动预填</strong>；接入 <strong>AI 标题生成</strong>并打通现有 <strong>AI 做图</strong>。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="sec-1-2">
+      <div class="card-head">
+        <h2><span class="sec-no">1.2</span> 三模式统一全景业务流程图</h2>
+        <span class="hint">按「发品前实时取数 → 发品提交与模式路由 → 在线国别合规闭环」三泳道拆解</span>
+      </div>
+
+      <div class="flow-board">
+        <div class="lane l1">
+          <div class="lane-head">
+            <div class="lane-title"><span class="lane-num">1</span> 泳道一：发品前准备（平台实时取数，告别静态类目白名单）</div>
+            <span class="hint">唯一入口：刊登管理 →「+ 添加商品」</span>
+          </div>
+          <div class="h-flow-4">
+            <div class="f-node">
+              <span class="f-step">Step 1</span>
+              <strong>选择店铺与模式识别</strong>
+              <p>按 <code>shop_auth</code> 自动识别纯 POP / POP+半托管 / 全托管；拦截海外托管店。</p>
+            </div>
+            <div class="f-node">
+              <span class="f-step">Step 2</span>
+              <strong>直查店铺授权可售类目</strong>
+              <p>实时拉取该店平台可售类目树（支持搜索与最近使用），不再依赖人工白名单。</p>
+            </div>
+            <div class="f-node">
+              <span class="f-step">Step 3</span>
+              <strong>展开 5 分区与动态规则</strong>
+              <p>并行加载类目属性、全托管仓/JIT 安全阈值与 <code>sale.country.query</code> 123 国树。</p>
+            </div>
+            <div class="f-node">
+              <span class="f-step">Step 4</span>
+              <strong>选产品库 SPU/SKU 带出</strong>
+              <p>多条件筛选产品库，支持 SPU 全选或 SKU 勾选，按现有逻辑带出重尺与编码。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="lane l2">
+          <div class="lane-head">
+            <div class="lane-title"><span class="lane-num">2</span> 泳道二：发品提交与模式策略路由（无内审阻断，直推平台）</div>
+            <span class="hint">提交冻结输入快照 + 幂等防重提</span>
+          </div>
+          <div class="h-flow-4">
+            <div class="f-node">
+              <span class="f-step">Step 5</span>
+              <strong>前置预检与区域价审计</strong>
+              <p>校验 <code>saled_country_list</code> 非空、必填属性、JIT 最小库存及区域价差集告警。</p>
+            </div>
+            <div class="f-node">
+              <span class="f-step">Step 6</span>
+              <strong>按模式路由官方发品 API</strong>
+              <p>纯 POP 走 <code>offer.product.post</code>；半托走两阶段草稿/确认；全托走 <code>choice.product.post (v2)</code>。</p>
+            </div>
+            <div class="f-node">
+              <span class="f-step">Step 7</span>
+              <strong>回写发布结果与错误翻译</strong>
+              <p>成功落在线表并入合规同步队列；失败留「发布失败」并透出 <code>sub_code</code> 中文指引。</p>
+            </div>
+            <div class="f-node">
+              <span class="f-step">Step 8</span>
+              <strong>跨模式复制（留核清壳）</strong>
+              <p>保留 70% 标题/图/属性/SPU 核，清空或重算 30% 价格/模板/库存壳并标待补全。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="lane l3">
+          <div class="lane-head">
+            <div class="lane-title"><span class="lane-num">3</span> 泳道三：发品后在线管理与分国别合规闭环（公告 #12491）</div>
+            <span class="hint">统一收口在「在线商品」双页签</span>
+          </div>
+          <div class="h-flow-4">
+            <div class="f-node">
+              <span class="f-step">Step 9</span>
+              <strong>三层异步合规快照同步</strong>
+              <p>事件队列 + 抽屉实时回写 + 单入口 XXL-Job 增量巡检，令牌桶限速防限流。</p>
+            </div>
+            <div class="f-node">
+              <span class="f-step">Step 10</span>
+              <strong>列表 5 态筛选与双宽抽屉</strong>
+              <p>按 5 态筛选需补传商品，独立展示同步失败态；点击查看 1020px SKU 详情抽屉。</p>
+            </div>
+            <div class="f-node">
+              <span class="f-step">Step 11</span>
+              <strong>合规 3 Tab 抽屉补交</strong>
+              <p>同一抽屉完成资质 4 步、说明书 PDF 上传/删除、欧代与制造商独立绑解。</p>
+            </div>
+            <div class="f-node">
+              <span class="f-step">Step 12</span>
+              <strong>分国别改国与在售运维</strong>
+              <p>在线改国走 <code>sale.country.setting</code>（活动只增不减）；全托支持编辑与 JIT 补库存。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="sec-1-3">
+      <div class="card-head">
+        <h2><span class="sec-no">1.3</span> 三维正交状态机与 5 态合规计算真值表</h2>
+        <span class="tag spec">需求稿 · 已补齐 Codex 评审 P0 缺口</span>
+      </div>
+
+      <p>商品全生命周期拆分为三个正交维度，互不覆盖。<strong>严禁</strong>将系统未同步或接口失败塞入「平台识别中」。</p>
+
+      <div class="grid-3">
+        <div class="box white">
+          <h4>维度 1：内部作业态（刊登管理）</h4>
+          <ul>
+            <li><code>DRAFT</code> 草稿</li>
+            <li><code>PUBLISHING</code> 发布中（防重提锁定）</li>
+            <li><code>PUBLISH_FAILED</code> 发布失败（可改后重发）</li>
+            <li><code>PUBLISHED</code> 发布成功（只读留档，去在线页运维）</li>
+          </ul>
+        </div>
+        <div class="box white">
+          <h4>维度 2：平台商品态（在线商品）</h4>
+          <ul>
+            <li>POP/半托：在售 / 平台审核中 / 平台驳回 / 已下架 / 平台删除(归档)</li>
+            <li>全托管：销售中 / 审核中 / 审核不通过 / 已下架</li>
+          </ul>
+        </div>
+        <div class="box white">
+          <h4>维度 3：国别合规态 + 独立同步态</h4>
+          <ul>
+            <li>国别数：<code>online_country_num</code> / <code>offline_country_num</code></li>
+            <li>合规 5 态：<code>qual_compliance_status</code></li>
+            <li><strong>独立同步态</strong>：<code>sync_status</code>（<code>UNSYNCED / SYNCING / SYNCED / SYNC_FAILED</code>）</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>5 态合规状态（<code>qual_compliance_status</code>）可执行计算真值表（按优先级自上而下命中）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>优先级</th>
+              <th>前置条件（基于最近一次成功同步的 <code>render</code> + <code>status</code> 快照）</th>
+              <th>目标枚举与界面展示</th>
+              <th>边界处理口径</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="num"><strong>P1</strong></td>
+              <td><code>sync_status != SYNCED</code>（首次未同步、限流、Token 失效或接口超时）</td>
+              <td><code>qual_compliance_status</code> 保持上次成功值（首次为 <code>NULL</code>）；界面独立展示 <span class="tag tbd">未同步</span> / <span class="tag p0">同步失败</span> 及失败原因</td>
+              <td><strong>绝不误判为「平台识别中」</strong>，提供单条刷新与定时退避重试。</td>
+            </tr>
+            <tr>
+              <td class="num"><strong>P2</strong></td>
+              <td><code>render.status == "pending"</code></td>
+              <td><code>PENDING_IDENTIFY</code> · <span class="tag purple">平台识别中</span></td>
+              <td>抽屉禁用提交按钮，提示“平台算法识别中，请 30 秒后刷新”。</td>
+            </tr>
+            <tr>
+              <td class="num"><strong>P3</strong></td>
+              <td><code>render.status == "finish"</code>，且无必填单项资质（<code>required=true</code>），且无必需的 <code>at_least_one</code> 组合</td>
+              <td><code>NOT_REQUIRED</code> · <span class="tag gray">无需上传</span></td>
+              <td>仅存在非必填可选资质时，亦归入本态（不因可选资质驳回变成需上传）。</td>
+            </tr>
+            <tr>
+              <td class="num"><strong>P4</strong></td>
+              <td><code>render.status == "finish"</code>，且满足任一：① 任一必填单项未提交或 <code>status=2</code>（驳回）；② 任一必需 <code>at_least_one</code> 组合内没有任何 <code>status ∈ {0,1}</code> 的有效项</td>
+              <td><code>NEED_SUBMIT</code> · <span class="tag p0">需上传（含驳回）</span></td>
+              <td>列表高亮「上传资质」操作；忽略历史 <code>status</code> 中已不在当前 <code>render</code> 的失效 <code>key</code>。</td>
+            </tr>
+            <tr>
+              <td class="num"><strong>P5</strong></td>
+              <td>不命中 P4（所有必填单项均已交且未驳回，且每个 <code>at_least_one</code> 组合至少有 1 项为待审或通过），且至少存在 1 项生效必填项为 <code>status=0</code>（待审）</td>
+              <td><code>AUDITING</code> · <span class="tag spec">审核中</span></td>
+              <td>组合内已有 1 项 <code>status=1</code>（通过）时，该组合视为已通过，不受同组另一项待审拖累。</td>
+            </tr>
+            <tr>
+              <td class="num"><strong>P6</strong></td>
+              <td>所有必填单项均为 <code>status=1</code>（通过），且每个必需 <code>at_least_one</code> 组合均至少有 1 项 <code>status=1</code>（通过）</td>
+              <td><code>APPROVED</code> · <span class="tag fact">已通过</span></td>
+              <td>同时在快照表记录 <code>rule_version</code>，便于规则迭代复盘。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="sec-1-4">
+      <div class="card-head">
+        <h2><span class="sec-no">1.4</span> 核心业务规则（单一定义源 R1–R12）与权限矩阵</h2>
+        <span class="hint">后续章节统一引用规则编号，不重复定义</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>编号</th><th>规则名称</th><th>生效条件与约束（需求稿）</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>R1</code></td><td>按店查平台可售类目</td><td>发品选定店铺后，实时查询该店在平台授权的可售叶子类目（缓存 10 分钟，支持手动刷新）。彻底废除旧人工类目白名单。</td></tr>
+            <tr><td><code>R2</code></td><td>三模式识别与拦截</td><td>根据 <code>shop_auth</code> 标识自动确定模式：<code>is_jit=1</code> 为全托管 v2；<code>is_trusteeship=1</code> 为 POP+半托管（发品时可切换仅发纯 POP）；均为 0 为纯 POP；<code>is_overseas_custody=1</code>（海外托管）一期拦截不可选。</td></tr>
+            <tr><td><code>R3</code></td><td>跨模式切店确认</td><td>编辑草稿时若切换不同模式店铺，二次确认后保留 70% 主干（SPU/标题/主图/详描/类目属性），清空 30% 模式专属字段（价格、模板、多仓库存、备货类型、可售国）并重新拉取类目与国家。</td></tr>
+            <tr><td><code>R4</code></td><td>跨模式复制（留核清壳）</td><td>在刊登管理或在线商品执行「复制」：同模式复制全部业务字段（清空商品 ID、发布态置草稿）；跨模式复制执行 <code>R3</code> 留核清壳逻辑，并在草稿高亮标注待补全区块。</td></tr>
+            <tr><td><code>R5</code></td><td>可售国家强校验红线</td><td>新发商品 <code>saled_country_list</code> 必填且至少 1 国；单国 <code>required</code> 与 <code>disabled</code> 严格以 <code>sale.country.query</code> 为准。<strong>2027-01-26 后无论灰度接口返回 <code>true/false</code>，系统均强制拦截空可售国。</strong></td></tr>
+            <tr><td><code>R6</code></td><td>存量改国与活动限制</td><td>已发布商品严禁通过商品编辑接口修改可售国，编辑页仅只读展示。在线改国统一走 <code>sale.country.setting</code> 全量覆盖；非在线或平台审核中禁用；<strong>营销活动期间只增不减</strong>。</td></tr>
+            <tr><td><code>R7</code></td><td>POP 区域价独立与后端预检</td><td>前端保持 POP「区域零售价」与「常用模板」零改动、不与可售国联动。后端提交前计算「区域价国家 − 可售国」及「必选国 − 区域价国家」：若存在差集给出明确提醒；若联调确认平台拒绝非可售国区域价，仅在确认/留痕后过滤并完整记录实际提交报文快照，严禁无痕静默篡改。</td></tr>
+            <tr><td><code>R8</code></td><td>全托管商货融合 v2 规则</td><td>发品固定 <code>version=2</code>，支持 <code>product_type</code> 全部 3 种备货类型（<code>1</code> JIT 即时补货默认 / <code>0</code> 仓发 / <code>2</code> 海外备仓）；<code>sc_item_bar_code</code> 默认带入系统 SKU 编码且允许手工修改；仓发隐藏 SKU 多仓库存列；JIT 仓存不得低于类目安全阈值。</td></tr>
+            <tr><td><code>R9</code></td><td>特殊属性双写与重尺汇总</td><td>全托管勾选弱磁/内电时，SKU 级写入 <code>274452/274526</code>，SPU 级同步双写 <code>240003/239818</code>。POP/半托管发品自动将所有 SKU 的最大包装长/宽/高与最大单重汇总回填至 SPU 物流重尺。</td></tr>
+            <tr><td><code>R10</code></td><td>全托管 JIT 补库存只增不减</td><td>全托管在线商品补库存仅允许操作 <code>jit_warehouse</code> 类型仓，新库存值必须 <code>&gt;= 当前平台库存</code>，前后端双重拦截减库操作。</td></tr>
+            <tr><td><code>R11</code></td><td>批量防混批与快照冻结</td><td>刊登管理批量发布/批量编辑/批量删除按页签隔离，后端再次校验禁止 POP/半托管与全托管混批。提交发布冻结输入参数与规则快照，通过 <code>shopId + draftId</code> 幂等锁防止重复提交。</td></tr>
+            <tr><td><code>R12</code></td><td>多账号凭证与操作幂等</td><td>所有平台调用一律经 <code>yh-service-center</code> 按 <code>shopAuthorizeId → developer_account_id</code> 路由对应 <code>appKey/appSecret</code>。在线写操作（改国、资质提交、补库存）均加 5 秒 <code>shopId + productId + action</code> 防连点锁并记录平台 <code>request_id</code>。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>角色与权限矩阵（沿用现有 RBAC 店铺数据权限，不新增冗余角色）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>角色</th><th>刊登草稿/发布/复制</th><th>在线查看与 SKU 详情</th><th>在线编辑 / JIT 补库存 / 改国</th><th>上传提交资质 / 说明书 / 欧代</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>运营人员</td><td>仅本人有权限店铺</td><td>仅授权店铺</td><td>仅授权店铺</td><td>仅授权店铺</td></tr>
+            <tr><td>运营主管 / 管理员</td><td>全部授权店铺</td><td>全部授权店铺</td><td>全部授权店铺</td><td>全部授权店铺</td></tr>
+            <tr><td>只读 / 查看账号</td><td>仅查看，隐藏写按钮，后端 <code>403</code></td><td>允许查看状态与原因</td><td>隐藏按钮 + 后端校验返 <code>403</code></td><td>隐藏上传/提交/删除 + 后端返 <code>403</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== TAB 2：前端交互与页面规格 ==================== -->
+  <div class="pane" id="pane-frontend" hidden>
+    <div class="pane-divider">第二部分 · 前端交互与页面规格</div>
+    <div class="sub-nav">
+      <a href="#sec-2-1">2.1 菜单与全局交互规范</a>
+      <a href="#sec-2-2">2.2 刊登管理（B1）</a>
+      <a href="#sec-2-3">2.3 添加/编辑商品（C1–C3）</a>
+      <a href="#sec-2-4">2.4 在线商品与三抽屉（D1）</a>
+      <a href="#sec-2-5">2.5 异常、空态与防呆规范</a>
+    </div>
+
+    <section class="card" id="sec-2-1">
+      <div class="card-head">
+        <h2><span class="sec-no">2.1</span> 菜单收敛与全局前端规范</h2>
+        <span class="tag cyan">1:1 对应定稿原型 ae-seller-center-unified-prototype.html</span>
+      </div>
+      <ul>
+        <li><strong>左侧导航（一期仅 2 项）</strong>：在「商品管理」分组下仅保留 <strong>「刊登管理」</strong> 与 <strong>「在线商品」</strong>；隐藏「基础配置」（二期开放定价公式），彻底移除「商品审核」及 5 个历史无效菜单；将原 <code>/yh-advertisemen/aemGoodsList</code> 入口重定向或收口至「在线商品 → 全托管在线」页签。</li>
+        <li><strong>视觉风格规范</strong>：沿用 Ant Design 5 扁平浅灰画布（<code>#f5f5f5</code>）、纯白零阴影卡片（<code>1px solid #f0f0f0</code> 细边框、<code>6px</code> 圆角）、无边框浅底语义标签、主表深灰主墨水色（<code>rgba(0,0,0,0.88)</code>）与 <code>tabular-nums</code> 等宽数字。</li>
+        <li><strong>大 ID 与数值精度保护</strong>：所有 <code>product_id</code>、<code>sku_id</code>、<code>sc_item_id</code>、<code>msr_eu_id</code>、<code>manufacturer_id</code>、<code>channel_seller_id</code> 前端一律按 <code>String</code> 接收、展示、复制与导出（Excel 导出强制文本格式）；金额保留 2 位小数。</li>
+        <li><strong>多 SKU 统一宽抽屉原则</strong>：列表主表保持单行紧凑，不做行内展开嵌套表；统一通过点击 <code>SKU ×N</code> 胶囊或行尾「SKU 详情」打开 <strong>1020px 宽抽屉</strong>查看与检索明细。</li>
+      </ul>
+    </section>
+
+    <section class="card" id="sec-2-2">
+      <div class="card-head">
+        <h2><span class="sec-no">2.2</span> 刊登管理（<code>B1</code>）</h2>
+        <span class="tag spec">独立双模式页签 + 唯一添加入口</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>区域 / 控件</th><th>交互与数据规格</th><th>规则引用与约束</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>顶部双模式页签</strong></td>
+              <td>右上角切换 <strong>「POP / 半托管」</strong> 与 <strong>「全托管 (v2)」</strong>（不做混合「业务模式」下拉）。切换页签自动刷新店铺筛选下拉、表格列定义及「+ 添加商品」默认带入的店铺类型。</td>
+              <td><code>R2</code>、<code>R11</code></td>
+            </tr>
+            <tr>
+              <td><strong>状态 Tab（5 个）</strong></td>
+              <td><code>全部 | 草稿 | 发布中 | 发布失败 | 发布成功</code>，各 Tab 显示实时条数；无「待发布」「待内审」「内审拒绝」。</td>
+              <td>旧草稿不展示</td>
+            </tr>
+            <tr>
+              <td><strong>筛选栏与唯一添加入口</strong></td>
+              <td>筛选项：SPU/SKU/标题关键字、店铺别名（随顶部页签过滤）、数据完整度（完整/待补全）；操作区仅保留唯一蓝色主按钮 <strong>「+ 添加商品」</strong>，以及「批量发布」「批量删除」。</td>
+              <td>点击「+ 添加商品」进发品页 Stage 1</td>
+            </tr>
+            <tr>
+              <td><strong>双页签动态列</strong></td>
+              <td>
+                • 公共列：勾选框、主图+标题+SPU+<code>SKU ×N</code> 入口、店铺与模式标（纯POP/POP+半托/全托管）、类目路径、可售国家数、状态与中文报错摘要、更新时间、操作（编辑 / 发布 / 复制 / SKU详情 / 删除）。<br/>
+                • <strong>POP / 半托管专属列</strong>：零售价(USD) / 采购价(CNY) / 商家仓库存 / 运费模板。<br/>
+                • <strong>全托管 (v2) 专属列</strong>：备货类型（JIT/仓发/海外备仓）/ 供货价(CNY) / 采购价 / 多仓库存。
+              </td>
+              <td>「发布中」行禁用编辑与删除；「发布成功」行仅提供查看、复制、SKU 详情</td>
+            </tr>
+            <tr>
+              <td><strong>复制弹窗（同店/跨模式）</strong></td>
+              <td>点击「复制」弹出目标店铺选择器，展示目标店模式；若与源记录模式不同，显示橙色提示“将保留标题/图/属性核，清空价格/模板/库存/可售国并标为待补全”。确认后生成新草稿并支持直达编辑。</td>
+              <td><code>R4</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="sec-2-3">
+      <div class="card-head">
+        <h2><span class="sec-no">2.3</span> 添加 / 编辑商品页（<code>C1–C3</code> · 1:1 速卖通卖家中心 5 分区）</h2>
+        <span class="tag spec">渐进式 2 阶段 + 单列纵向流 + 右侧发布检查栏</span>
+      </div>
+
+      <p>页面布局严格对标速卖通跨境商家后台：顶部吸顶 5 分区锚点条（<code>基本信息 / SKU价格与库存 / 物流设置 / 计划售卖国家/地区 / 其它设置</code>），主区为极简单列纵向表单流，右侧固定 <code>216px</code>「发布检查」完成度导航栏（实时展示各区待填项计数，点击锚点平滑滚动），底部吸底操作栏（关闭 / 保存草稿 / 立即发布）。</p>
+
+      <h3>渐进式 2 阶段展开与选品弹窗</h3>
+      <ul>
+        <li><strong>Stage 1（未选店铺与叶子类目）</strong>：仅展开「店铺别名」「关联系统产品（SPU）」「*商品类目（直查该店授权可售类目 + 最近使用快捷标签）」；第 2~5 分区保持折叠，避免渲染无效类目属性与空国家树。</li>
+        <li><strong>Stage 2（选定店铺 + 叶子类目后）</strong>：并行拉取类目属性、全托管仓/JIT 规则及 <code>sale.country.query</code>，自动展开全部 5 大分区并刷新右侧发布检查栏。</li>
+        <li><strong>「从产品库选择」弹窗（960px）</strong>：支持 4 条件组合筛选（SPU/SKU/中英文名、产品分类、商品状态、物流属性 + 重置）；展示缩略图、中英文名、采购价区间、单重与包装尺寸、磁电属性、本地可用库存、状态与已刊登店数；支持按 SPU 全选或展开精细勾选单个/多个 SKU 带入（一期沿用现有带出逻辑，字段与老弹窗核对见 <code>TBD-06</code>）。</li>
+      </ul>
+
+      <h3>5 大分区字段与三模式差异矩阵</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>分区</th><th>核心控件与官方对齐项</th><th>纯 POP / POP+半托管</th><th>全托管 (v2)</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. 基本信息</strong><br/>(<code>C1</code>)</td>
+              <td>
+                • 差异化国家/语种设置、店铺别名、SPU 选择、*商品类目（店铺实时可售类目 + 最近使用）<br/>
+                • *商品图片（6 槽位引导、主图排序/删除）、商品视频（独立上传位）、营销图（<code>1:1白底</code> + <code>3:4场景</code>，非必填）<br/>
+                • *商品标题（0/128 计数 + 多语言弹窗）<br/>
+                • 商品属性（<code>#fafafa</code> 4 列矩阵：品牌含「申请品牌」入口、是否半成品、原产地、型号、认证等 + 添加自定义属性）<br/>
+                • *商品描述：<strong>PC 端详描（必填） / APP 端详描（选填）</strong>双 Tab 富文本编辑器（支持模块计数校验）
+              </td>
+              <td>POP+半托管店顶部提供「发布模式」分段切换（POP+半托管同步发 vs 仅发纯 POP）；支持海关监管属性弹窗。</td>
+              <td>新增 <code>*备货类型</code>（<code>1-JIT</code> 默认 / <code>0-仓发</code> / <code>2-海外备仓</code>）、<code>商机ID (plan_id)</code>、<code>特殊商品类型</code>（弱磁 <code>240003</code> / 内电 <code>239818</code> 自动联动 SKU 物流属性）。</td>
+            </tr>
+            <tr>
+              <td><strong>2. SKU 价格与库存</strong><br/>(<code>C3</code>)</td>
+              <td>
+                • *最小计量单元 + *销售方式（按件/打包）<br/>
+                • 销售属性与规格变体配置（支持新增规格值动态生成 SKU 行）<br/>
+                • 顶部「批量填充 / 批量调价 / Excel 快速编辑」工具条 + 底部「总 SKU 数量 / 总库存」汇总栏
+              </td>
+              <td>
+                • 对标官方 10 列（含 <code>UDI-DI</code>，去掉冗余 UPC/GTIN）：规格、属性图、系统 SKU、*平台 SKU、货品条码（半托默认=系统 SKU 可改）、*零售价(USD)、*半托货值(USD)、采购价、*商家仓库存、UDI-DI。<br/>
+                • 下方紧跟<strong>「半托管/国家地区」</strong>（半托管服务开关 + <code>*参与国家/地区 122/122</code> + 导出价格/计算）与<strong>「POP/国家地区」</strong>（区域零售价多选框 + 设为常用模板/常用模板，<strong>独立不联动</strong>）。
+              </td>
+              <td>
+                • 商货融合列：规格、属性图、系统 SKU、*平台 SKU、<strong>*货品条码（默认=系统 SKU，可手改）</strong>、*供货价(CNY)、采购价、*是否原箱、*多仓 JIT 库存（选「仓发」隐藏；低于类目 <code>safety_threshold</code> 标红）、包装长×宽×高、重量、物流属性（弱磁 <code>274452</code> / 内电 <code>274526</code>）、销售状态（<code>active/inactive</code>）。<br/>
+                • 不显示 POP 区域价与半托开关。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>3. 物流设置</strong><br/>(<code>C1</code>)</td>
+              <td>
+                • 已下线「发货期」位置仅保留一行轻量说明（不传参）<br/>
+                • *物流重量（公斤/件 + 自定义计重）、*物流尺寸（长×宽×高 cm + 实时体积 <code>cm³</code> 计算）<br/>
+                • *日销运费模板（含创建/运费诊断入口）、*服务模板（下方带「服务名称 / 服务内容」预览表）
+              </td>
+              <td>全量展示；SPU 重量尺寸自动汇总 SKU 最大值（<code>R9</code>）。</td>
+              <td>全托管由平台履约，隐藏「日销运费模板」「服务模板」与「自定义计重」，仅保留包裹包装重量与尺寸核对。</td>
+            </tr>
+            <tr>
+              <td><strong>4. 计划售卖国家/地区设置</strong><br/>(<code>C2</code>)</td>
+              <td>
+                • <strong>替代旧版「合规信息」区块</strong>（发品不再传旧资质，附轻量引导条至在线商品处理合规）。<br/>
+                • <strong>1:1 官方 8 大洲 × 123 国双栏级联下拉</strong>：左栏大洲列表（支持三态复选框全选/半选/不选），右栏国家勾选列表；顶部支持搜索、一键「全选可用国」「清空可选项」。<br/>
+                • <code>required=true</code> 锁定不可取消（标「必选」）；<code>disabled=true</code> 置灰并内联胶囊展示 <code>disable_reason</code>；底部回显已选国家数与国家码数组。
+              </td>
+              <td>新发必填（<code>business_model=POP</code>，省略 <code>channel_seller_id</code>）；编辑存量在线商品时切换为<strong>只读态</strong>，提供跳转「在线商品 → 国别/改国」快捷按钮（<code>R6</code>）。</td>
+              <td>新发必填（传 <code>channel_seller_id</code>）；编辑存量全托管商品时同样只读展示，改国统一走在线商品抽屉。</td>
+            </tr>
+            <tr>
+              <td><strong>5. 其它设置</strong><br/>(<code>C1</code>)</td>
+              <td>
+                • 商品类型（普通/预售）、库存扣减方式（付款/下单减库存）单选<br/>
+                • 商品分组、计税方式与水印设置、商品内部标签<br/>
+                • 支付宝担保服务说明 + <code>*商品发布条款</code> 勾选确认
+              </td>
+              <td>全量展示。</td>
+              <td>仅保留「商品内部标签」与「*商品发布条款」确认（隐藏商品分组、扣减方式、水印与计税）。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="sec-2-4">
+      <div class="card-head">
+        <h2><span class="sec-no">2.4</span> 在线商品与三大业务抽屉（<code>D1</code>）</h2>
+        <span class="tag spec">双页签收口 aemGoodsList + 公告 #12491 闭环</span>
+      </div>
+
+      <h3>双页签列表规格</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>页签</th><th>子状态 Tab</th><th>筛选栏与工具栏</th><th>列与行尾操作</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>POP / 半托管在线</strong></td>
+              <td><code>在售(默认) | 平台审核中 | 平台驳回 | 已下架 | 平台删除(归档) | 全部</code></td>
+              <td>筛选：ItemID/SPU/SKU、店铺别名、<strong>资质状态 5 态下拉</strong>（含「同步失败」选项）、补货状态。<br/>工具栏：拉取在线商品、<strong>批量刷新资质状态</strong>、批量预约半托管、导出。</td>
+              <td>商品信息（主图+标题+ItemID+SPU+<code>SKU ×N</code>+半托标）、店铺/模板、类目、零售价/库存、<strong>国别上架 &amp; 资质状态</strong>（在售 X 国/下架 Y 国 + 5 态标 + 同步失败标/最后同步时间）、状态/补货。<br/>操作：<strong>SKU详情 / 国别改国 / 上传或维护资质 / 编辑 / 上下架</strong>。</td>
+            </tr>
+            <tr>
+              <td><strong>全托管在线</strong><br/>（原 <code>aemGoodsList</code> 收口）</td>
+              <td><code>销售中(默认) | 审核中 | 审核不通过 | 已下架 | 全部</code></td>
+              <td>筛选：商品ID/货品ID/SPU、店铺别名、备货类型、库存状态、货品绑定、<strong>资质状态 5 态下拉</strong>。<br/>工具栏：<code>+ 添加全托管商品</code>、同步全托管商品、<strong>批量刷新资质状态</strong>、导出。</td>
+              <td>商品信息（主图+标题+商品ID+类目+<code>SKU ×N</code>）、店铺/运营、备货类型、供货价(CNY)/采购价、总库存与分仓概要、近30天销量、货品绑定、<strong>国别上架 &amp; 资质状态</strong>（支持展示待审改国状态）、审核/商品态。<br/>操作：<strong>SKU详情 / 编辑商品 / JIT补库存 / 国别改国 / 合规资质</strong>。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>三大共用抽屉 / 弹窗规格</h3>
+      <div class="grid-3">
+        <div class="box white">
+          <h4>抽屉 1：SKU 详情（1020px 宽抽屉）</h4>
+          <ul>
+            <li>顶部商品摘要卡（主图、英文标题、商品 ID、店铺、运营、类目路径）。</li>
+            <li>内置 SKU 关键字实时搜索与当前筛选条数统计。</li>
+            <li><strong>全托管列</strong>：缩略图+规格+在线 SKU/本地 SKU/货品条码/货品 ID、供货价、多仓库存（仓名+仓码+数量）、本地可用、货品绑定、补货方式。</li>
+            <li><strong>POP/半托管列</strong>：缩略图+规格+在线 SKU/本地 SKU/SKU ID、零售价 &amp; 半托货值、采购价、商家仓库存、本地可用、状态。</li>
+          </ul>
+        </div>
+        <div class="box white">
+          <h4>抽屉 2：国别状态 &amp; 修改可售国</h4>
+          <ul>
+            <li><strong>上半区</strong>：实时拉取 <code>country.status.detail</code>，展示 5 个平台原生 Tab（<code>在售 / 资质合规下架 / 未申请售卖 / CRO合规下架 / 平台规则下架</code>），逐国展示 <code>offline_reason</code>。</li>
+            <li><strong>下半区</strong>：回显 8 大洲可选国与当前 <code>saled_country_list</code>；<strong>全托管额外展示 <code>apply_saled_country_list</code>（申请中/待审核国家差异）</strong>。</li>
+            <li>非在线/审核中禁用保存；活动中对已有国加锁，取消时前端拦截提示“活动中只增不减”（<code>R6</code>）。</li>
+          </ul>
+        </div>
+        <div class="box white">
+          <h4>抽屉 3：统一合规资质管理（3 Tab）</h4>
+          <ul>
+            <li>打开并行实时拉取并回写本地快照。</li>
+            <li><strong>Tab 1 商品资质</strong>：<code>render=pending</code> 禁提交提示 30s 后刷新；<code>finish</code> 按 <code>key</code> 原文渲染单项与 <code>at_least_one</code> 组合，回显 <code>0待审/1通过/2驳回+remark</code>；支持传文件（jpg/jpeg/png/pdf）与清空项删除。</li>
+            <li><strong>Tab 2 商品说明书</strong>：回显状态（<code>-1/0/1/2</code>），上传 PDF 提交，二次确认「删除说明书」（传空串）。</li>
+            <li><strong>Tab 3 欧代 &amp; 制造商</strong>：独立绑定或解绑；<code>msr_eu_id=-2</code> 明确标「已解绑」（区别未绑定）。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>全托管在线运维弹窗：</strong>① 点击「编辑商品」进入统一发品页编辑态（调用 <code>choice.product.edit</code>，可售国只读）；② 点击「JIT 补库存」打开分 SKU×JIT 仓录入弹窗，仅允许 <code>jit_warehouse</code> 编辑，输入值低于当前库存实时标红并拦截提交（<code>R10</code>）。
+      </div>
+    </section>
+
+    <section class="card" id="sec-2-5">
+      <div class="card-head">
+        <h2><span class="sec-no">2.5</span> 加载、空态、失败与局部失败反馈规范</h2>
+        <span class="tag spec">ERP 交互底线</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>场景</th><th>界面反馈与恢复动作</th></tr></thead>
+          <tbody>
+            <tr><td>加载中</td><td>店铺类目树、123 国树、抽屉打开实时同步均显示骨架屏或局部 Loading，不阻塞其他区域查看。</td></tr>
+            <tr><td>空结果</td><td>列表无数据或选品弹窗无命中时展示明确空态与「重置筛选」一键按钮；合规抽屉无必填项时展示绿色「无需上传」空态。</td></tr>
+            <tr><td>无权限（只读账号）</td><td>隐藏全部新增、编辑、发布、改国、补库、上传、删除按钮；直接请求接口时弹出“无该店铺操作权限”。</td></tr>
+            <tr><td>单条提交失败</td><td>保留已填表单不清空，顶部展示中文错误翻译 + 平台原始 <code>sub_code</code> + <code>request_id</code> 复制入口；若为 <code>CHK_SALE_COUNTRY_NOT_MATCH</code> 自动滚至第 4 区并重拉国家树。</td></tr>
+            <tr><td>批量操作局部失败</td><td>弹出执行结果摘要（成功 X 条 / 失败 Y 条 / 跳过 Z 条），逐条列出商品 ID 与失败原因，提供「仅重试失败项」按钮（重走预检，不重复处理已成功行）。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== TAB 3：后端、中台与数据模型 ==================== -->
+  <div class="pane" id="pane-backend" hidden>
+    <div class="pane-divider">第三部分 · 后端、服务中台与数据模型</div>
+    <div class="sub-nav">
+      <a href="#sec-3-1">3.1 中台 P0 架构治理</a>
+      <a href="#sec-3-2">3.2 服务中台 29 接口全量契约</a>
+      <a href="#sec-3-3">3.3 业务后端与三层异步同步</a>
+      <a href="#sec-3-4">3.4 数据库表结构设计</a>
+      <a href="#sec-3-5">3.5 标准 JSON 报文示例</a>
+    </div>
+
+    <section class="card" id="sec-3-1">
+      <div class="card-head">
+        <h2><span class="sec-no">3.1</span> 调用架构与服务中台 P0 改造红线</h2>
+        <span class="tag fact">基于 yh-service-center / yh-aliexpress-api 源码实测</span>
+      </div>
+
+      <div class="callout red">
+        <strong>硬性编码规范：</strong>业务仓（<code>yh-aliexpress</code>）<strong>严禁</strong>直连 <code>api-sg.aliexpress.com</code> 或自算签名；所有第三方调用一律经 <code>yh-service-center / yh-aliexpress-api</code> 透传 <code>shopAuthorizeId</code>。采集层与定时同步任务<strong>严禁</strong>直接写钉钉推送，仅输出结构化日志。
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>P0 治理项</th><th>实测源码现状（<code>yh-aliexpress-api</code>）</th><th>本期改造方案（编码前置必改）</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>1. 多开发者账号凭证路由</strong></td>
+              <td><code>Base.java</code> 仅读单一全局 <code>smt.appkey/secret</code>；<code>postProduct</code>、<code>choicePreProductDraft</code>、<code>confirmChoiceProduct</code>、<code>offerProductQuery</code> 等忽略 <code>shopAuthorizeId</code>；<code>MerchantController.getManufactureList</code> 反向通过入参传 <code>appkey/secret</code> 存在日志泄露风险。</td>
+              <td>建立统一凭证路由组件（如 <code>AliexpressClientResolver</code>）：由 <code>shopAuthorizeId</code> 查 <code>data_center_db.shop_auth</code> → 关联 <code>developer_account_id</code> 读 <code>developer_account</code> 获取对应 <code>appKey/appSecret</code> 与 <code>accessToken</code>，内存构造 <code>IopClient</code>。禁止新接口传明文密钥或直读全局常量。</td>
+            </tr>
+            <tr>
+              <td><strong>2. 标准化平台错误解析</strong></td>
+              <td><code>ProductController.postProduct</code>（L648）只要能解析 JSON 即返回 <code>CommonResult.success(jsonObject)</code>，导致平台 <code>error_response</code> 被弱化为业务成功，业务端无法识别 <code>CHK_SALE_COUNTRY_NOT_MATCH</code>。</td>
+              <td>统一抽象响应解析器：识别顶层 <code>error_response</code> 或业务节点 <code>success=false</code>，稳定透出 <code>code / sub_code / sub_msg / request_id / raw_body</code>，确保业务端与前端精准触发对应恢复策略。</td>
+            </tr>
+            <tr>
+              <td><strong>3. 修复 <code>postAeProduct</code> 双 <code>@RequestBody</code></strong></td>
+              <td><code>ProductController.java</code> L485 存在两个 <code>@RequestBody</code> 参数，Spring 无法可靠绑定双 JSON Body。</td>
+              <td>排查近 30 天线上调用量（<code>TBD-01</code>）：若已归零直接标记废弃停用；若仍有调用合并为单一请求 DTO 后再扩 <code>saled_country_list</code>。</td>
+            </tr>
+            <tr>
+              <td><strong>4. 彻底下线双旧资质接口</strong></td>
+              <td><code>CategoryController</code> L385 仍在暴露 <code>aliexpress.category.qualifications.list</code>；公告指出 <code>aliexpress.category.itemQualification.list</code> 同样停用。</td>
+              <td>全仓检索并下线上述两个接口的新调用，记录残留调用埋点日志，观察 14 天归零后物理移除。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="sec-3-2">
+      <div class="card-head">
+        <h2><span class="sec-no">3.2</span> 服务中台接口全量契约（29 项：改造 8 + 全托 7 + 合规国别 14）</h2>
+        <span class="tag spec">已全量修正 Codex 审出 P0 参数缺陷</span>
+      </div>
+
+      <h3>A. 既有接口改动与下线清单（8 项 · 实测源码路径）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>中台现有 Path（实测）</th><th>官方 API</th><th>变更级别</th><th>精确改造点（区分中台与业务侧）</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><code>/aliExpressApi/product/postProduct</code></td><td><code>aliexpress.offer.product.post</code></td><td><span class="tag p0">P0 改造</span></td><td>中台切凭证路由+标准错误解析；业务侧在 <code>aeop_a_e_product</code> 传必填 <code>saled_country_list</code>，停传旧资质字段。</td></tr>
+            <tr><td>2</td><td><code>/aliExpressApi/product/choicePreProductDraft</code></td><td><code>aliexpress.offer.pop.choice.draft.post</code></td><td><span class="tag p0">P0 改造</span></td><td>半托一阶段草稿：中台切凭证路由；业务侧新增必填 <code>saled_country_list</code>。</td></tr>
+            <tr><td>3</td><td><code>/aliExpressApi/product/postAeProduct</code></td><td><code>aliexpress.postproduct.redefining.postaeproduct</code></td><td><span class="tag tbd">P0 核查</span></td><td>核查 30 天调用量：归零则弃用；未归零先修双 <code>@RequestBody</code> 再透传 <code>saled_country_list</code>。</td></tr>
+            <tr><td>4</td><td><code>/aliExpressApi/product/offerProductQuery</code></td><td><code>aliexpress.offer.product.query</code></td><td><span class="tag p1">P1 解析</span></td><td>中台原样透出响应并补凭证路由；业务侧解析新增出参 <code>saled_country_list</code> 落库。</td></tr>
+            <tr><td>5</td><td><code>/aliExpressApi/product/findAeProductById</code></td><td><code>aliexpress.postproduct.redefining.findaeproductbyid</code></td><td><span class="tag p1">P1 解析</span></td><td>中台补凭证路由；业务侧解析新增出参 <code>saled_country_list</code> 落库。</td></tr>
+            <tr><td>6</td><td><code>/aliExpressApi/product/getDraftProduct</code></td><td><code>aliexpress.offer.draftproduct.get</code></td><td><span class="tag p1">P1 解析</span></td><td>业务侧解析草稿出参 <code>saled_country_list</code> 用于半托草稿回显。</td></tr>
+            <tr><td>7</td><td><code>/aliExpressApi/product/findProductInfoListQuery</code></td><td><code>aliexpress.postproduct.redefining.findproductinfolistquery</code></td><td><span class="tag p1">P1 解析</span></td><td>业务侧解析新增出参 <code>online_country_num</code>、<code>offline_country_num</code> 写在线商品主表。</td></tr>
+            <tr><td>8</td><td><code>/aliExpressApi/product/category/getCategoryQualifications</code></td><td><code>aliexpress.category.qualifications.list</code><br/>（及 <code>itemQualification.list</code>）</td><td><span class="tag del">停用下线</span></td><td>停止新发品调用并全仓审计调用方，由下方合规 5 接口完全替代。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>B. 全托管（<code>version=2</code> 商货融合）中台接口补齐与复用（7 项 · <code>ChoiceController</code>）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>建议 / 现有中台 Path</th><th>官方 API（Method）</th><th>状态</th><th>核心入出参与约束</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><code>/aliExpressApi/choice/postProduct</code></td><td><code>aliexpress.choice.product.post</code> (POST)</td><td><span class="tag p0">新增 P0</span></td><td>固定 <code>version="2"</code>；必填 <code>channel_seller_id</code>(Long)、<code>product_type</code>(0/1/2)、<code>saled_country_list</code>、SKU 含 <code>sc_item_bar_code</code>（默认系统 SKU）与多仓 JIT <code>warehouse_stock_list</code>；弱磁/内电双写属性。</td></tr>
+            <tr><td>2</td><td><code>/aliExpressApi/choice/editProduct</code></td><td><code>aliexpress.choice.product.edit</code> (POST)</td><td><span class="tag p1">新增 P1</span></td><td>一期全托管在线编辑（标题/图/详描/供货价/属性等）；严禁用于修改可售国家。</td></tr>
+            <tr><td>3</td><td><code>/aliExpressApi/choice/updateStocks</code></td><td><code>aliexpress.choice.product.stocks.update</code> (POST)</td><td><span class="tag p1">新增 P1</span></td><td>全托管 JIT 补库存；入参按 <code>sku_id + warehouse_code + stock</code> 校验 <code>new_stock &gt;= old_stock</code>（<code>R10</code>）。</td></tr>
+            <tr><td>4</td><td><code>/aliExpressApi/choice/warehouseList</code></td><td><code>aliexpress.choice.product.warehouse.list</code> (GET)</td><td><span class="tag p0">新增 P0</span></td><td>拉取全托管店铺可用 JIT/备仓列表（如 <code>DGU002-JIT</code>、<code>HCU002-JIT</code>），供发品页渲染动态多仓库存列。</td></tr>
+            <tr><td>5</td><td><code>/aliExpressApi/choice/jitStockRule</code></td><td><code>aliexpress.choice.product.jit.stock.rule.query</code> (GET)</td><td><span class="tag p0">新增 P0</span></td><td>按叶子类目查 JIT 最小安全库存阈值（<code>safety_threshold</code>），用于前端实时标红拦截。</td></tr>
+            <tr><td>6</td><td><code>/aliExpressApi/choice/getProductList</code>（已有）</td><td><code>aliexpress.choice.products.list</code> (POST)</td><td><span class="tag spec">复用改造</span></td><td>切统一凭证路由；业务侧同步解析新增出参 <code>online_country_num</code>、<code>offline_country_num</code> 收口至「在线商品 → 全托管在线」。</td></tr>
+            <tr><td>7</td><td><code>/aliExpressApi/choice/getProductInfo</code>（已有）</td><td><code>aliexpress.choice.product.query</code> (POST)</td><td><span class="tag spec">复用改造</span></td><td>切统一凭证路由；解析 <code>saled_country_list</code> 与 <strong><code>apply_saled_country_list</code></strong>（待审改国）双字段。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="hint">注：店铺授权可售类目树复用既有 <code>CategoryController</code>（<code>/getCategoryTreeList</code>、<code>/getChildrenPostCategoryById</code>、<code>/getChildAttributesResultByPostCateIdAndPath</code>）并统一切换按 <code>shopAuthorizeId</code> 动态凭证路由（按店铺实测过滤授权可售节点）。</p>
+
+      <h3>C. 公告 #12491 国别与合规新增接口契约（14 项 · <code>ProductController</code> / <code>ComplianceController</code> / <code>MerchantController</code>）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>域</th><th>建议中台 Path</th><th>官方 API（确定 Method）</th><th>优先级</th><th>精确入参（已修正 P0 拼写与类型）</th><th>官方原出参与内部映射</th></tr></thead>
+          <tbody>
+            <tr>
+              <td rowspan="4"><strong>可售国家</strong></td>
+              <td><code>/aliExpressApi/product/saleCountryGray</code></td>
+              <td><code>aliexpress.product.sale.country.gray</code> (GET)</td>
+              <td><span class="tag p0">P0</span></td>
+              <td><code>shopAuthorizeId</code>（中台路由凭证）, <code>business_model</code>(POP/CHOICE), <code>country_code</code>(可选), <code>channel_seller_id</code>(Long；<strong>POP/半托省略该参数</strong>)</td>
+              <td><code>gray</code> (boolean)；01-26 后不因 false 放行空国家（<code>R5</code>）。</td>
+            </tr>
+            <tr>
+              <td><code>/aliExpressApi/product/saleCountryQuery</code></td>
+              <td><code>aliexpress.product.sale.country.query</code> (GET)</td>
+              <td><span class="tag p0">P0</span></td>
+              <td><code>business_model</code>, <code>category_id</code> 或 <code>product_id</code>, <code>lang</code>(<code>zh/en</code>), <code>channel_seller_id</code>(POP/半托省略，全托传 Long)</td>
+              <td>按 <code>continent</code> 分组；官方原字段 <code>country_code</code> / <code>country_name</code> / <code>required</code> / <code>disabled</code> / <code>disable_reason</code>（若内部 DTO 归一化必须显式映射）。</td>
+            </tr>
+            <tr>
+              <td><code>/aliExpressApi/product/saleCountrySetting</code></td>
+              <td><code>aliexpress.product.sale.country.setting</code> (POST)</td>
+              <td><span class="tag p1">P1</span></td>
+              <td><code>product_id</code>(String), <code>saled_country_list</code>(全量数组), <code>channel_seller_id</code>(POP/半托省略，全托传 Long)</td>
+              <td>全量覆盖；非在线报 <code>PRODUCT_STATUS_NOT_ONLINE</code>；活动中只增不减；全托改国可能进审核态反映在 <code>apply_saled_country_list</code>。</td>
+            </tr>
+            <tr>
+              <td><code>/aliExpressApi/product/countryStatusDetail</code></td>
+              <td><code>aliexpress.product.country.status.detail</code> (GET)</td>
+              <td><span class="tag p1">P1</span></td>
+              <td><code>product_id</code>(String), <code>lang</code>(<code>zh/en</code>), <code>channel_seller_id</code>(POP/半托省略)</td>
+              <td>5 类状态（ONLINE / QUALIFICATION_COMPLIANCE / SELLER_NOT_APPLY / CRO_COMPLIANCE / PLATFORM_RULE）+ <code>offline_reason</code>。</td>
+            </tr>
+            <tr>
+              <td rowspan="5"><strong>商品资质</strong></td>
+              <td><code>/aliExpressApi/compliance/qualificationRender</code></td>
+              <td><code>aliexpress.item.Qualification.render</code> (GET)</td>
+              <td><span class="tag p1">P1</span></td>
+              <td><code>product_id</code>, <code>locale</code>(<code>zh_CN</code>), <code>channel_seller_id</code>(POP/半托省略)</td>
+              <td><code>status</code>(<code>pending/finish</code>)、资质项（<code>key</code> 逐字原样）、<code>product_qf_collect_groups</code>(<code>at_least_one</code>)、官方原字段 <code>needProductManual</code> → 内部 <code>need_manual</code>、<code>needManuFactureAndEuRepBind</code> → 内部 <code>need_eu_rep_mfg</code>。</td>
+            </tr>
+            <tr>
+              <td><code>/aliExpressApi/compliance/qualificationStatus</code></td>
+              <td><code>aliexpress.item.Qualification.status</code> (GET)</td>
+              <td><span class="tag p1">P1</span></td>
+              <td><code>product_id</code>, <code>locale</code>(<code>zh_CN</code>), <code>channel_seller_id</code>(POP/半托省略)</td>
+              <td>已交项列表：<code>key</code>、审核态（<code>0待审 / 1通过 / 2拒绝</code>）、<code>remark</code>。</td>
+            </tr>
+            <tr>
+              <td><code>/aliExpressApi/compliance/qualificationUpload</code></td>
+              <td><code>aliexpress.item.qualification.upload</code> (POST Multipart)</td>
+              <td><span class="tag p1">P1</span></td>
+              <td><strong>使用 IOP SDK <code>addFileParameter("file_data", FileItem)</code></strong> + 普通 API 参数 <code>src_file_name</code> + <code>channel_seller_id</code>(POP/半托省略)；仅限 jpg/jpeg/png/pdf</td>
+              <td>返回平台临时媒体 URL（须绑定至 <code>key</code> 调用 <code>submit</code> 才生效）。</td>
+            </tr>
+            <tr>
+              <td><code>/aliExpressApi/compliance/qualificationSubmit</code></td>
+              <td><code>aliexpress.item.Qualification.submit</code> (POST)</td>
+              <td><span class="tag p1">P1</span></td>
+              <td><code>product_id</code>, <code>qualification_data</code>（<strong>单项必填 <code>key</code> + <code>type</code> + <code>value</code></strong>）, <code>deleted_qualifications</code>(仅手动清空项), <code>channel_seller_id</code>(POP/半托省略)</td>
+              <td><code>key</code> 全程逐字符透传，严禁改写或 trim；仅传变更项避免覆盖其他已通过项。</td>
+            </tr>
+            <tr>
+              <td><code>/aliExpressApi/compliance/qualificationMissing</code></td>
+              <td><code>aliexpress.item.Qualification.missingQuery</code> (GET)</td>
+              <td><span class="tag p1">P1</span></td>
+              <td><code>product_id_list</code>(批量 ≤ 20), <code>channel_seller_id</code>(POP/半托省略)</td>
+              <td><code>all_required_qualification_missing</code> (boolean)，仅作“全缺”快速辅助标，不替代 <code>render+status</code> 5 态计算。</td>
+            </tr>
+            <tr>
+              <td rowspan="2"><strong>说明书</strong></td>
+              <td><code>/aliExpressApi/compliance/manualSubmit</code></td>
+              <td><code>aliexpress.item.manual.submit</code> (POST)</td>
+              <td><span class="tag p1">P1</span></td>
+              <td><code>product_id</code>, <code>item_manual_url</code>（传空串 <code>""</code> 即删除）, <code>channel_seller_id</code>(POP/半托省略)</td>
+              <td>提交或清空商品说明书。</td>
+            </tr>
+            <tr>
+              <td><code>/aliExpressApi/compliance/manualQuery</code></td>
+              <td><code>aliexpress.item.manual.query</code> (GET)</td>
+              <td><span class="tag p1">P1</span></td>
+              <td><code>product_id_list</code>(<strong>≤ 20</strong>), <strong><code>local</code>（官方拼写无 e！）</strong>, <code>channel_seller_id</code>(POP/半托省略)</td>
+              <td>官方原字段 <code>item_manual_url</code>（映射到内部 <code>manual_url</code>）、<code>status</code>(<code>-1/0/1/2</code>)、<code>reject_reason</code>。</td>
+            </tr>
+            <tr>
+              <td rowspan="3"><strong>欧代与制造商</strong></td>
+              <td><code>/aliExpressApi/merchant/msrList</code></td>
+              <td><code>aliexpress.merchant.msr.list</code> (POST — 联调确认 IOP SDK 默认 Method，见 TBD-03)</td>
+              <td><span class="tag p1">P1</span></td>
+              <td><code>shopAuthorizeId</code>（中台路由凭证）, <code>channel_seller_id</code>(POP/半托省略)</td>
+              <td>店铺欧代列表（配合 <code>MerchantController.getManufactureList</code>；移除旧明文传密钥模式）。</td>
+            </tr>
+            <tr>
+              <td><code>/aliExpressApi/product/bindBrandManufacturer</code></td>
+              <td><code>aliexpress.product.bind.brandmanufacturer</code> (POST)</td>
+              <td><span class="tag p1">P1</span></td>
+              <td><code>product_id</code>, <code>msr_eu_id</code>(String，可选，解绑按平台规范传值), <code>manufacturer_id</code>(String，可选)</td>
+              <td>支持单独绑定或解绑其一，不覆盖另一项原绑定。</td>
+            </tr>
+            <tr>
+              <td><code>/aliExpressApi/compliance/gpsrQuery</code></td>
+              <td><code>aliexpress.item.gpsr.query</code> (GET)</td>
+              <td><span class="tag p1">P1</span></td>
+              <td><code>product_id_list</code>(<strong>≤ 20</strong>), <code>channel_seller_id</code>(POP/半托省略)</td>
+              <td><code>msr_eu_id</code>（<strong><code>-2</code> 代表已解绑</strong>，空代表未绑定）、<code>manufacturer_id</code>。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="sec-3-3">
+      <div class="card-head">
+        <h2><span class="sec-no">3.3</span> 业务后端（<code>yh-aliexpress</code>）核心链路与三层异步同步</h2>
+        <span class="tag spec">扛住 20 万+ 存量与卖家限流</span>
+      </div>
+
+      <h3>半托管两阶段调用链与区域价预检审计</h3>
+      <ul>
+        <li><strong>半托管两阶段明确路径</strong>：一阶段草稿调 <code>/aliExpressApi/product/choicePreProductDraft</code>（<code>offer.pop.choice.draft.post</code>）透传必填 <code>saled_country_list</code> → 预提交核价调 <code>/choicePreProductSubmit</code>（<code>pop.choice.pre.product.submit</code>）→ 二阶段确认发布调 <code>/confirmChoiceProduct</code>（<code>pop.choice.product.post</code>）。两阶段国家/半托管价校验口径须按 <code>TBD-02</code> 完成实测闭环后锁死。</li>
+        <li><strong>区域零售价有效报文预检（<code>R7</code>）</strong>：提交发品前，后端对比 <code>区域零售价国家</code>、<code>saled_country_list</code> 及 <code>required 必选国</code>：① 存在必选国未配区域价时，回返非阻断提示“将按基础零售价出售”；② 存在非可售国区域价时，依据 <code>TBD-02</code> 联调结果决定透传或过滤，若执行过滤必须返回警告并在 <code>ae_publish_audit_log</code> 完整记录原始与实际提交 JSON 快照。</li>
+      </ul>
+
+      <h3>三层异步合规同步架构（修正批量刷新口径）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>层级</th><th>触发方式</th><th>调用接口与并发限流策略</th><th>产物与异常恢复</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>L1 · 事件驱动层</strong></td>
+              <td>新发成功、在线改国成功、合规提交成功后 30 秒延迟入队</td>
+              <td>按 <code>(shop_id, product_id)</code> 去重，串行/限速调单品 <code>render + status</code> + <code>manual.query</code> + <code>gpsr.query</code>。</td>
+              <td>首次若 <code>render=pending</code>，30s / 2min / 10min 阶梯重试最多 3 次。</td>
+            </tr>
+            <tr>
+              <td><strong>L2 · 抽屉实时层</strong></td>
+              <td>用户打开单品「合规资质」抽屉或点抽屉内「刷新」</td>
+              <td>并行直连平台 <code>render + status + manual.query + gpsr.query</code>，实时计算 5 态并回写本地快照。</td>
+              <td>保证打开单品所见即平台最新态；遇失败透出 <code>request_id</code>，保留旧快照并标 <code>SYNC_FAILED</code>。</td>
+            </tr>
+            <tr>
+              <td><strong>L3 · 单入口 XXL-Job</strong></td>
+              <td>单入口 <code>@XxlJob("aeComplianceSnapshotSyncJob")</code>（定时巡检 + 任务中心手动传参补拉 + 上线初始分片回填）</td>
+              <td>
+                • <strong>只扫增量活跃集</strong>：仅扫近 7 天新发、<code>PENDING_IDENTIFY</code>、<code>NEED_SUBMIT</code>、<code>SYNC_FAILED</code> 或快照超 7 天过期的在售商品，不每天全量扫全库。<br/>
+                • <strong>支持手动参数</strong>：<code>shopIds / productIds / onlyPending / initBackfill / cursor / dryRun</code>（断点续跑）。<br/>
+                • <strong>三级令牌桶限流</strong>：按 <code>developer_account + shopId + apiName</code> 限速（默认单店 ≤ 2~3 req/s），复用 <code>ThreadPoolConfig</code> 有界线程池；遇 <code>FLOW_LIMIT_EXCEEDED</code> 立即停止并发并指数退避+随机抖动。
+              </td>
+              <td>不写钉钉推送，仅写结构化日志；失败累加 <code>retry_count</code> 并写 <code>next_retry_time</code>。</td>
+            </tr>
+            <tr>
+              <td><strong>工具栏「批量刷新资质状态」</strong></td>
+              <td>用户在在线商品列表勾选多条商品点击刷新</td>
+              <td><strong>严格区分单品与批量接口</strong>：<code>missingQuery / manual.query / gpsr.query</code> 强制按 <code>20</code> 条分批执行；同时将勾选商品投入 L1 优先级队列异步刷新 <code>render + status</code>（限 50 条/次，防即时打爆限流），前端展示“已提交排队刷新，单品详情可实时查看”。</td>
+              <td>解决“点刷新却不更新 5 态”的逻辑矛盾，同时防止列表批量点击触发 <code>FLOW_LIMIT_EXCEEDED</code>。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="sec-3-4">
+      <div class="card-head">
+        <h2><span class="sec-no">3.4</span> 数据库表结构设计（大 ID 全字符串 · 金额定点小数）</h2>
+        <span class="tag spec">需求稿 · 新表启跑，旧草稿归档不迁</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>表名与定位</th><th>核心字段与类型</th><th>索引与设计约束</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong><code>ae_listing_main</code></strong><br/>统一刊登主表（新启）</td>
+              <td>
+                <code>id</code> (BIGINT PK), <code>shop_id</code> (BIGINT), <code>shop_authorize_id</code> (BIGINT), <code>biz_mode</code> (VARCHAR 16: <code>POP / POP_SEMI / CHOICE_V2</code>), <code>product_type</code> (TINYINT: 0仓发/1JIT/2海备), <code>spu_code</code> (VARCHAR 64), <code>category_id</code> (VARCHAR 32), <code>title_json</code> (JSON), <code>attrs_json</code> (JSON), <code>media_json</code> (JSON), <code>desc_pc</code> (MEDIUMTEXT), <code>desc_app</code> (MEDIUMTEXT), <code>logistics_json</code> (JSON), <code>saled_country_list</code> (JSON), <code>regional_price_json</code> (JSON), <code>other_json</code> (JSON), <code>publish_status</code> (VARCHAR 20: <code>DRAFT/PUBLISHING/PUBLISH_FAILED/PUBLISHED</code>), <code>platform_product_id</code> (<strong>VARCHAR 32</strong>), <code>last_error_code</code> (VARCHAR 64), <code>last_error_msg</code> (VARCHAR 512), <code>last_request_id</code> (VARCHAR 64), <code>created_by / updated_at</code>
+              </td>
+              <td>
+                • 索引：<code>idx_mode_status (biz_mode, publish_status, updated_at)</code>、<code>idx_shop_spu (shop_id, spu_code)</code>。<br/>
+                • 不设旧资质字段，不迁移历史 202,449 条老草稿。
+              </td>
+            </tr>
+            <tr>
+              <td><strong><code>ae_listing_sku</code></strong><br/>刊登 SKU 明细表（新启）</td>
+              <td>
+                <code>id</code> (BIGINT PK), <code>listing_id</code> (BIGINT), <code>sys_sku</code> (VARCHAR 64), <code>platform_sku</code> (VARCHAR 64), <code>sc_item_bar_code</code> (VARCHAR 64), <code>spec_json</code> (JSON), <code>purchase_price_cny</code> (<strong>DECIMAL 12,2</strong>), <code>retail_price_usd</code> (DECIMAL 12,2), <code>semi_value_usd</code> (DECIMAL 12,2), <code>supply_price_cny</code> (DECIMAL 12,2), <code>stock_qty</code> (INT), <code>warehouse_stocks_json</code> (JSON), <code>weight_kg</code> (DECIMAL 10,3), <code>dim_cm_json</code> (JSON), <code>logistics_attr</code> (VARCHAR 32), <code>udi_di</code> (VARCHAR 64), <code>sale_status</code> (VARCHAR 16)
+              </td>
+              <td>
+                • 索引：<code>idx_listing_id (listing_id)</code>、<code>idx_sys_sku (sys_sku)</code>。<br/>
+                • 全托管 <code>sc_item_bar_code</code> 默认等于 <code>sys_sku</code>。
+              </td>
+            </tr>
+            <tr>
+              <td><strong><code>ae_online_product</code></strong><br/>统一在线商品主表（增量扩展/收口全托）</td>
+              <td>
+                在既有字段基础扩展并统一承载全托管：<br/>
+                <code>product_id</code> (<strong>VARCHAR 32</strong>), <code>shop_id</code> (BIGINT), <code>biz_mode</code> (VARCHAR 16), <code>channel_seller_id</code> (<strong>VARCHAR 32</strong>), <code>product_type</code> (TINYINT), <code>platform_status</code> (VARCHAR 24), <code>saled_country_list</code> (JSON), <code>apply_saled_country_list</code> (JSON), <code>online_country_num</code> (INT DEFAULT 0), <code>offline_country_num</code> (INT DEFAULT 0), <code>in_promotion_flag</code> (TINYINT 1), <code>qual_compliance_status</code> (VARCHAR 24), <code>sync_status</code> (VARCHAR 16 DEFAULT 'UNSYNCED'), <code>all_req_qual_missing</code> (TINYINT 1)
+              </td>
+              <td>
+                • 唯一键：<code>uk_shop_product (shop_id, product_id)</code>。<br/>
+                • 索引：<code>idx_mode_qual (biz_mode, qual_compliance_status, sync_status)</code>。<br/>
+                • 子表 <code>ae_online_sku</code> 存多 SKU 及 <code>sku_id / sc_item_id</code>（均 <code>VARCHAR 32</code>）与分仓库存 JSON，支撑 1020px 宽抽屉秒开。
+              </td>
+            </tr>
+            <tr>
+              <td><strong><code>ae_product_compliance_snapshot</code></strong><br/>商品合规快照表（新建）</td>
+              <td>
+                <code>shop_id</code> (BIGINT), <code>product_id</code> (<strong>VARCHAR 32</strong>), <code>render_status</code> (VARCHAR 16), <code>render_raw_json</code> (JSON), <code>render_hash</code> (VARCHAR 64), <code>status_raw_json</code> (JSON), <code>rule_version</code> (VARCHAR 16), <code>qual_compliance_status</code> (VARCHAR 24), <code>need_manual</code> (TINYINT 1), <code>manual_status</code> (TINYINT), <code>manual_url</code> (VARCHAR 512), <code>need_eu_rep_mfg</code> (TINYINT 1), <code>msr_eu_id</code> (<strong>VARCHAR 32</strong>), <code>manufacturer_id</code> (<strong>VARCHAR 32</strong>), <code>sync_status</code> (VARCHAR 16), <code>last_error</code> (VARCHAR 512), <code>retry_count</code> (INT DEFAULT 0), <code>next_retry_time</code> (DATETIME), <code>last_request_id</code> (VARCHAR 64), <code>last_sync_time</code> (DATETIME)
+              </td>
+              <td>
+                • 唯一键：<code>uk_shop_product (shop_id, product_id)</code>。<br/>
+                • 索引：<code>idx_sync_retry (sync_status, next_retry_time)</code>。<br/>
+                • 保留原始 <code>render/status</code> JSON 与规则版本，支持误判复盘。
+              </td>
+            </tr>
+            <tr>
+              <td><strong><code>ae_publish_audit_log</code></strong><br/>发布与在线高风险操作审计表（新建）</td>
+              <td>
+                <code>id</code> (BIGINT PK), <code>biz_type</code> (VARCHAR 32: <code>PUBLISH/COUNTRY_SET/QUAL_SUBMIT/JIT_STOCK</code>), <code>shop_id</code> (BIGINT), <code>target_id</code> (VARCHAR 32), <code>operator</code> (VARCHAR 64), <code>req_payload_raw</code> (MEDIUMTEXT), <code>req_payload_actual</code> (MEDIUMTEXT), <code>resp_summary</code> (TEXT), <code>request_id</code> (VARCHAR 64), <code>result_status</code> (VARCHAR 16), <code>created_at</code> (DATETIME)
+              </td>
+              <td>
+                • 索引：<code>idx_target (biz_type, target_id, created_at)</code>。<br/>
+                • 记录区域价过滤前后差异、改国全量前后快照与资质提交痕迹。
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="sec-3-5">
+      <div class="card-head">
+        <h2><span class="sec-no">3.5</span> 核心接口标准 JSON 报文示例</h2>
+        <span class="hint">点击展开查看研发对照样例</span>
+      </div>
+
+      <details class="payload">
+        <summary>1. 全托管 v2 新发商品（<code>aliexpress.choice.product.post</code> · <code>version=2</code>）</summary>
+<pre>{
+  "version": "2",
+  "channel_seller_id": 2675595056,
+  "product_type": 1,
+  "category_id": 14200311,
+  "saled_country_list": ["ES", "FR", "DE", "US", "UK"],
+  "aeop_ae_product_propertys": [
+    { "attr_name_id": 2, "attr_value_id": 201512802 },
+    { "attr_name_id": 240003, "attr_value_id": 1 }
+  ],
+  "aeop_ae_product_s_k_us": [
+    {
+      "sku_code": "XQ0074-01",
+      "sc_item_bar_code": "XQ0074-01",
+      "supply_price": "17.00",
+      "currency_code": "CNY",
+      "warehouse_stock_list": [
+        { "warehouse_code": "DGU002-JIT", "stock": 50 }
+      ],
+      "sku_property_list": [
+        { "sku_property_id": 14, "property_value_id": 10 },
+        { "sku_property_id": 274452, "property_value_id": 1 }
+      ]
+    }
+  ]
+}</pre>
+      </details>
+
+      <details class="payload">
+        <summary>2. 商品资质提交（<code>aliexpress.item.Qualification.submit</code> · 必填 <code>key/type/value</code>，POP 省略 <code>channel_seller_id</code>）</summary>
+<pre>{
+  "product_id": "1005013152449497",
+  "qualification_data": [
+    {
+      "key": "RoHS_testing_report",
+      "type": "image",
+      "value": "https://ae-pic-a1.aliexpress-media.com/kf/S8a91c2f4e.pdf"
+    },
+    {
+      "key": "seller_self-declaration",
+      "type": "image",
+      "value": "https://ae-pic-a1.aliexpress-media.com/kf/S12bd9a01c.pdf"
+    }
+  ],
+  "deleted_qualifications": []
+}</pre>
+      </details>
+
+      <details class="payload">
+        <summary>3. 在线修改可售国家（<code>aliexpress.product.sale.country.setting</code> · 全量覆盖）</summary>
+<pre>// POP / 半托管（严禁传 channel_seller_id 空字符串，直接省略该键）
+{
+  "product_id": "1005013152449497",
+  "saled_country_list": ["ES", "FR", "DE", "US", "UK", "IT"]
+}
+
+// 全托管（必须传 Long 型 channel_seller_id）
+{
+  "product_id": "1005013872947767",
+  "channel_seller_id": 2675595056,
+  "saled_country_list": ["ES", "FR", "DE", "US", "UK"]
+}</pre>
+      </details>
+    </section>
+  </div>
+
+  <!-- ==================== TAB 4：红线、验收与排期 ==================== -->
+  <div class="pane" id="pane-qa" hidden>
+    <div class="pane-divider">第四部分 · 研发红线、验收用例与待核对清单</div>
+    <div class="sub-nav">
+      <a href="#sec-4-1">4.1 十大研发踩坑红线与错误码</a>
+      <a href="#sec-4-2">4.2 验收用例（AC-01 ~ AC-18）</a>
+      <a href="#sec-4-3">4.3 待核对事项清单（TBD）</a>
+      <a href="#sec-4-4">4.4 排期、二期预留与变更记录</a>
+    </div>
+
+    <section class="card" id="sec-4-1">
+      <div class="card-head">
+        <h2><span class="sec-no">4.1</span> 十大研发踩坑红线与官方错误码映射</h2>
+        <span class="tag p0">联调必查清单</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="redline">
+          <h4><span class="tag p0">红线 1</span> POP/半托管严禁传 <code>channel_seller_id=""</code></h4>
+          <p>该字段为 <code>Long</code> 型。POP/半托管必须在请求构建时条件性<strong>省略该参数</strong>；全托管才传真实数字 ID，否则报 <code>PERMISSION_CHECK_FAILED</code>。</p>
+        </div>
+        <div class="redline">
+          <h4><span class="tag p0">红线 2</span> <code>qualification.upload</code> 走 IOP 文件参数</h4>
+          <p>必须使用 IOP SDK <code>addFileParameter("file_data", FileItem)</code> 配合普通参数 <code>src_file_name</code>，切勿写成 <code>file_bytes/file_name</code> JSON 字节字段。</p>
+        </div>
+        <div class="redline">
+          <h4><span class="tag p0">红线 3</span> <code>Qualification.submit</code> 必填 <code>key/type/value</code></h4>
+          <p>三字段缺一不可；<code>key</code> 从 <code>render → status → submit</code> 必须逐字符原样透传，严禁改大小写、trim 或跨商品复用。</p>
+        </div>
+        <div class="redline">
+          <h4><span class="tag p0">红线 4</span> 语种参数 3 套拼写严禁混用</h4>
+          <p>国别接口用 <code>lang</code>(<code>zh/en</code>)；资质 <code>render/status</code> 用 <code>locale</code>(<code>zh_CN</code>)；<code>manual.query</code> 官方拼写为 <strong><code>local</code>（无 e）</strong>。</p>
+        </div>
+        <div class="redline">
+          <h4><span class="tag p0">红线 5</span> 多账号严禁读全局 <code>Base.appkey/secret</code></h4>
+          <p>所有新旧接口必须按 <code>shopAuthorizeId → developer_account_id</code> 内存路由凭证，杜绝串签名与密钥打日志。</p>
+        </div>
+        <div class="redline">
+          <h4><span class="tag p0">红线 6</span> <code>render=pending</code> 与 <code>SYNC_FAILED</code> 严禁混淆</h4>
+          <p>仅平台明确返回 <code>render.status="pending"</code> 才展示「平台识别中」并禁用提交；超时/限流一律标 <code>SYNC_FAILED</code>。</p>
+        </div>
+        <div class="redline warn">
+          <h4><span class="tag tbd">红线 7</span> <code>sale.country.setting</code> 全量覆盖 + 活动只增不减</h4>
+          <p>漏传国家等于取消该国售卖；营销活动中禁止删国；非在线或审核中商品禁用该操作。</p>
+        </div>
+        <div class="redline warn">
+          <h4><span class="tag tbd">红线 8</span> 批量上限 20 条 + 单品接口勿伪装批量</h4>
+          <p><code>manual.query/gpsr.query/missingQuery</code> 强制 20 条分批；<code>render/status</code> 为单品接口，批量刷新须走限速队列。</p>
+        </div>
+        <div class="redline warn">
+          <h4><span class="tag tbd">红线 9</span> 特殊枚举、删除语义与 JIT 只增不减</h4>
+          <p><code>msr_eu_id=-2</code> 为已解绑；<code>manual.submit</code> 传空串为删除说明书；全托管 JIT 补库存新值不得小于原值。</p>
+        </div>
+        <div class="redline warn">
+          <h4><span class="tag tbd">红线 10</span> 2027-01-26 后禁用 <code>gray=false</code> 绕过</h4>
+          <p>兼容期结束后，无论灰度接口返回值如何，前端与后端必须无条件校验 <code>saled_country_list</code> 非空。</p>
+        </div>
+      </div>
+
+      <h3>平台核心错误码与系统处理映射</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>平台错误码</th><th>触发接口</th><th>含义</th><th>前后端处理策略</th></tr></thead>
+          <tbody>
+            <tr><td><code>CHK_SALE_COUNTRY_NOT_MATCH</code></td><td>新发商品接口</td><td>可售国不在店铺/类目允许范围</td><td>标红定位第 4 区并自动重拉 <code>sale.country.query</code> 刷新树。</td></tr>
+            <tr><td><code>PRODUCT_STATUS_NOT_ONLINE</code></td><td><code>sale.country.setting</code></td><td>商品非在线</td><td>提示“仅在售商品支持改国”，同步刷新商品最新状态。</td></tr>
+            <tr><td><code>FILE_PARAM_ERROR / FILE_UPLOAD_FAILED</code></td><td><code>qualification.upload</code></td><td>格式不符或上传失败</td><td>前端预检仅限 jpg/jpeg/png/pdf；失败保留上下文支持单文件重试。</td></tr>
+            <tr><td><code>SUBMIT_PARAM_ILLEGAL</code></td><td><code>Qualification.submit</code></td><td>key 异常、缺 type 或必填漏传</td><td>提示标红项并自动重调 <code>render</code> 校验最新 key。</td></tr>
+            <tr><td><code>PRODUCT_IDS_EXCEED_LIMIT</code></td><td>批量查询接口</td><td>入参超 20 个商品 ID</td><td>后端强制 20 条分片，不透给用户。</td></tr>
+            <tr><td><code>FLOW_LIMIT_EXCEEDED</code></td><td>合规/国别接口</td><td>触发卖家限流</td><td>后台停止并发并指数退避+抖动；前端提示“触发平台限流，请稍后重试”。</td></tr>
+            <tr><td><code>PERMISSION_CHECK_FAILED</code></td><td>国别/合规/全托接口</td><td>渠道 ID 或多账号凭证不匹配</td><td>核查 <code>channel_seller_id</code> 与凭证路由，记录结构化错误日志。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="sec-4-2">
+      <div class="card-head">
+        <h2><span class="sec-no">4.2</span> 验收用例（前置数据 → 操作或事件 → 可观察结果）</h2>
+        <span class="tag spec">18 条 · 覆盖正常 / 边界 / 失败 / 局部失败 / 幂等 / 权限</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>编号</th><th>分类</th><th>前置数据</th><th>操作或事件</th><th>可观察结果</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>AC-01</code></td><td>菜单与入口</td><td>以运营账号登录重构后的速卖通模块。</td><td>查看左侧菜单及「刊登管理」顶部区域。</td><td>左侧仅见「刊登管理」「在线商品」2 项；无「基础配置」「商品审核」及 5 个无效菜单；「刊登管理」顶部为「POP/半托管」「全托管(v2)」双页签且仅 1 个「+ 添加商品」按钮。</td></tr>
+            <tr><td><code>AC-02</code></td><td>渐进式发品 + 店铺类目</td><td>店铺 <code>SMT065</code>（纯 POP）与 <code>SMT098全托管</code> 分别拥有不同平台授权类目。</td><td>进入发品页先选 <code>SMT065</code> 查类目，再切 <code>SMT098全托管</code> 查类目。</td><td>未选类目前仅展示 Stage 1 基础要素；两店加载的授权可售类目树互不相同；选定叶子类目后展开全部 5 分区并实时加载 123 国树。</td></tr>
+            <tr><td><code>AC-03</code></td><td>海外托管拦截</td><td>存在已授权海外托管店 <code>SMT124海外托管</code>（<code>is_overseas_custody=1</code>）。</td><td>在发品页店铺下拉选择该店铺。</td><td>明确提示“一期暂不支持海外托管发品”，阻止继续填写与提交。</td></tr>
+            <tr><td><code>AC-04</code></td><td>选品弹窗带入</td><td>产品库存在多 SKU SPU <code>ICSA0031</code>（含 2 个 SKU）及 <code>XQ0074</code>（含 4 个 SKU）。</td><td>点「从产品库选择」，按关键词+物流属性筛选，仅勾选 <code>XQ0074</code> 的其中 2 个 SKU 点击确认。</td><td>准确带入已勾选的 2 条 SKU 至表格；全托管模式下 <code>sc_item_bar_code</code> 默认等于系统 SKU 且允许手工编辑。</td></tr>
+            <tr><td><code>AC-05</code></td><td>正常 · POP 新发</td><td>纯 POP 店 <code>SMT065</code>，选叶子类目（ES 必选、BR 禁用）。</td><td>勾选 ES/FR/US，填完 PC 详描（APP 留空）与 SKU 点击发布。</td><td>ES 锁定不可取消，BR 置灰内联显示禁用原因；发品报文含 <code>saled_country_list:["ES","FR","US"]</code>、省略 <code>channel_seller_id</code> 且无旧资质字段；发布成功进入在线商品并自动触发 L1 合规入队。</td></tr>
+            <tr><td><code>AC-06</code></td><td>正常 · 全托管 v2 新发</td><td>全托管店 <code>SMT098全托管</code>，备货类型选「1-JIT」，SKU 勾弱磁、JIT 仓填库存 50（安全阈值 10）。</td><td>校验后点击发布；再测将备货类型切为「0-仓发」。</td><td>切「仓发」隐藏 SKU 多仓库存列；JIT 仓存 &lt; 10 时标红阻断；发布报文 <code>version="2"</code>、带 Long 型 <code>channel_seller_id</code>、SKU 写 <code>274452</code> 且 SPU 同步双写 <code>240003</code>，发布成功进入「全托管在线」。</td></tr>
+            <tr><td><code>AC-07</code></td><td>跨模式复制（留核清壳）</td><td>刊登管理「POP/半托管」存在已填完草稿 A。</td><td>点击「复制」并选择全托管店 <code>SMT098全托管</code> 确认。</td><td>在「全托管(v2)」页签生成新草稿 B，保留标题/图/详描/类目属性，已清空 POP 零售价/运费模板/可售国并标为「待补全」。</td></tr>
+            <tr><td><code>AC-08</code></td><td>POP 区域价预检与审计</td><td>POP 发品页勾选可售国 ES/FR，同时套用「常用模板」带入 10 国区域价（含非可售国 BR，且未配必选国 ES 区域价）。</td><td>点击立即发布。</td><td>前端区域价模板零联动；后端预检返回明确提醒并在 <code>ae_publish_audit_log</code> 完整记录原始与实际提交报文快照，无静默无痕篡改。</td></tr>
+            <tr><td><code>AC-09</code></td><td>多 SKU 宽抽屉</td><td>在线商品列表存在 4 SKU 商品 <code>1005013872947767</code>。</td><td>点击 <code>SKU ×4</code> 胶囊或「SKU详情」，在抽屉内搜索 <code>XQ0074-07</code>。</td><td>主表保持单行无溢出；右侧滑出 1020px 宽抽屉，精准过滤出 1 条匹配 SKU，完整显示供货价、多仓库存、本地可用、货品 ID（字符串无精度丢失）。</td></tr>
+            <tr><td><code>AC-10</code></td><td>全托管在线编辑与 JIT 补库</td><td>全托管在售商品 <code>1005013872947767</code>，<code>DGU002-JIT</code> 当前库存 50。</td><td>点「编辑商品」修改标题保存；再点「JIT补库存」先输入 40 提交，再输入 80 提交。</td><td>编辑页可售国只读，保存调 <code>choice.product.edit</code> 成功；输入 40 被标红拦截“不可低于当前库存 50”；输入 80 提交 <code>choice.product.stocks.update</code> 成功并刷新列表库存。</td></tr>
+            <tr><td><code>AC-11</code></td><td>活动中改国与非在线阻断</td><td>在售商品 A 处于营销活动（当前 ES/FR/US）；商品 B 状态为「已下架」。</td><td>分别打开 A、B 的「国别/改国」抽屉；尝试取消 A 的 FR 并新增 DE。</td><td>A 取消 FR 被拦提示“活动中只增不减”，新增 DE 提交全量 <code>["ES","FR","US","DE"]</code> 成功；B 保存按钮置灰禁用，并发报错 <code>PRODUCT_STATUS_NOT_ONLINE</code> 时自动刷新状态。</td></tr>
+            <tr><td><code>AC-12</code></td><td>全托管改国双字段</td><td>全托管商品提交改国后平台进入审核态（<code>apply_saled_country_list</code> 与 <code>saled_country_list</code> 不一致）。</td><td>打开该商品「国别/改国」抽屉。</td><td>同时清晰展示「当前已生效可售国」与「申请变更待审核国」差异，不互相覆盖。</td></tr>
+            <tr><td><code>AC-13</code></td><td>5 态真值表与同步失败隔离</td><td>准备 5 条测试商品：① 同步超时 ② <code>render=pending</code> ③ 无必填项 ④ <code>at_least_one</code> 组 1 通过 1 待审 ⑤ 必填项被驳回。</td><td>在在线商品列表分别筛选各资质状态并查看标签。</td><td>① 标 <code>同步失败</code>（绝不显示平台识别中）；② 标「平台识别中」且抽屉禁提交；③ 标「无需上传」；④ 命中组合已通过标「已通过」；⑤ 标「需上传（含驳回）」且高亮「上传资质」。</td></tr>
+            <tr><td><code>AC-14</code></td><td>合规 4 步、说明书与欧代解绑</td><td>商品 <code>render=finish</code>，含 1 驳回资质、1 份说明书、欧代 <code>536</code>。</td><td>上传 PDF 替换驳回资质提交；删除说明书；解绑欧代；刷新抽屉。</td><td>上传走 <code>file_data + src_file_name</code>；提交含 <code>key/type/value</code> 且 <code>key</code> 与 render 原文完全一致；删说明书传空串后 <code>status=-1</code>；欧代刷新后 <code>msr_eu_id=-2</code> 显示「已解绑」。</td></tr>
+            <tr><td><code>AC-15</code></td><td>批量刷新与局部失败</td><td>勾选 35 条商品点击「批量刷新资质状态」，其中 3 条所属店铺 Token 失效。</td><td>触发批量刷新并查看回执。</td><td>批量查询自动拆 20+15 两批无 <code>PRODUCT_IDS_EXCEED_LIMIT</code>；同时进入 <code>render+status</code> 限速队列；回执显示“32 成功 / 3 失败”及失败原因，点重试仅重跑 3 条失败项。</td></tr>
+            <tr><td><code>AC-16</code></td><td>多开发者账号路由</td><td>店铺 X 属开发者账号 A，店铺 Y 属开发者账号 B。</td><td>连续对 X、Y 分别调用 <code>sale.country.query</code> 与 <code>Qualification.render</code>。</td><td>中台按 <code>shopAuthorizeId</code> 各自命中对应 <code>appKey/appSecret</code>，双店均签名成功，日志无明文密钥泄露。</td></tr>
+            <tr><td><code>AC-17</code></td><td>限流退避与重复提交幂等</td><td>模拟平台返回 <code>FLOW_LIMIT_EXCEEDED</code>；另对同一草稿快速双击「立即发布」。</td><td>观察同步任务日志与发品请求次数。</td><td>同步任务停止并发并按指数退避写 <code>next_retry_time</code>，无钉钉轰炸；双击发布被 5 秒幂等锁拦截，仅向平台发出 1 次请求。</td></tr>
+            <tr><td><code>AC-18</code></td><td>权限隔离（只读账号）</td><td>使用仅具查看权限的只读账号登录。</td><td>访问刊登管理、在线商品并尝试通过抓包直调改国/提交资质接口。</td><td>前端隐藏全部写按钮；后端接口均校验权限并拦截返回 <code>403</code>，数据库与平台均无变更。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="sec-4-3">
+      <div class="card-head">
+        <h2><span class="sec-no">4.3</span> 待核对事项清单（TBD-01 ~ TBD-06）</h2>
+        <span class="tag tbd">联调 / 评审前须逐项关闭</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>编号</th><th>待核对事项</th><th>影响范围</th><th>验证方式与当前兜底策略</th></tr></thead>
+          <tbody>
+            <tr><td><code>TBD-01</code></td><td>老 POP 接口 <code>/aliExpressApi/product/postAeProduct</code> 近 30 天线上是否仍有调用？</td><td>是否需要修复其双 <code>@RequestBody</code> 并改造</td><td>后端检索生产访问日志：若为 0 直接下线；否则合并单 DTO 后扩 <code>saled_country_list</code>。</td></tr>
+            <tr><td><code>TBD-02</code></td><td>① POP 区域零售价含非可售国时平台是忽略还是报错？② 半托管二阶段提交与可售国、区域价的校验顺序？</td><td><code>R7</code> 后端是否执行过滤及半托管两阶段封装</td><td>用测试店实测「POP + 半托一阶段 + 半托二阶段」真回包矩阵；确认前保持预检提醒与完整报文留痕。</td></tr>
+            <tr><td><code>TBD-03</code></td><td><code>aliexpress.merchant.msr.list</code> 与 <code>aliexpress.product.bind.brandmanufacturer</code> 在 IOP Java SDK 中的真实 HTTP Method 与完整入参签名。</td><td>欧代绑定联调</td><td>后端引入最新 IOP SDK 类核对 Method 常量与字段定义后锁定契约。</td></tr>
+            <tr><td><code>TBD-04</code></td><td>全托管店铺调用 <code>CategoryController.getCategoryTreeList</code> 是否直接返回店铺级授权可售类目，还是需叠加店铺白名单接口？</td><td><code>R1</code> 全托管选类目准确性</td><td>使用已授权全托管测试店实测回包比对后台可选类目；如需叠加按平台实测接口补齐。</td></tr>
+            <tr><td><code>TBD-05</code></td><td>全托管在线商品改国（<code>sale.country.setting</code>）触发平台审核后，<code>apply_saled_country_list</code> 与 <code>saled_country_list</code> 的具体流转状态与驳回字段。</td><td>抽屉 2 全托管改国回显</td><td>使用测试全托管商品在联调期取真实回包确认字段路径。</td></tr>
+            <tr><td><code>TBD-06</code></td><td>现有 <code>yh-aliexpress</code> 预发环境「从产品库选择」旧弹窗是否有本期未覆盖的特殊筛选条件（如开发员、品牌、仓库）？</td><td>选品弹窗 1:1 字段对齐</td><td>待用户提供旧选品弹窗截图或开放测试登录态后快速对齐补列。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="sec-4-4">
+      <div class="card-head">
+        <h2><span class="sec-no">4.4</span> 倒排里程碑、二期预留与变更记录</h2>
+        <span class="tag spec">倒排 2027-01-26 强校验死线</span>
+      </div>
+
+      <h3>里程碑排期（建议分两批灰度上线）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>阶段</th><th>目标日期</th><th>核心交付</th><th>上线卡点</th></tr></thead>
+          <tbody>
+            <tr><td><strong>M1 · 底座与发品保底</strong></td><td class="num"><strong>2026-12-29</strong></td><td>中台多账号凭证路由 + 错误标准化 + <code>sale.country.*</code> + 三模式新发品（含全托管 v2）+ 刊登管理双页签。</td><td>三模式发品在测试店实测回包通过，<code>saled_country_list</code> 强校验生效。</td></tr>
+            <tr><td><strong>M2 · 在线收口与合规闭环</strong></td><td class="num"><strong>2027-01-18</strong></td><td>在线商品双页签收口 <code>aemGoodsList</code> + SKU 宽抽屉 + 国别/合规双抽屉 + 全托管在线编辑/JIT补库 + 三层异步同步上线。</td><td>完成 18 条 AC 验收与 20 万级限流压测，预留 8 天线上缓冲期应对 01-26 平台硬切。</td></tr>
+            <tr><td><strong>二期规划（已预留扩展点）</strong></td><td class="num">一期稳定后</td><td>① 重启「基础配置」上线统一<strong>定价公式</strong>（POP/半托/全托）；② 选产品库后深度自动预填；③ 接入 <strong>AI 标题生成</strong>与打通现有 <strong>AI 做图</strong>。</td><td>一期主表与路由已预留公式配置入口与 SPU 字段映射槽位，二期零重构接入。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>变更记录</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>日期</th><th>变更编号</th><th>内容</th></tr></thead>
+          <tbody>
+            <tr><td class="num">2026-12-23</td><td>v1.0</td><td>基于定稿原型（<code>ae-seller-center-unified-prototype.html</code>）输出一期重构完整前后端 PRD：融合 POP/半托管/全托管 v2、收敛 2 菜单、废弃 202,449 旧草稿、隐藏基础配置（定价公式入二期）、接入 1020px SKU 宽抽屉与公告 #12491 全量 P0 修正契约。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+  const tabs = document.querySelectorAll(".tab");
+  const panes = {
+    overview: document.getElementById("pane-overview"),
+    frontend: document.getElementById("pane-frontend"),
+    backend: document.getElementById("pane-backend"),
+    qa: document.getElementById("pane-qa")
+  };
+  let allOpen = false;
+  const toggleBtn = document.getElementById("toggleAllBtn");
+
+  function activateTab(key) {
+    allOpen = false;
+    toggleBtn.textContent = "展开全部章节";
+    tabs.forEach(t => t.classList.toggle("active", t.dataset.tab === key));
+    Object.entries(panes).forEach(([k, el]) => {
+      el.classList.remove("show-all");
+      el.hidden = (k !== key);
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  tabs.forEach(t => t.addEventListener("click", () => activateTab(t.dataset.tab)));
+
+  toggleBtn.addEventListener("click", () => {
+    allOpen = !allOpen;
+    if (allOpen) {
+      toggleBtn.textContent = "收起为分页视图";
+      Object.values(panes).forEach(el => {
+        el.hidden = false;
+        el.classList.add("show-all");
+      });
+    } else {
+      const cur = document.querySelector(".tab.active")?.dataset.tab || "overview";
+      activateTab(cur);
+    }
+  });
+</script>
+</body>
+</html>

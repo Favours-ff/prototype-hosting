@@ -1,7 +1,17 @@
 {
-  "generatedAt": "2026-12-21",
-  "count": 32,
+  "generatedAt": "2026-12-23",
+  "count": 33,
   "prototypes": [
+    {
+      "prototypeId": "aliexpress-unified-publish-20261223",
+      "title": "速卖通统一刊登系统重构（一期）前后端 PRD 与交互原型（v1.0）",
+      "businessSystem": "ERP",
+      "owner": "Favours-ff",
+      "createdAt": "2026-12-23",
+      "updatedAt": "2026-12-23",
+      "path": "prototypes/erp/aliexpress-unified-publish-20261223",
+      "url": "https://favours-ff.github.io/prototype-hosting/prototypes/erp/aliexpress-unified-publish-20261223/"
+    },
     {
       "prototypeId": "amazon-fbm-inventory-sync-20261221",
       "title": "亚马逊 FBM Listing 拉取改造与多仓库存同步 PRD（v1.1）",
