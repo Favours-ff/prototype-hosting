@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>京东退款订单详情切换 SP-API 接入 PRD（V1.0）</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172641;
+      --muted: #51617a;
+      --line: #dce5f0;
+      --accent: #2457d6;
+      --navy: #19366d;
+      --soft: #f2f6ff;
+      --ok: #096849;
+      --ok-bg: #e9f7ef;
+      --info: #1d4ed8;
+      --info-bg: #eaf1ff;
+      --pending: #98410b;
+      --pending-bg: #fff0db;
+      --stop: #991b1b;
+      --stop-bg: #fee2e2;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f4f6fa; color: var(--ink); font: 15px/1.65 "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
+    main { width: min(1320px, calc(100% - 40px)); margin: auto; padding: 28px 0 52px; }
+    header { padding: 28px 30px; border-radius: 16px; background: linear-gradient(115deg, #163163, #2457d6); color: #fff; }
+    h1 { margin: 0 0 8px; font-size: clamp(23px, 3.6vw, 32px); line-height: 1.3; }
+    h2 { margin: 0 0 12px; font-size: 19px; color: var(--navy); }
+    h3 { margin: 14px 0 8px; font-size: 15px; color: var(--navy); }
+    p { margin: 8px 0; }
+    section { margin: 16px 0; padding: 22px 24px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+    .muted { color: var(--muted); }
+    header .muted { color: #e2ebff; font-size: 13px; }
+    .kpi-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+    .kpi { padding: 11px 13px; border-radius: 9px; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .2); }
+    .kpi strong { display: block; font-size: 16px; color: #fff; line-height: 1.35; }
+    .kpi span { font-size: 12px; color: #dce7ff; }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 16px; }
+    .section-links { display: flex; gap: 14px; flex-wrap: wrap; }
+    .header-actions .jump { color: #fff; text-underline-offset: 4px; font-size: 14px; }
+    .section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin-bottom: 12px; }
+    .section-head h2, .section-head p { margin: 0; }
+    .scroll { overflow: auto; }
+    .framed { border: 1px solid var(--line); border-radius: 9px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13.5px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 9px 11px; vertical-align: top; }
+    tbody tr:last-child td { border-bottom: 0; }
+    th { background: #edf2fb; color: var(--navy); font-size: 13px; white-space: nowrap; }
+    tbody tr:hover { background: #f8faff; }
+    td:first-child { font-weight: 600; }
+    .badge { display: inline-block; width: fit-content; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .badge.ok { background: var(--ok-bg); color: var(--ok); }
+    .badge.info { background: var(--info-bg); color: var(--info); }
+    .badge.pending { background: var(--pending-bg); color: var(--pending); }
+    .badge.stop { background: var(--stop-bg); color: var(--stop); }
+    .callout { margin: 12px 0; padding: 12px 14px; border-left: 4px solid var(--accent); border-radius: 6px; background: #f3f7ff; font-size: 13.5px; color: #1e3766; }
+    .callout.warn { border-left-color: #c26a11; background: #fff7eb; color: #6e330d; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .card { padding: 14px 16px; border: 1px solid var(--line); border-radius: 9px; background: #fafcff; }
+    .card h3 { margin-top: 0; }
+    .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+    .flow-step { position: relative; padding: 13px 14px; border: 1px solid #d4e0f3; border-radius: 9px; background: #f8faff; font-size: 13px; }
+    .flow-step .num { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; font-size: 12px; margin-bottom: 6px; }
+    .flow-step strong { display: block; color: var(--navy); margin-bottom: 4px; font-size: 14px; }
+    .filters { display: grid; grid-template-columns: 1fr 1fr 2fr auto; align-items: end; gap: 10px; margin: 0 0 12px; }
+    .filters label { display: grid; gap: 4px; color: var(--muted); font-size: 13px; }
+    input, select, button { font: inherit; }
+    .filters input, .filters select, .filters button { min-height: 38px; padding: 6px 10px; border: 1px solid #cbd7e8; border-radius: 7px; background: #fff; color: var(--ink); font-size: 13.5px; }
+    .filters input, .filters select { width: 100%; }
+    .filters button { cursor: pointer; }
+    .filters button:hover { background: #f2f6ff; border-color: #7395e9; }
+    .result { color: var(--muted); font-size: 13px; }
+    .empty { padding: 18px; text-align: center; color: var(--muted); }
+    [hidden] { display: none !important; }
+    code { font: .9em/1.5 Consolas, monospace; background: #edf2fa; color: #1e3866; border-radius: 4px; padding: 2px 5px; overflow-wrap: anywhere; }
+    pre { margin: 10px 0 0; padding: 12px 14px; border-radius: 8px; background: #14223d; color: #e8f0ff; font: 12.5px/1.6 Consolas, monospace; overflow: auto; }
+    ul, ol { margin: 6px 0; padding-left: 1.35em; }
+    li { margin: 5px 0; }
+    a { color: var(--accent); }
+    .sub-note { display: block; color: var(--muted); font-size: 12px; font-weight: 400; margin-top: 2px; }
+    @media (max-width: 960px) {
+      .kpi-strip, .flow { grid-template-columns: repeat(2, 1fr); }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      main { width: calc(100% - 24px); padding: 16px 0 36px; }
+      header, section { padding: 16px; }
+      .kpi-strip, .flow { grid-template-columns: 1fr; }
+      .filters { grid-template-columns: 1fr 1fr; }
+      .filters .search { grid-column: 1 / -1; }
+    }
+    @media print {
+      main { width: 100%; padding: 0; }
+      body, header { background: #fff; color: #000; }
+      header .muted, .kpi span { color: var(--muted); }
+      .kpi strong { color: #000; }
+      .header-actions, .filters, .result { display: none; }
+      section { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>京东退款订单详情切换 SP-API 接入 PRD（V1.0）</h1>
+    <p>将京东售后详情同步由无权限的 API 1.0 定向接口切换为已获权的京东 SP-API，并明确服务中台调用参数与 ERP「退款订单列表」四张表的字段映射、更新规则和验收口径。</p>
+    <p class="muted">版本 V1.0 · 编制日期 2026-12-23 · 适用系统：yh-service-center（yh-jd-api）+ yh-oms（退款订单列表）</p>
+    <div class="kpi-strip">
+      <div class="kpi"><strong>GET sp-aftercare/v0/afs-orders/{afsOrderId}</strong><span>核心详情接口（已获权 · 需云鼎内调用）</span></div>
+      <div class="kpi"><strong>X-JOS-Request-Identity: vender</strong><span>POP 商家必传身份 Header</span></div>
+      <div class="kpi"><strong>refundInfo / skuExtInfo / serviceTrackInfo</strong><span>详情查询 <code>scopeSet</code> 必传扩展项</span></div>
+      <div class="kpi"><strong>ERP 4 张核心表</strong><span><code>list</code> / <code>detail</code> / <code>sku</code> / <code>ext</code> 幂等写入</span></div>
+    </div>
+    <div class="header-actions">
+      <nav class="section-links" aria-label="章节导航">
+        <a class="jump" href="#bg">1. 背景与范围</a>
+        <a class="jump" href="#api">2. 接口与调用方式</a>
+        <a class="jump" href="#mapping">3. ERP 字段映射</a>
+        <a class="jump" href="#rules">4. 同步与异常规则</a>
+        <a class="jump" href="#acceptance">5. 验收用例</a>
+        <a class="jump" href="#changelog">6. 变更记录</a>
+      </nav>
+    </div>
+  </header>
+
+  <section id="bg">
+    <h2>1. 背景、问题与本期范围</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>现状问题（实测与后台实查）</h3>
+        <ul>
+          <li>原计划接入的京东 1.0 详情接口 <code>jingdong.b2c.shop.aftersales.get</code> 在 <code>GJD01</code> 店铺实测返回 <code>code=88</code>（无权调用）。</li>
+          <li>2026-12-23 在京东开放平台权限工具实查应用 <code>Cloud Easy Box</code>（POP 卖家）：该 1.0 接口属于<strong>定向接口</strong>，状态为<strong>未获得</strong>且未开放线上申请。</li>
+          <li>同应用已<strong>已获得</strong>新版京东 <strong>SP-API</strong> 售后服务单列表、详情与日志接口权限，且同时覆盖自主售后与未收货取消单。</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>本期范围与非目标</h3>
+        <ul>
+          <li><strong>本期范围（只读同步）</strong>：通过 SP-API 拉取京东售后服务单列表、完整详情及条件补查日志，按本文档映射规则写入 ERP「退款订单」列表与明细表。</li>
+          <li><strong>沿用不变</strong>：客服聊天仍走已实测的 <code>jingdong.im.pop.groupinfo.get</code> / <code>chatlog.get</code>；拼多多、1688、淘宝、天猫接入不变。</li>
+          <li><strong>本期不做</strong>：不新增售后审核、同意/拒绝退款、上传凭证等写操作接口；不改动 ERP 人工维护和 AI 归因字段逻辑。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout warn">
+      <strong>口径声明：</strong> 本文严格区分三类证据——<strong>后台实查 / 实测</strong>（已验证权限或回包）、<strong>官方文档</strong>（京东 SP-API 文档与官方 QA 明确口径）、<strong>待云鼎首单核对</strong>（因详情接口要求京东云鼎内调用，需研发在云鼎环境用 <code>GJD01</code> 实单跑通首笔回包后锁死精确 JSON 子节点名与金额单位）。
+    </div>
+  </section>
+
+  <section id="api">
+    <h2>2. 详情通过哪个接口获取、怎么获取</h2>
+
+    <h3>2.1 接口矩阵（SP-API 替代方案）</h3>
+    <div class="scroll framed">
+      <table>
+        <thead>
+          <tr>
+            <th>用途</th>
+            <th>接口方法与路径</th>
+            <th>权限与调用环境</th>
+            <th>作用说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>售后服务单列表<span class="sub-note">发现售后单</span></td>
+            <td><code>GET sp-aftercare/v0/afs-orders</code><span class="sub-note">文档：分页查询售后服务单列表</span></td>
+            <td><span class="badge ok">已获得</span><br><span class="badge pending" style="margin-top:4px">待云鼎实测</span></td>
+            <td>分页拉取店铺自主售后与未收货取消单，取得服务单号 <code>afsOrderId</code>（字符串）作为详情查询入参。</td>
+          </tr>
+          <tr>
+            <td>售后服务单详情<span class="sub-note">核心必接</span></td>
+            <td><code>GET sp-aftercare/v0/afs-orders/{afsOrderId}</code><span class="sub-note">文档：getAfsOrder</span></td>
+            <td><span class="badge ok">已获得</span><br><span class="badge info" style="margin-top:4px">云鼎内调用</span></td>
+            <td>按服务单号查完整详情（状态、类型、退款金额、商品明细、原因、凭证、退货物流、取件与操作日志）。</td>
+          </tr>
+          <tr>
+            <td>服务单操作日志<span class="sub-note">条件补查</span></td>
+            <td><code>GET sp-aftercare/v0/afs-orders/{afsOrderId}/logs</code><span class="sub-note">文档：listAfsOrderLogs</span></td>
+            <td><span class="badge ok">已获得</span><br><span class="badge info" style="margin-top:4px">无云鼎限制</span></td>
+            <td>当详情 <code>serviceTrackInfo</code> 缺失操作日志时，按 <code>{afsOrderId}</code> 分页补查并按 <code>afsOrderLogId</code> 去重。</td>
+          </tr>
+          <tr>
+            <td>原 1.0 详情接口<span class="sub-note">已停用对照</span></td>
+            <td><code>jingdong.b2c.shop.aftersales.get</code></td>
+            <td><span class="badge stop">无权限 · 88</span></td>
+            <td>定向接口且无法线上申请，<code>yh-jd-api</code> 原 <code>/jdApi/afterSale/detail</code> 需切换为上述 SP-API 详情接口。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>2.2 详情接口怎么获取（请求规范）</h3>
+    <div class="flow">
+      <div class="flow-step">
+        <span class="num">1</span>
+        <strong>列表取单号</strong>
+        调 <code>GET sp-aftercare/v0/afs-orders</code> 分页获取 <code>afsOrderId</code>；按业务配置决定是否过滤 <code>customerExpect=150</code> 取消单。
+      </div>
+      <div class="flow-step">
+        <span class="num">2</span>
+        <strong>云鼎出口发起详情</strong>
+        由部署在京东云鼎内的 <code>yh-jd-api</code> 请求 <code>https://api-cn.jd.com/rest/sp-aftercare/v0/afs-orders/{afsOrderId}</code>。
+      </div>
+      <div class="flow-step">
+        <span class="num">3</span>
+        <strong>带齐 Header 与 scopeSet</strong>
+        Header 必带 <code>X-JOS-Request-Identity: vender</code>；查询参数 <code>scopeSet</code> 必传 <code>refundInfo</code>、<code>skuExtInfo</code>、<code>serviceTrackInfo</code>。
+      </div>
+      <div class="flow-step">
+        <span class="num">4</span>
+        <strong>解析落库与条件补查</strong>
+        关联 ERP 原订单补齐系统单号与商家 SKU，按单号幂等写入 4 张退款表；若详情缺日志则补调 <code>logs</code> 接口。
+      </div>
+    </div>
+
+    <div class="scroll framed" style="margin-top:14px">
+      <table>
+        <thead>
+          <tr>
+            <th>参数位置</th>
+            <th>参数名</th>
+            <th>是否必填</th>
+            <th>取值规范与注意事项</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>网关地址</td>
+            <td>生产 / 预发 Base URL</td>
+            <td>必填</td>
+            <td>生产：<code>https://api-cn.jd.com/rest</code>；预发：<code>https://api-cn-pre.jd.com/rest</code>（与 1.0 <code>api.jd.com/routerjson</code> 不同）。</td>
+          </tr>
+          <tr>
+            <td>Header</td>
+            <td><code>X-JOS-App-Key</code> / <code>X-JOS-Access-Token</code></td>
+            <td>必填</td>
+            <td>从 <code>data_center_db.developer_account</code> 与 <code>shop_auth_guonei</code> 动态读取；运行时内存签名，严禁明文落日志。</td>
+          </tr>
+          <tr>
+            <td>Header</td>
+            <td><code>X-JOS-Timestamp</code> / <code>X-JOS-Sign</code> / <code>X-JOS-Sign-Method</code></td>
+            <td>必填</td>
+            <td>时间戳精确到毫秒（允许误差 ≤ 10 分钟）；签名算法默认 <code>md5</code>（可选 <code>hmacmd5</code> / <code>hmacsha256</code>）。</td>
+          </tr>
+          <tr>
+            <td>Header</td>
+            <td><code>X-JOS-Request-Identity</code></td>
+            <td><strong>必填</strong></td>
+            <td>POP 商家固定传 <code>vender</code>（厂直/自营直通车同样传 <code>vender</code>，VC 自营供应商才传 <code>supplier</code>）。</td>
+          </tr>
+          <tr>
+            <td>Path 参数</td>
+            <td><code>afsOrderId</code></td>
+            <td>必填</td>
+            <td>服务单号（<code>int64</code>，业务侧全程按字符串处理防精度丢失）。</td>
+          </tr>
+          <tr>
+            <td>Query 参数</td>
+            <td><code>getAfsOrderRequest.scopeSet</code></td>
+            <td><strong>必填</strong></td>
+            <td>声明需要返回的扩展块，不传则不返回对应明细：必传 <code>refundInfo</code>、<code>skuExtInfo</code>、<code>serviceTrackInfo</code>；需协商信息时追加 <code>negotiationInfo</code>。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <pre>GET https://api-cn.jd.com/rest/sp-aftercare/v0/afs-orders/{afsOrderId}?getAfsOrderRequest={"scopeSet":["refundInfo","skuExtInfo","serviceTrackInfo"]}
+Headers:
+  X-JOS-App-Key: {appKey}
+  X-JOS-Access-Token: {accessToken}
+  X-JOS-Timestamp: {epochMs}
+  X-JOS-Sign-Method: md5
+  X-JOS-Sign: {signature}
+  X-JOS-Request-Identity: vender</pre>
+  </section>
+
+  <section id="mapping">
+    <div class="section-head">
+      <h2>3. 对应 ERP「退款订单列表」的字段映射关系</h2>
+      <p id="map-count" class="result" aria-live="polite">显示 22 / 22 项映射</p>
+    </div>
+    <p class="muted">按当前 ERP 退款订单列表对应的 4 张数据表（<code>order_new_return_list</code>、<code>order_new_return_detail</code>、<code>order_new_return_sku</code>、<code>order_new_return_ext</code>）逐项定义取值来源与转换规则。</p>
+
+    <form class="filters" id="map-filters">
+      <label>目标数据表
+        <select id="table-filter">
+          <option value="">全部表</option>
+          <option value="list">主表 order_new_return_list</option>
+          <option value="detail">明细/SKU 表 detail &amp; sku</option>
+          <option value="ext">扩展表 order_new_return_ext</option>
+          <option value="noapi">不从详情接口映射</option>
+        </select>
+      </label>
+      <label>验证状态
+        <select id="status-filter">
+          <option value="">全部状态</option>
+          <option value="doc">官方文档已确认</option>
+          <option value="pending">待云鼎首单核对</option>
+          <option value="erp">ERP 原订单 / 既有逻辑</option>
+        </select>
+      </label>
+      <label class="search">关键词筛选
+        <input id="map-search" type="search" placeholder="搜字段名、表字段或接口路径，如 refundInfo、tracking_number、SKU">
+      </label>
+      <button type="reset">重置</button>
+    </form>
+
+    <div class="scroll framed">
+      <table id="mapping-table">
+        <thead>
+          <tr>
+            <th style="width:16%">ERP 列表字段 / 表字段</th>
+            <th style="width:12%">归属表</th>
+            <th style="width:24%">SP-API 详情来源路径</th>
+            <th style="width:33%">取值与转换规则</th>
+            <th style="width:15%">验证状态</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-table="list" data-status="doc">
+            <td>退款单号<span class="sub-note"><code>return_no</code></span></td>
+            <td>主表 <code>list</code></td>
+            <td><code>afsOrderId</code>（列表 / 详情）</td>
+            <td>按字符串原值保存；与 <code>platform_id + auth_id</code> 构成唯一更新键。</td>
+            <td><span class="badge ok">官方文档已确认</span></td>
+          </tr>
+          <tr data-table="list" data-status="doc">
+            <td>平台单号<span class="sub-note"><code>plat_order_no</code></span></td>
+            <td>主表 <code>list</code></td>
+            <td><code>orderId</code>（列表 / 详情）</td>
+            <td>按字符串原值保存；按 <code>platform_id + auth_id + plat_order_no</code> 反查 ERP 原订单补齐系统单号与订单时间。</td>
+            <td><span class="badge ok">官方文档已确认</span></td>
+          </tr>
+          <tr data-table="list" data-status="pending">
+            <td>售后类型<span class="sub-note"><code>return_type</code></span></td>
+            <td>主表 <code>list</code></td>
+            <td><code>customerExpect</code>（申请信息节点）</td>
+            <td><code>10</code> 退货 → <code>2</code>（退货退款）；<code>20</code> 换货 → <code>4</code>（换货）；官方 QA 明确 <code>150</code> 为未收货取消单 → <code>1</code>（退款，默认按规则 R2 决定是否过滤）。</td>
+            <td><span class="badge pending">150 已确认 · 其余待核对</span></td>
+          </tr>
+          <tr data-table="list" data-status="doc">
+            <td>平台退款状态<span class="sub-note"><code>plat_return_status</code></span></td>
+            <td>主表 <code>list</code></td>
+            <td><code>Response.data.afsOrderStatusInfo</code><span class="sub-note"><code>mainStatus</code> / <code>mainStatusDesc</code> / <code>subStatus</code> / <code>subStatusDesc</code></span></td>
+            <td>同步至 ERP 平台退款状态字典表并回填字典 ID（官方示例：<code>mainStatus=10</code> 待商家审核，<code>subStatus=101</code> 完成）。</td>
+            <td><span class="badge ok">官方文档已确认</span></td>
+          </tr>
+          <tr data-table="list" data-status="pending">
+            <td>系统退款状态<span class="sub-note"><code>return_status</code></span></td>
+            <td>主表 <code>list</code></td>
+            <td>由 <code>afsOrderStatusInfo</code> 映射</td>
+            <td>按 <code>mainStatus + subStatus</code> 映射到 ERP 系统状态（<code>1</code>卖家待处理 ~ <code>7</code>已取消）；未核对枚举先留空并保留平台状态，不猜填。</td>
+            <td><span class="badge pending">待云鼎首单核对</span></td>
+          </tr>
+          <tr data-table="list" data-status="pending">
+            <td>退款总金额 / 币种<span class="sub-note"><code>refund_amount</code> / <code>currency</code></span></td>
+            <td>主表 <code>list</code></td>
+            <td><code>Response.data.refundInfo</code><span class="sub-note">需 <code>scopeSet</code> 传 <code>refundInfo</code></span></td>
+            <td>优先取实际退款金额，未实退时按需记录申请/可退额；定点小数保存，<code>currency</code> 固定 <code>CNY</code>。首单实测对照 1.0 <code>refund.get</code> 核对元/分单位。</td>
+            <td><span class="badge pending">待云鼎首单核对</span></td>
+          </tr>
+          <tr data-table="list" data-status="pending">
+            <td>平台售后原因<span class="sub-note"><code>plat_reason</code></span></td>
+            <td>主表 <code>list</code></td>
+            <td>原因节点（原 1.0：<code>applyReasonCid1Name</code> / <code>applyReasonCid2Name</code>）</td>
+            <td>拼接或分级同步至平台原因字典表，主表存字典 ID；仅返回代码时保留代码。</td>
+            <td><span class="badge pending">待云鼎首单核对</span></td>
+          </tr>
+          <tr data-table="list" data-status="pending">
+            <td>退件物流公司<span class="sub-note"><code>buyer_return_logistics_company</code></span></td>
+            <td>主表 <code>list</code></td>
+            <td>退货运单节点（原 1.0：<code>waybillInfos[].providerName</code>）</td>
+            <td>筛选退货方向运单写入；官方 QA 说明需在“上门取件完成”或“买家上传运单”后才有值，后续同步需支持空值转有值回填。</td>
+            <td><span class="badge pending">时机已确认 · 路径待核对</span></td>
+          </tr>
+          <tr data-table="list" data-status="pending">
+            <td>退件物流单号<span class="sub-note"><code>tracking_number</code></span></td>
+            <td>主表 <code>list</code></td>
+            <td>退货运单节点（原 1.0：<code>waybillInfos[].waybillCode</code>）</td>
+            <td>按字符串保存与物流公司对应的退件运单号；存在多运单时主表留主单号，原始层存全量数组。</td>
+            <td><span class="badge pending">待云鼎首单核对</span></td>
+          </tr>
+          <tr data-table="list" data-status="doc">
+            <td>退款创建时间<span class="sub-note"><code>return_create_time</code></span></td>
+            <td>主表 <code>list</code></td>
+            <td><code>afsApplyTime</code>（列表 / 详情）</td>
+            <td>毫秒时间戳转北京时间（<code>Asia/Shanghai</code>）落库。</td>
+            <td><span class="badge ok">官方文档已确认</span></td>
+          </tr>
+          <tr data-table="list" data-status="pending">
+            <td>退款更新时间<span class="sub-note"><code>return_update_time</code></span></td>
+            <td>主表 <code>list</code></td>
+            <td>更新时间节点（候选 <code>updateDate</code>）</td>
+            <td>转北京时间落库；首单通过同单操作前后对比，确认该时间随状态变更刷新。</td>
+            <td><span class="badge pending">待云鼎首单核对</span></td>
+          </tr>
+          <tr data-table="detail" data-status="pending">
+            <td>订单明细 ID / 销售 SKU / 发货 SKU<span class="sub-note"><code>order_list_sku_id</code> / <code>sale_sku</code> / <code>sku</code></span></td>
+            <td>明细 / SKU 表</td>
+            <td>商品数组 <code>skuInfos[].skuId</code><span class="sub-note">需 <code>scopeSet</code> 传 <code>skuExtInfo</code></span></td>
+            <td>接口返回京东平台 <code>skuId</code>，用 <code>plat_order_no + skuId</code> 匹配 ERP 原订单 <code>order_list_sku</code> 补齐 <code>order_list_sku_id</code>、销售 SKU 与发货 SKU。</td>
+            <td><span class="badge pending">待云鼎首单核对</span></td>
+          </tr>
+          <tr data-table="detail" data-status="pending">
+            <td>退款数量<span class="sub-note"><code>refund_number</code> / <code>number</code></span></td>
+            <td>明细 / SKU 表</td>
+            <td>商品数组 <code>skuInfos[].skuNum</code></td>
+            <td>按同 <code>skuId</code> 明细行写入整数数量，同时同步至 <code>order_new_return_detail</code> 与 <code>order_new_return_sku</code>。</td>
+            <td><span class="badge pending">待云鼎首单核对</span></td>
+          </tr>
+          <tr data-table="detail" data-status="pending">
+            <td>明细退款金额 / 退款运费<span class="sub-note"><code>refund_amount</code> / <code>refund_shipping_fee</code></span></td>
+            <td>明细表 <code>detail</code></td>
+            <td><code>refundInfo</code> + <code>pickInfo.serviceFeeInfo</code></td>
+            <td>单 SKU 直接回填；多 SKU 若详情仅给订单级退款额，按官方 QA 结合 <code>GET sp-order/v0/orders/{orderId}</code> 的 <code>paymentDetailList</code> 拆分，严禁多行重复累加订单总额。</td>
+            <td><span class="badge pending">待云鼎首单核对</span></td>
+          </tr>
+          <tr data-table="detail" data-status="doc">
+            <td>换货 SKU / 换货新单<span class="sub-note"><code>exchange_sku</code></span></td>
+            <td>明细表 <code>detail</code></td>
+            <td><code>Response.data.relationInfo.newOrderId</code></td>
+            <td>官方 QA 明确换货新单号取 <code>relationInfo.newOrderId</code>；有换货新单时关联换货商品 SKU 回填 <code>exchange_sku</code>。</td>
+            <td><span class="badge ok">官方文档已确认</span></td>
+          </tr>
+          <tr data-table="ext" data-status="pending">
+            <td>买家售后原因<span class="sub-note"><code>reason</code> / <code>reason_chinese</code></span></td>
+            <td>扩展表 <code>ext</code></td>
+            <td>问题描述节点（原 1.0：<code>questionInfo.questionDesc</code>）</td>
+            <td>京东为中文文本，<code>reason</code> 与 <code>reason_chinese</code> 写入同一问题描述文本，空值存空字符串或 NULL。</td>
+            <td><span class="badge pending">待云鼎首单核对</span></td>
+          </tr>
+          <tr data-table="ext" data-status="pending">
+            <td>售后凭证图片<span class="sub-note"><code>images</code></span></td>
+            <td>扩展表 <code>ext</code></td>
+            <td>凭证节点（原 1.0：<code>questionInfo.questionPic</code>）</td>
+            <td>规范化为 JSON URL 数组写入 <code>images</code>（供列表直接渲染预览）；首单核对返回是完整 HTTPS 链接还是相对路径。</td>
+            <td><span class="badge pending">待云鼎首单核对</span></td>
+          </tr>
+          <tr data-table="ext" data-status="doc">
+            <td>是否退回商家<span class="sub-note"><code>is_rtm</code></span></td>
+            <td>扩展表 <code>ext</code></td>
+            <td><code>customerExpect</code> + <code>Response.data.pickInfo</code><span class="sub-note"><code>pickStatus</code> / <code>pickType</code></span></td>
+            <td>结合售后类型与取件节点（官方示例 <code>pickStatus=10</code> 待买家退货、<code>pickType=5</code> 上门换新）判定：需寄回/上门取件为 <code>true</code>，仅退款为 <code>false</code>。</td>
+            <td><span class="badge ok">pickInfo 示例已确认</span></td>
+          </tr>
+          <tr data-table="ext" data-status="pending">
+            <td>是否需要退款<span class="sub-note"><code>is_need_refund</code></span></td>
+            <td>扩展表 <code>ext</code></td>
+            <td><code>customerExpect</code> + <code>refundInfo</code></td>
+            <td>仅退款/退货退款/取消单或 <code>refundInfo</code> 金额 &gt; 0 时为 <code>true</code>；纯换货/维修/补发无资金退款时为 <code>false</code>。</td>
+            <td><span class="badge pending">需求稿 · 首单复核</span></td>
+          </tr>
+          <tr data-table="ext" data-status="pending">
+            <td>售后操作日志<span class="sub-note">日志表 / 原始扩展</span></td>
+            <td>日志扩展</td>
+            <td><code>serviceTrackInfo</code>（缺日志补查 <code>/logs</code>）</td>
+            <td>优先读取详情 <code>serviceTrackInfo</code>；缺失时调用 <code>GET sp-aftercare/v0/afs-orders/{afsOrderId}/logs</code>，按 <code>afsOrderLogId</code> 去重保存。</td>
+            <td><span class="badge pending">logs 已获权 · 待实测</span></td>
+          </tr>
+          <tr data-table="noapi" data-status="erp">
+            <td>系统单号与订单时间/金额<span class="sub-note"><code>order_id</code> / 付款·发货·签收时间 / 商品原价</span></td>
+            <td>关联原订单</td>
+            <td>—（不从售后详情取）</td>
+            <td>通过 <code>platform_id + auth_id + plat_order_no</code> 关联 ERP 原订单表读取，保证与订单列表口径完全一致。</td>
+            <td><span class="badge info">ERP 原订单关联</span></td>
+          </tr>
+          <tr data-table="noapi" data-status="erp">
+            <td>内部维护与 AI 字段<span class="sub-note"><code>reason_id</code> / <code>duty_dept</code> / <code>scheme_id</code> / <code>scheme_cost</code> / <code>remark</code> / AI 字段</span></td>
+            <td>ERP 内部逻辑</td>
+            <td>—（不从售后详情覆盖）</td>
+            <td>保留 ERP 客服人工维护与 AI 归因分析写入值；定时同步更新退款单时严禁覆盖或清空上述字段。</td>
+            <td><span class="badge info">沿用 ERP 既有逻辑</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="empty" id="map-empty" hidden>没有匹配的字段映射项，可调整筛选或清空关键词。</p>
+    </div>
+  </section>
+
+  <section id="rules">
+    <h2>4. 同步规则、异常与恢复</h2>
+    <ul>
+      <li><strong>R1 唯一键与幂等更新：</strong> 以 <code>platform_id + auth_id + return_no</code> 为业务唯一键。已存在单据仅更新平台同步字段（状态、金额、原因、退件物流、凭证、更新时间与明细），<strong>严禁覆盖</strong>客服手工字段（<code>reason_id</code>、<code>duty_dept</code>、<code>scheme_id</code>、<code>scheme_cost</code>、<code>remark</code>）和 AI 字段。</li>
+      <li><strong>R2 未收货取消单（<code>customerExpect=150</code>）控制：</strong> SP-API 列表同时返回自主售后与取消单。默认按 <code>customerExpect != 150</code> 聚焦发货后自主售后；如需纳入未收货取消单，通过配置开关放开过滤即可，无需另接 1.0 <code>refundapply</code> 接口。</li>
+      <li><strong>R3 大 ID 与金额精度：</strong> <code>afsOrderId</code>、<code>orderId</code>、<code>skuId</code>、<code>waybillCode</code> 全链路用字符串存储与传输，禁止转 <code>Number</code> / <code>Double</code>；金额统一使用定点小数（<code>BigDecimal</code>），明确区分“接口失败”“字段未返回”和“真零元”。</li>
+      <li><strong>R4 退件运单后补机制：</strong> 首次拉取时若未产生退件运单号（买家未寄出或未取件），允许 <code>tracking_number</code> 为空；后续定时增量拉取到状态变更或运单补齐时，自动回填物流公司与单号。</li>
+      <li><strong>R5 异常隔离与单入口手动补拉：</strong> 定时同步（XXL-Job）与手动补拉共用同一任务入口，支持传 <code>authId</code>、<code>afsOrderId</code>、<code>startTime</code>、<code>endTime</code> 精准补拉。单笔详情调用失败、超时或限流仅记录结构化错误日志（含 <code>authId</code>、<code>afsOrderId</code>、错误码与 <code>requestId</code>），跳过当前单继续下一单，不中断整批任务，也不在采集环节直接触发钉钉轰炸。</li>
+      <li><strong>R6 原订单缺失降级：</strong> 若拉到售后单但 ERP 尚未同步到对应原订单（<code>plat_order_no</code> 未命中），仍需先落退款主表与原始平台 <code>skuId</code>，不丢单；后续任务重跑或原订单补齐后自动补全 <code>order_id</code> 与商家 SKU。</li>
+      <li><strong>R7 原始回包留痕：</strong> 原始层保留 SP-API 完整回包 JSON、采集时间、接口路径与请求标识，便于财务/客服排查金额和状态争议。</li>
+    </ul>
+  </section>
+
+  <section id="acceptance">
+    <h2>5. 云鼎首单联调清单与验收用例</h2>
+
+    <h3>5.1 上线前云鼎首单核对清单（研发联调必查）</h3>
+    <ol>
+      <li>确认 <code>yh-jd-api</code> 部署在京东云鼎内且出网可直通 <code>https://api-cn.jd.com/rest</code>，非云鼎调用时的报错能清晰定位。</li>
+      <li>用 <code>GJD01</code> 真实售后单（含退货退款、仅退款、换货各至少 1 笔）跑通 <code>getAfsOrder</code>，锁死 <code>refundInfo</code>、<code>skuInfos[]</code>、<code>questionInfo</code>、<code>waybillInfos[]</code> 的精确 JSON 路径及金额单位（对照已实测的 1.0 <code>refund.get</code> 金额：如 39.50 元、45.00 元）。</li>
+      <li>核对 <code>afsOrderStatusInfo.mainStatus / subStatus</code> 全量实测值与京麦后台状态的对应关系，配齐 ERP 状态映射字典。</li>
+      <li>确认 <code>questionPic</code> 返回链接在 ERP 前端可直接预览（若为相对路径则补齐图片域名前缀）。</li>
+    </ol>
+
+    <h3>5.2 验收用例（前置数据 → 操作或事件 → 可观察结果）</h3>
+    <div class="scroll framed">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:10%">编号</th>
+            <th style="width:16%">场景</th>
+            <th style="width:24%">前置数据</th>
+            <th style="width:22%">操作或事件</th>
+            <th style="width:28%">可观察结果</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>AC-01</td>
+            <td>自主售后正常同步</td>
+            <td><code>GJD01</code> 存在已同步原订单的退货退款单，含退款金额、原因、凭证图片。</td>
+            <td>触发京东售后拉取任务（或按 <code>afsOrderId</code> 手动补拉）。</td>
+            <td>ERP 退款订单列表新增 1 条记录；单号/平台单号无精度丢失，金额与京麦一致，销售/发货 SKU 匹配成功，图片可正常打开。</td>
+          </tr>
+          <tr>
+            <td>AC-02</td>
+            <td>未收货取消单控制</td>
+            <td>列表返回包含 <code>customerExpect=150</code> 取消单与 <code>10</code> 退货单。</td>
+            <td>分别在“默认过滤 150”与“放开 150”配置下执行同步。</td>
+            <td>默认配置仅落自主售后单，不入取消单；放开配置后取消单落库且 <code>return_type=1</code>、<code>is_rtm=false</code>。</td>
+          </tr>
+          <tr>
+            <td>AC-03</td>
+            <td>退件运单后补更新</td>
+            <td>某退货单首次同步时无退件运单号；之后买家上传运单或上门取件完成。</td>
+            <td>再次触发增量同步任务。</td>
+            <td>不新增重复行；原记录 <code>buyer_return_logistics_company</code> 与 <code>tracking_number</code> 自动回填，状态与更新时间同步刷新。</td>
+          </tr>
+          <tr>
+            <td>AC-04</td>
+            <td>重复同步幂等与人工保护</td>
+            <td>某退款单已在 ERP 维护客服备注 <code>remark</code>、责任部门 <code>duty_dept</code> 与处理方案 <code>scheme_id</code>。</td>
+            <td>对同一 <code>afsOrderId</code> 重复执行 2 次同步。</td>
+            <td>主表、明细表、SKU 表均无重复行；平台状态/金额按最新回包更新，客服备注、责任部门与处理方案保持原值不被清空。</td>
+          </tr>
+          <tr>
+            <td>AC-05</td>
+            <td>局部失败隔离与补拉</td>
+            <td>批次内含 3 笔售后单，其中第 2 笔模拟详情接口超时或限流。</td>
+            <td>执行定时同步；随后在任务中心传入失败 <code>afsOrderId</code> 手动补拉。</td>
+            <td>首次执行第 1、3 笔成功入库，第 2 笔记录结构化错误日志（不中断批次）；手动补拉后第 2 笔成功补齐。</td>
+          </tr>
+          <tr>
+            <td>AC-06</td>
+            <td>必填参数与环境校验</td>
+            <td>测试环境构造漏传 <code>X-JOS-Request-Identity</code> 或漏传 <code>scopeSet=refundInfo</code> 的请求。</td>
+            <td>调用服务中台详情接口。</td>
+            <td>中台前置拦截或明确记录京东错误码（如 <code>10301001001</code>），不会将缺失的 <code>refundInfo</code> 误写成 <code>0.00</code> 覆盖历史金额。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="changelog">
+    <h2>6. 变更记录</h2>
+    <div class="scroll framed">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:16%">日期</th>
+            <th style="width:16%">变更编号</th>
+            <th>内容</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>2026-12-23</td>
+            <td>V1.0</td>
+            <td>新增京东退款订单详情切换 SP-API（<code>GET sp-aftercare/v0/afs-orders/{afsOrderId}</code>）独立 PRD，明确云鼎内调用与 <code>scopeSet</code> 规范、ERP 退款订单 4 表完整字段映射、同步兜底规则及验收用例。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script>
+  const form = document.getElementById('map-filters');
+  const tableFilter = document.getElementById('table-filter');
+  const statusFilter = document.getElementById('status-filter');
+  const searchInput = document.getElementById('map-search');
+  const countEl = document.getElementById('map-count');
+  const emptyEl = document.getElementById('map-empty');
+  const rows = [...document.querySelectorAll('#mapping-table tbody tr')];
+
+  function applyFilter() {
+    const t = tableFilter.value;
+    const s = statusFilter.value;
+    const q = searchInput.value.trim().toLowerCase();
+    let visible = 0;
+    for (const row of rows) {
+      const ok = (!t || row.dataset.table === t)
+        && (!s || row.dataset.status === s)
+        && (!q || row.textContent.toLowerCase().includes(q));
+      row.hidden = !ok;
+      if (ok) visible += 1;
+    }
+    countEl.textContent = `显示 ${visible} / ${rows.length} 项映射`;
+    emptyEl.hidden = visible > 0;
+  }
+
+  tableFilter.addEventListener('change', applyFilter);
+  statusFilter.addEventListener('change', applyFilter);
+  searchInput.addEventListener('input', applyFilter);
+  form.addEventListener('reset', () => requestAnimationFrame(applyFilter));
+  applyFilter();
+</script>
+</body>
+</html>
