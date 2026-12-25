@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>各平台逆向物流对接与退件物流单推送 PRD（DEMO-4148 · V1.1）</title>
+  <title>各平台逆向物流对接与退件物流单推送 PRD（DEMO-4148 · V1.2）</title>
   <style>
     :root {
       color-scheme: light;
@@ -107,14 +107,14 @@
 <body>
 <main>
   <header>
-    <h1>各平台逆向物流对接与退件物流单推送 PRD（DEMO-4148 · V1.1）</h1>
-    <p>整合云效需求 <code>DEMO-4148</code> 原始规格与 2026-12-25 产品/研发最新确认口径，明确各平台逆向物流轨迹对接先后顺序、退件物流单推送至物流系统的准入白名单、异常拦截与 <code>CLOSE</code> 停拉机制、持续拉取口径及全平台统一推送策略。</p>
-    <p class="muted">云效单号：DEMO-4148 · 状态：开发中 · 负责人：杨奇韬 · 研发对接：田启智 · 编制/更新日期：2026-12-25 · 涉及系统：订单系统（退款订单列表）+ 物流系统</p>
+    <h1>各平台逆向物流对接与退件物流单推送 PRD（DEMO-4148 · V1.2）</h1>
+    <p>整合云效需求 <code>DEMO-4148</code> 原始规格与 2026-12-25 产品/研发最新确认口径，明确各平台逆向物流轨迹对接先后顺序、退件物流单推送至物流系统的准入白名单（退货退款 + 换货）、单号变更重推、异常拦截与 <code>CLOSE</code> 停拉机制、持续拉取口径及全平台统一推送策略。</p>
+    <p class="muted">云效单号：DEMO-4148 · 状态：开发中 · 负责人：杨奇韬 · 研发对接：田启智 · 版本：V1.2 · 更新日期：2026-12-25 · 涉及系统：订单系统（退款订单列表）+ 物流系统</p>
     <div class="kpi-strip">
-      <div class="kpi"><strong>售后类型：退货退款</strong><span>拦截仅退款（<code>return_type = 1</code>）</span></div>
+      <div class="kpi"><strong>售后类型：退货退款 / 换货</strong><span>拦截仅退款（<code>return_type = 1</code>）</span></div>
       <div class="kpi"><strong>3 类准入售后状态</strong><span>已同意 / 商品退回中 / 已关闭·已完成</span></div>
       <div class="kpi"><strong>全平台统一推送</strong><span>暂无轨迹接口平台仍推送建档，不做平台拦截</span></div>
-      <div class="kpi"><strong>比照正向持续追踪</strong><span>首次有效单号建档 + 持续轮询 + 取消/拒绝发 CLOSE</span></div>
+      <div class="kpi"><strong>持续追踪 + 换单重推</strong><span>首推建档 + 换单号停旧推新 + 取消/拒绝发 CLOSE</span></div>
     </div>
     <div class="header-actions">
       <nav class="section-links" aria-label="章节导航">
@@ -150,14 +150,14 @@
       </div>
     </div>
     <div class="callout ok">
-      <strong>证据口径说明：</strong> 本文严格区分三类信息——<strong>已确认（2026-12-25 沟通定稿）</strong>（来自杨奇韬与田启智 2026-12-25 11:02–11:18 钉钉确认及线上退款订单列表实拍圈选）、<strong>云效原需求</strong>（来自 <code>DEMO-4148</code> 正文）、<strong>待核对</strong>（如「换货/替换」等非退货退款但可能含退件的售后类型是否纳入，以及物流系统前端菜单是否隐藏展示）。
+      <strong>证据口径说明：</strong> 本文严格区分三类信息——<strong>已确认（2026-12-25 定稿）</strong>（来自杨奇韬与田启智 2026-12-25 钉钉沟通及产品最终确认：纳入「退货退款 + 换货」、单号变更停旧推新）、<strong>云效原需求</strong>（来自 <code>DEMO-4148</code> 正文）、<strong>待核对</strong>（仅剩物流系统前端列表是否按正/逆向类型隐藏展示）。
     </div>
   </section>
 
   <section id="push-rules">
     <div class="section-head">
       <h2>2. 退件物流单推送物流系统规则（2026-12-25 核心补充）</h2>
-      <p class="muted">规则编号：R-PUSH-01 ~ R-PUSH-06 · 单一定义处</p>
+      <p class="muted">规则编号：R-PUSH-01 ~ R-PUSH-07 · 单一定义处</p>
     </div>
 
     <h3>2.1 推送准入前置条件（必须同时满足）</h3>
@@ -176,8 +176,8 @@
           <tr>
             <td><code>R-PUSH-01</code></td>
             <td>售后类型</td>
-            <td><strong>退货退款</strong><span class="sub-note">退款订单列表红框圈选确认</span></td>
-            <td><strong>仅退款（<code>return_type = 1</code>）</strong>直接拦截不推；维修、补寄、退运费已收货、其他等无退件类型不推。<span class="sub-note">注：「换货/替换」是否纳入见第 6 节待核对项</span></td>
+            <td><strong>退货退款</strong>、<strong>换货</strong><span class="sub-note">2026-12-25 最终确认：退货退款与换货均纳入推送</span></td>
+            <td><strong>仅退款（<code>return_type = 1</code>）</strong>直接拦截不推；维修、补寄、退运费已收货、其他等无退件类型不推。</td>
             <td><span class="badge ok">已确认</span></td>
           </tr>
           <tr>
@@ -222,10 +222,10 @@
         </ul>
       </div>
       <div class="card">
-        <h3>单号变更与 ID 精度红线</h3>
+        <h3><code>R-PUSH-07</code> 单号变更重推与 ID 精度红线</h3>
         <ul>
+          <li><strong>换单号停旧推新（已确认）</strong>：若已推送物流系统的售后单后续在平台侧更新了<strong>新的合法退件物流单号</strong>（与已推单号不同且长度 ≤ 64 位），须对<strong>旧单号发送 <code>CLOSE</code> 停拉</strong>，并<strong>将新单号推送至物流系统建档</strong>持续拉取轨迹。</li>
           <li><strong>大 ID 字符串化</strong>：退款单号、平台订单号、退件物流单号全程使用<strong>字符串</strong>存储与传输，防止超长数字精度丢失或科学计数法变形。</li>
-          <li><strong>换单号兜底</strong>：若已推送的退款单后续平台更新了新的合法退件物流单号（与已推单号不同且长度 ≤ 64），建议按新单号补推建档并对旧单号发送 <code>CLOSE</code>（研发评审确认）。</li>
         </ul>
       </div>
     </div>
@@ -355,12 +355,12 @@
       <div class="flow-step">
         <span class="num">1</span>
         <strong>退款单同步与准入判定</strong>
-        OMS 同步各平台退款单时，校验 <code>退货退款</code> + <code>退件单号非空且≤64位</code> + <code>状态∈{已同意,商品退回中,已关闭/已完成}</code>。
+        OMS 同步各平台退款单时，校验 <code>退货退款/换货</code> + <code>退件单号非空且≤64位</code> + <code>状态∈{已同意,商品退回中,已关闭/已完成}</code>。
       </div>
       <div class="flow-step">
         <span class="num">2</span>
         <strong>推送物流系统建档 / CLOSE</strong>
-        首次满足条件推送退件物流单至物流系统建档（全平台统一推送）；若已推单后续变为 <code>已取消/已拒绝</code>，则推送 <code>CLOSE</code> 停拉。
+        首次满足条件推送退件物流单至物流系统建档（全平台统一推送）；换单号时对旧单发 <code>CLOSE</code> 并推新单；已推单变为 <code>已取消/已拒绝</code> 时发 <code>CLOSE</code> 停拉。
       </div>
       <div class="flow-step">
         <span class="num">3</span>
@@ -396,7 +396,7 @@
           <tr>
             <td><code>TC-01</code></td>
             <td>正常准入建档与持续拉取</td>
-            <td>Shopee 退款单，售后类型=<code>退货退款</code>，状态=<code>已同意</code>/<code>商品退回中</code>/<code>已关闭·已完成</code>，含有效退件单号（≤64位），未推过物流系统</td>
+            <td>Shopee 售后单，售后类型=<code>退货退款</code> 或 <code>换货</code>，状态=<code>已同意</code>/<code>商品退回中</code>/<code>已关闭·已完成</code>，含有效退件单号（≤64位），未推过物流系统</td>
             <td>触发退款单同步任务及物流系统定时轨迹拉取任务</td>
             <td>退件单成功推送至物流系统建档（仅建档一次，不重复建档）；物流系统按正向同等机制持续拉取更新轨迹；在退款订单列表点击该退件物流单号可查看最新轨迹明细。</td>
           </tr>
@@ -444,6 +444,13 @@
           </tr>
           <tr>
             <td><code>TC-08</code></td>
+            <td>退件物流单号变更（停旧推新）</td>
+            <td>某退货退款/换货单此前以旧单号 <code>OLD123</code> 成功推送建档，平台侧更新退件物流单号为新合法单号 <code>NEW456</code>（≤64位）</td>
+            <td>触发退款单同步</td>
+            <td>OMS 对旧单号 <code>OLD123</code> 发送 <code>CLOSE</code> 停拉，同时将新单号 <code>NEW456</code> 推送至物流系统建档并持续拉取轨迹；若新单号超 64 位则按 <code>R-PUSH-02</code> 拦截不建档并记异常日志。</td>
+          </tr>
+          <tr>
+            <td><code>TC-09</code></td>
             <td>多平台按序接口联调</td>
             <td>按优先级准备 Shopee、SMT、LZD、TB、PDD、JD、eBay 各平台真实退件样本单</td>
             <td>分别执行轨迹拉取并在退款订单列表点击退件单号</td>
@@ -487,14 +494,18 @@
             <td><strong>要推</strong>。全平台按统一规则推送至物流系统建档，暂拉不到轨迹就留空，不做平台拦截。</td>
             <td><span class="badge ok">已确认</span></td>
           </tr>
+          <tr>
+            <td>2026-12-25 11:35</td>
+            <td>换货类型 &amp; 退件单号变更如何处理？</td>
+            <td>1. 售后类型白名单明确包含 <strong>退货退款 + 换货</strong>；<br>2. 退件物流单号发生变更时，<strong>对旧单号发 CLOSE 停拉，并推送新单号建档</strong>；<br>3. 同步更新云效 <code>DEMO-4148</code> 正文与 PRD V1.2。</td>
+            <td><span class="badge ok">已确认</span></td>
+          </tr>
         </tbody>
       </table>
     </div>
 
     <h3>6.2 待核对事项（开发/测试联调前快速对齐）</h3>
     <ul>
-      <li><span class="badge pending">待核对</span> <strong>「换货 / 替换」售后类型是否纳入推送</strong>：田启智 11:10 提及“退货退款 / 换货等有退件的才走后续判断”，11:11 线上截图红框仅圈选了「退货退款（368,410）」（换货 3,331、替换 59 未圈选）。建议与产品二次确认是否一期仅推「退货退款」，或同步放开「换货」。</li>
-      <li><span class="badge pending">待核对</span> <strong>退件物流单号发生变更时的处理</strong>：若已推送物流系统的退货单在平台侧修改了退件物流单号，是否自动对旧单号发 <code>CLOSE</code> 并推送新单号建档。</li>
       <li><span class="badge pending">待核对</span> <strong>物流系统前端可见性</strong>：云效原需求注明“不用在物流系统展示”，推送建档后确认物流系统默认列表是否按业务类型（正/逆向）过滤隐藏逆向单，仅在退款订单列表点击单号时透出轨迹。</li>
     </ul>
   </section>
