@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>各平台逆向物流对接与退件物流单推送 PRD（DEMO-4148 · V1.1）</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172641;
+      --muted: #51617a;
+      --line: #dce5f0;
+      --accent: #2457d6;
+      --navy: #19366d;
+      --soft: #f2f6ff;
+      --ok: #096849;
+      --ok-bg: #e9f7ef;
+      --info: #1d4ed8;
+      --info-bg: #eaf1ff;
+      --pending: #98410b;
+      --pending-bg: #fff0db;
+      --stop: #991b1b;
+      --stop-bg: #fee2e2;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f4f6fa; color: var(--ink); font: 15px/1.65 "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
+    main { width: min(1320px, calc(100% - 40px)); margin: auto; padding: 28px 0 52px; }
+    header { padding: 28px 30px; border-radius: 16px; background: linear-gradient(115deg, #163163, #2457d6); color: #fff; }
+    h1 { margin: 0 0 8px; font-size: clamp(22px, 3.4vw, 31px); line-height: 1.3; }
+    h2 { margin: 0 0 12px; font-size: 19px; color: var(--navy); }
+    h3 { margin: 14px 0 8px; font-size: 15px; color: var(--navy); }
+    p { margin: 8px 0; }
+    section { margin: 16px 0; padding: 22px 24px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+    .muted { color: var(--muted); }
+    header .muted { color: #e2ebff; font-size: 13px; }
+    .kpi-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+    .kpi { padding: 11px 13px; border-radius: 9px; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .2); }
+    .kpi strong { display: block; font-size: 15.5px; color: #fff; line-height: 1.35; }
+    .kpi span { font-size: 12px; color: #dce7ff; }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-top: 16px; }
+    .section-links { display: flex; gap: 14px; flex-wrap: wrap; }
+    .header-actions .jump { color: #fff; text-underline-offset: 4px; font-size: 14px; }
+    .ext-link { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; background: rgba(255,255,255,.16); color: #fff; text-decoration: none; font-size: 12.5px; border: 1px solid rgba(255,255,255,.28); }
+    .ext-link:hover { background: rgba(255,255,255,.26); }
+    .section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin-bottom: 12px; }
+    .section-head h2, .section-head p { margin: 0; }
+    .scroll { overflow: auto; }
+    .framed { border: 1px solid var(--line); border-radius: 9px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13.5px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 9px 11px; vertical-align: top; }
+    tbody tr:last-child td { border-bottom: 0; }
+    th { background: #edf2fb; color: var(--navy); font-size: 13px; white-space: nowrap; }
+    tbody tr:hover { background: #f8faff; }
+    td:first-child { font-weight: 600; }
+    .badge { display: inline-block; width: fit-content; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .badge.ok { background: var(--ok-bg); color: var(--ok); }
+    .badge.info { background: var(--info-bg); color: var(--info); }
+    .badge.pending { background: var(--pending-bg); color: var(--pending); }
+    .badge.stop { background: var(--stop-bg); color: var(--stop); }
+    .callout { margin: 12px 0; padding: 12px 14px; border-left: 4px solid var(--accent); border-radius: 6px; background: #f3f7ff; font-size: 13.5px; color: #1e3766; }
+    .callout.warn { border-left-color: #c26a11; background: #fff7eb; color: #6e330d; }
+    .callout.ok { border-left-color: var(--ok); background: var(--ok-bg); color: #0b4f38; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .card { padding: 14px 16px; border: 1px solid var(--line); border-radius: 9px; background: #fafcff; }
+    .card h3 { margin-top: 0; }
+    .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+    .flow-step { position: relative; padding: 13px 14px; border: 1px solid #d4e0f3; border-radius: 9px; background: #f8faff; font-size: 13px; }
+    .flow-step .num { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; font-size: 12px; margin-bottom: 6px; }
+    .flow-step strong { display: block; color: var(--navy); margin-bottom: 4px; font-size: 14px; }
+    .filters { display: grid; grid-template-columns: 1fr 1fr 2fr auto; align-items: end; gap: 10px; margin: 0 0 12px; }
+    .filters label { display: grid; gap: 4px; color: var(--muted); font-size: 13px; }
+    input, select, button { font: inherit; }
+    .filters input, .filters select, .filters button { min-height: 38px; padding: 6px 10px; border: 1px solid #cbd7e8; border-radius: 7px; background: #fff; color: var(--ink); font-size: 13.5px; }
+    .filters input, .filters select { width: 100%; }
+    .filters button { cursor: pointer; }
+    .filters button:hover { background: #f2f6ff; border-color: #7395e9; }
+    .result { color: var(--muted); font-size: 13px; }
+    .empty { padding: 18px; text-align: center; color: var(--muted); }
+    [hidden] { display: none !important; }
+    code { font: .9em/1.5 Consolas, monospace; background: #edf2fa; color: #1e3866; border-radius: 4px; padding: 2px 5px; overflow-wrap: anywhere; }
+    ul, ol { margin: 6px 0; padding-left: 1.35em; }
+    li { margin: 5px 0; }
+    a { color: var(--accent); }
+    .sub-note { display: block; color: var(--muted); font-size: 12px; font-weight: 400; margin-top: 2px; }
+    @media (max-width: 960px) {
+      .kpi-strip, .flow { grid-template-columns: repeat(2, 1fr); }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      main { width: calc(100% - 24px); padding: 16px 0 36px; }
+      header, section { padding: 16px; }
+      .kpi-strip, .flow { grid-template-columns: 1fr; }
+      .filters { grid-template-columns: 1fr 1fr; }
+      .filters .search { grid-column: 1 / -1; }
+    }
+    @media print {
+      main { width: 100%; padding: 0; }
+      body, header { background: #fff; color: #000; }
+      header .muted, .kpi span { color: var(--muted); }
+      .kpi strong { color: #000; }
+      .header-actions, .filters, .result { display: none; }
+      section { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>各平台逆向物流对接与退件物流单推送 PRD（DEMO-4148 · V1.1）</h1>
+    <p>整合云效需求 <code>DEMO-4148</code> 原始规格与 2026-12-25 产品/研发最新确认口径，明确各平台逆向物流轨迹对接先后顺序、退件物流单推送至物流系统的准入白名单、异常拦截与 <code>CLOSE</code> 停拉机制、持续拉取口径及全平台统一推送策略。</p>
+    <p class="muted">云效单号：DEMO-4148 · 状态：开发中 · 负责人：杨奇韬 · 研发对接：田启智 · 编制/更新日期：2026-12-25 · 涉及系统：订单系统（退款订单列表）+ 物流系统</p>
+    <div class="kpi-strip">
+      <div class="kpi"><strong>售后类型：退货退款</strong><span>拦截仅退款（<code>return_type = 1</code>）</span></div>
+      <div class="kpi"><strong>3 类准入售后状态</strong><span>已同意 / 商品退回中 / 已关闭·已完成</span></div>
+      <div class="kpi"><strong>全平台统一推送</strong><span>暂无轨迹接口平台仍推送建档，不做平台拦截</span></div>
+      <div class="kpi"><strong>比照正向持续追踪</strong><span>首次有效单号建档 + 持续轮询 + 取消/拒绝发 CLOSE</span></div>
+    </div>
+    <div class="header-actions">
+      <nav class="section-links" aria-label="章节导航">
+        <a class="jump" href="#bg">1. 背景与口径演进</a>
+        <a class="jump" href="#push-rules">2. 退件单推送规则（核心补充）</a>
+        <a class="jump" href="#platform-matrix">3. 各平台对接顺序与接口</a>
+        <a class="jump" href="#flow">4. 端到端链路与展示</a>
+        <a class="jump" href="#acceptance">5. 验收用例</a>
+        <a class="jump" href="#decisions">6. 决策记录与待核对</a>
+      </nav>
+      <a class="ext-link" href="https://devops.aliyun.com/projex/project/d402a07c884ffd0add8d306f84/req/156d45dfd8653990773cdd761d" target="_blank" rel="noopener noreferrer">打开云效 DEMO-4148 ↗</a>
+    </div>
+  </header>
+
+  <section id="bg">
+    <h2>1. 背景、业务目标与口径演进</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>业务目标</h3>
+        <ul>
+          <li>打通各跨境及国内电商平台的<strong>逆向物流（退件）轨迹</strong>拉取能力，沉淀完整退件物流轨迹数据用于后续<strong>售后与逆向物流分析</strong>。</li>
+          <li>在订单系统「<strong>退款订单列表</strong>」中，点击退件物流单号即可查看该退件的逆向物流轨迹明细。</li>
+          <li>将满足条件的退件物流单统一<strong>推送至物流系统建档</strong>，复用物流系统既有轨迹调度能力实现持续更新与停拉管理。</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>口径演进对比（以 2026-12-25 最终确认为准）</h3>
+        <ul>
+          <li><strong>触发状态范围扩展</strong>：原云效描述仅写「状态为商品退回中且有退件物流单号」；2026-12-25 结合线上退款单分布确认扩展为：<strong>已同意、商品退回中、已关闭/已完成</strong>三类状态。</li>
+          <li><strong>对接架构升级</strong>：由“仅业务侧单拉轨迹、不进物流系统”升级为<strong>【补充退件物流单推送物流系统】</strong>，比照正向物流轨迹机制由物流系统持续拉取。</li>
+          <li><strong>无接口平台处理明确</strong>：2026-12-25 明确即使平台暂无法拉取轨迹（如 TK），满足条件也<strong>统一推物流系统</strong>，有则拉、无则空。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout ok">
+      <strong>证据口径说明：</strong> 本文严格区分三类信息——<strong>已确认（2026-12-25 沟通定稿）</strong>（来自杨奇韬与田启智 2026-12-25 11:02–11:18 钉钉确认及线上退款订单列表实拍圈选）、<strong>云效原需求</strong>（来自 <code>DEMO-4148</code> 正文）、<strong>待核对</strong>（如「换货/替换」等非退货退款但可能含退件的售后类型是否纳入，以及物流系统前端菜单是否隐藏展示）。
+    </div>
+  </section>
+
+  <section id="push-rules">
+    <div class="section-head">
+      <h2>2. 退件物流单推送物流系统规则（2026-12-25 核心补充）</h2>
+      <p class="muted">规则编号：R-PUSH-01 ~ R-PUSH-06 · 单一定义处</p>
+    </div>
+
+    <h3>2.1 推送准入前置条件（必须同时满足）</h3>
+    <div class="scroll framed">
+      <table>
+        <thead>
+          <tr>
+            <th>规则编号</th>
+            <th>判定维度</th>
+            <th>准入条件（白名单）</th>
+            <th>明确排除 / 拦截条件</th>
+            <th>口径来源</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>R-PUSH-01</code></td>
+            <td>售后类型</td>
+            <td><strong>退货退款</strong><span class="sub-note">退款订单列表红框圈选确认</span></td>
+            <td><strong>仅退款（<code>return_type = 1</code>）</strong>直接拦截不推；维修、补寄、退运费已收货、其他等无退件类型不推。<span class="sub-note">注：「换货/替换」是否纳入见第 6 节待核对项</span></td>
+            <td><span class="badge ok">已确认</span></td>
+          </tr>
+          <tr>
+            <td><code>R-PUSH-02</code></td>
+            <td>退件物流单号</td>
+            <td>退件物流单号<strong>非空</strong>，且去除首尾空白后长度 <strong>≤ 64 位</strong></td>
+            <td>单号为空（<code>null</code> / <code>""</code> / <code>-</code>）不推；<strong>超长异常单号（长度 &gt; 64 位）直接拦截不建档</strong>，严禁截断写入脏数据，记录结构化告警日志。</td>
+            <td><span class="badge ok">已确认</span></td>
+          </tr>
+          <tr>
+            <td><code>R-PUSH-03</code></td>
+            <td>售后状态</td>
+            <td>仅以下 3 类状态允许首次推送建档：<br>1. <strong>已同意</strong><br>2. <strong>商品退回中</strong><br>3. <strong>已关闭/已完成</strong></td>
+            <td>以下状态<strong>禁止首次推送</strong>：<br>• <strong>已取消（7）</strong>（实查数据退件单号为空，已确认不推）<br>• <strong>已拒绝（6）</strong>（终态拦截，即使带单号也不推）<br>• 卖家待处理 / 平台介入中 / 待买家处理</td>
+            <td><span class="badge ok">已确认</span></td>
+          </tr>
+          <tr>
+            <td><code>R-PUSH-04</code></td>
+            <td>平台范围</td>
+            <td><strong>全平台统一推送</strong>（含 Shopee、TK、SMT、LZD、TB、PDD、JD、eBay 等所有接入退款单的平台）</td>
+            <td><strong>不做平台维度过滤或拦截</strong>。部分平台当前暂无逆向物流接口、拉不到轨迹的，仍照常推送至物流系统建档（“没有就没有”），方便后续补接接口与统一分析。</td>
+            <td><span class="badge ok">已确认</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>2.2 推送时机、持续追踪与停拉（CLOSE）机制</h3>
+    <div class="grid-3" style="margin-top:10px">
+      <div class="card">
+        <h3><code>R-PUSH-05</code> 建档与持续拉取</h3>
+        <ul>
+          <li><strong>建档时机</strong>：退款单同步时，满足 <code>R-PUSH-01 ~ R-PUSH-04</code> 且尚未推送过物流系统的，<strong>首次出现有效退件单号时推送一次</strong>至物流系统建档（做好同退款单+退件单号的幂等防重）。</li>
+          <li><strong>持续追踪</strong>：建档后由物流系统<strong>比照正向物流轨迹机制</strong>定时持续拉取轨迹更新（因逆向轨迹会动态变化，不能只拉一次），直至轨迹到达终态或收到停拉信号。</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><code>R-PUSH-06</code> 终态拦截与 CLOSE 停拉</h3>
+        <ul>
+          <li><strong>首次即终态（不推）</strong>：退款单首次同步进入系统时即为 <code>已拒绝（6）</code> 或 <code>已取消（7）</code> 的，即使携带退件单号也<strong>直接拦截，不推送建档</strong>。</li>
+          <li><strong>已推后变更（发 CLOSE）</strong>：仅当该单<strong>此前已成功推送</strong>到物流系统建档，后续同步发现售后状态变更为 <code>已取消（7）</code> 或 <code>已拒绝（6）</code> 时，向物流系统发送 <strong><code>CLOSE</code> 停拉指令</strong>，终止后续定时拉取。</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>单号变更与 ID 精度红线</h3>
+        <ul>
+          <li><strong>大 ID 字符串化</strong>：退款单号、平台订单号、退件物流单号全程使用<strong>字符串</strong>存储与传输，防止超长数字精度丢失或科学计数法变形。</li>
+          <li><strong>换单号兜底</strong>：若已推送的退款单后续平台更新了新的合法退件物流单号（与已推单号不同且长度 ≤ 64），建议按新单号补推建档并对旧单号发送 <code>CLOSE</code>（研发评审确认）。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout warn">
+      <strong>为什么「已关闭/已完成」仍需推送？</strong> 部分平台或历史同步场景下，退款单首次拉取到退件单号时售后状态已推进至「已关闭/已完成」，但退件包裹仍在途中或需补齐历史完整轨迹用于逆向物流时效与签收分析，因此「已同意 / 商品退回中 / 已关闭·已完成」三态均纳入准入白名单。
+    </div>
+  </section>
+
+  <section id="platform-matrix">
+    <div class="section-head">
+      <h2>3. 各平台逆向物流接口对接矩阵（按文档先后顺序）</h2>
+      <p class="muted">共 8 个平台 · 支持按状态与关键词筛选</p>
+    </div>
+
+    <div class="filters">
+      <label>
+        接口现状
+        <select id="fStatus">
+          <option value="ALL">全部</option>
+          <option value="专用逆向接口">专用逆向接口</option>
+          <option value="复用正向接口">复用正向接口</option>
+          <option value="暂无官方接口">暂无官方接口</option>
+        </select>
+      </label>
+      <label>
+        推送物流系统
+        <select id="fPush">
+          <option value="ALL">全部</option>
+          <option value="统一推送">统一推送</option>
+        </select>
+      </label>
+      <label class="search">
+        关键词搜索
+        <input id="fKeyword" type="search" placeholder="搜索平台名、接口名或备注...">
+      </label>
+      <button id="fReset" type="button">重置筛选</button>
+    </div>
+    <p class="result" id="matrixCount"></p>
+
+    <div class="scroll framed">
+      <table>
+        <thead>
+          <tr>
+            <th>顺序</th>
+            <th>平台</th>
+            <th>接口现状</th>
+            <th>推送物流系统</th>
+            <th>逆向物流轨迹 / 退件关联接口</th>
+            <th>对接说明</th>
+          </tr>
+        </thead>
+        <tbody id="matrixBody">
+          <tr data-status="专用逆向接口" data-push="统一推送">
+            <td>1</td>
+            <td>Shopee</td>
+            <td><span class="badge ok">专用逆向接口</span></td>
+            <td><span class="badge info">统一推送</span></td>
+            <td><code>v2.returns.get_reverse_tracking_info</code><br><a href="https://open.shopee.com/documents/v2/v2.returns.get_reverse_tracking_info?module=102&type=1" target="_blank" rel="noopener noreferrer">官方文档 ↗</a></td>
+            <td>优先对接，拉取 Shopee 退货单逆向物流轨迹信息。</td>
+          </tr>
+          <tr data-status="暂无官方接口" data-push="统一推送">
+            <td>2</td>
+            <td>TikTok Shop（TK）</td>
+            <td><span class="badge pending">暂无官方接口</span></td>
+            <td><span class="badge info">统一推送</span></td>
+            <td>暂无</td>
+            <td>当前无逆向轨迹接口；按 2026-12-25 口径，<strong>满足条件的退件单仍统一推送物流系统</strong>，暂拉不到轨迹则留空。</td>
+          </tr>
+          <tr data-status="复用正向接口" data-push="统一推送">
+            <td>3</td>
+            <td>速卖通（SMT）</td>
+            <td><span class="badge info">复用正向接口</span></td>
+            <td><span class="badge info">统一推送</span></td>
+            <td><code>aliexpress.logistics.redefining.querytrackingresult</code><br><a href="https://open.aliexpress.com/doc/api.htm?spm=a2o9m.11193531.0.0.72d83b53tcVEcE#/api?cid=20892&path=aliexpress.logistics.redefining.querytrackingresult&methodType=GET/POST" target="_blank" rel="noopener noreferrer">官方文档 ↗</a></td>
+            <td>与正向物流轨迹查询接口一致，直接复用现有通道与解析逻辑。</td>
+          </tr>
+          <tr data-status="专用逆向接口" data-push="统一推送">
+            <td>4</td>
+            <td>Lazada（LZD）</td>
+            <td><span class="badge ok">专用逆向接口</span></td>
+            <td><span class="badge info">统一推送</span></td>
+            <td><code>/reverse/getreverseordersforseller</code><br><a href="https://open.lazada.com/apps/doc/api?path=%2Freverse%2Fgetreverseordersforseller" target="_blank" rel="noopener noreferrer">官方文档 ↗</a></td>
+            <td>通过卖家逆向订单接口获取退件及逆向物流信息。</td>
+          </tr>
+          <tr data-status="专用逆向接口" data-push="统一推送">
+            <td>5</td>
+            <td>淘宝 / 天猫（TB）</td>
+            <td><span class="badge ok">专用逆向接口</span></td>
+            <td><span class="badge info">统一推送</span></td>
+            <td>逆向物流：<a href="https://open.taobao.com/api.htm?spm=a219a.7386797.0.0.5ad1669aNYLUos&source=search&docId=73647&docType=2" target="_blank" rel="noopener noreferrer">docId=73647 ↗</a><br>正向物流参考：<a href="https://open.taobao.com/api.htm?spm=a219a.7386797.0.0.5ad1669aNYLUos&source=search&docId=73315&docType=2" target="_blank" rel="noopener noreferrer">docId=73315 ↗</a></td>
+            <td>逆向走淘宝开放平台专用逆向物流接口（73647）。</td>
+          </tr>
+          <tr data-status="复用正向接口" data-push="统一推送">
+            <td>6</td>
+            <td>拼多多（PDD）</td>
+            <td><span class="badge info">复用正向接口</span></td>
+            <td><span class="badge info">统一推送</span></td>
+            <td>正逆向共用轨迹：<code>pdd.logistics.ordertrace.get</code>（<a href="https://open.pinduoduo.com/application/document/api?id=pdd.logistics.ordertrace.get" target="_blank" rel="noopener noreferrer">文档 ↗</a>）<br>辅助：<code>pdd.refund.list.increment.get</code> / <code>pdd.refund.information.get</code> / 消息推送 <code>pdd.logistics.isv.trace.notify.sub</code></td>
+            <td>正逆向物流轨迹共用同一查询接口，可结合退件列表/详情与消息推送补齐退件单号及节点。</td>
+          </tr>
+          <tr data-status="复用正向接口" data-push="统一推送">
+            <td>7</td>
+            <td>京东（JD）</td>
+            <td><span class="badge info">复用正向接口</span></td>
+            <td><span class="badge info">统一推送</span></td>
+            <td>正逆向物流：<code>listWaybillTraces</code>（<a href="https://open.jd.com/v2/#/doc/api?apiCateId=200356&apiId=100458&apiName=listWaybillTraces&gwType=1" target="_blank" rel="noopener noreferrer">文档 ↗</a>）<br>辅助：退件列表 <code>listAfsOrders</code> / 退件详情 <code>getAfsOrder</code></td>
+            <td>正逆向运单轨迹统一查 <code>listWaybillTraces</code>；退件主数据可结合最新 SP-API 退款接入方案保持口径一致。</td>
+          </tr>
+          <tr data-status="复用正向接口" data-push="统一推送">
+            <td>8</td>
+            <td>eBay</td>
+            <td><span class="badge info">复用正向接口</span></td>
+            <td><span class="badge info">统一推送</span></td>
+            <td><code>sell/fulfillment_api</code> · <code>getShippingFulfillment</code><br><a href="https://developer.ebay.com/develop/api/sell/fulfillment_api#sell-fulfillment_api-shipping_fulfillment-getshippingfulfillment-oauth-scope" target="_blank" rel="noopener noreferrer">官方文档 ↗</a></td>
+            <td>正逆向物流轨迹共用 Fulfillment API 通道。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div id="matrixEmpty" class="empty" hidden>没有匹配的平台记录，请调整筛选条件。</div>
+  </section>
+
+  <section id="flow">
+    <h2>4. 端到端数据流与前端展示口径</h2>
+    <div class="flow">
+      <div class="flow-step">
+        <span class="num">1</span>
+        <strong>退款单同步与准入判定</strong>
+        OMS 同步各平台退款单时，校验 <code>退货退款</code> + <code>退件单号非空且≤64位</code> + <code>状态∈{已同意,商品退回中,已关闭/已完成}</code>。
+      </div>
+      <div class="flow-step">
+        <span class="num">2</span>
+        <strong>推送物流系统建档 / CLOSE</strong>
+        首次满足条件推送退件物流单至物流系统建档（全平台统一推送）；若已推单后续变为 <code>已取消/已拒绝</code>，则推送 <code>CLOSE</code> 停拉。
+      </div>
+      <div class="flow-step">
+        <span class="num">3</span>
+        <strong>物流系统持续拉取轨迹</strong>
+        物流系统按与正向物流一致的定时轮询策略，调用对应平台逆向/共用接口持续刷新轨迹并落库；无接口平台保持空轨迹不报错阻断。
+      </div>
+      <div class="flow-step">
+        <span class="num">4</span>
+        <strong>列表点击展示与数据分析</strong>
+        在「订单系统 → 退款订单列表」点击「退件物流信息」中的物流单号，弹出/展示完整逆向轨迹；同时轨迹数据供下游分析使用。
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top:14px">
+      <strong>前端展示边界说明：</strong> 退款订单列表点击退件物流单号展示轨迹（沿用正向物流轨迹展示交互，补齐加载中、无轨迹空态、接口异常提示）；原云效正文提及「不用在物流系统展示，只需要拉轨迹数据」，推送至物流系统建档后是否在物流系统前端列表做隐藏隔离（仅存库/供接口查询与分析），请研发与测试按物流系统现有逆向单类型标识统一处理。
+    </div>
+  </section>
+
+  <section id="acceptance">
+    <h2>5. 验收用例（前置数据 → 操作或事件 → 可观察结果）</h2>
+    <div class="scroll framed">
+      <table>
+        <thead>
+          <tr>
+            <th>用例编号</th>
+            <th>测试场景</th>
+            <th>前置数据</th>
+            <th>操作或事件</th>
+            <th>可观察结果</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>TC-01</code></td>
+            <td>正常准入建档与持续拉取</td>
+            <td>Shopee 退款单，售后类型=<code>退货退款</code>，状态=<code>已同意</code>/<code>商品退回中</code>/<code>已关闭·已完成</code>，含有效退件单号（≤64位），未推过物流系统</td>
+            <td>触发退款单同步任务及物流系统定时轨迹拉取任务</td>
+            <td>退件单成功推送至物流系统建档（仅建档一次，不重复建档）；物流系统按正向同等机制持续拉取更新轨迹；在退款订单列表点击该退件物流单号可查看最新轨迹明细。</td>
+          </tr>
+          <tr>
+            <td><code>TC-02</code></td>
+            <td>仅退款拦截</td>
+            <td>售后类型=<code>仅退款（return_type=1）</code> 的退款单（即便异常带有物流单号字段）</td>
+            <td>触发退款单同步</td>
+            <td>被前置规则拦截，<strong>不推送</strong>至物流系统，物流系统无该单建档记录。</td>
+          </tr>
+          <tr>
+            <td><code>TC-03</code></td>
+            <td>首次同步即终态拦截</td>
+            <td>历史未推送过的退货退款单，首次同步时状态已为 <code>已拒绝（6）</code> 或 <code>已取消（7）</code>（无论有无退件单号）</td>
+            <td>触发退款单同步</td>
+            <td>被终态拦截规则拦截，<strong>不推送</strong>至物流系统建档，也不发送无效 <code>CLOSE</code>。</td>
+          </tr>
+          <tr>
+            <td><code>TC-04</code></td>
+            <td>已推单后续取消/拒绝发 CLOSE</td>
+            <td>某退货退款单此前在 <code>商品退回中</code> 时已成功推送至物流系统建档并正在拉取轨迹</td>
+            <td>平台状态变更为 <code>已取消（7）</code> 或 <code>已拒绝（6）</code>，OMS 再次同步</td>
+            <td>OMS 向物流系统发送 <strong><code>CLOSE</code> 停拉指令</strong>；物流系统将该单标记停拉，后续定时任务不再继续请求平台接口，历史已拉轨迹保留可查。</td>
+          </tr>
+          <tr>
+            <td><code>TC-05</code></td>
+            <td>超长异常单号拦截</td>
+            <td>售后类型=<code>退货退款</code>、状态=<code>商品退回中</code>，但平台返回的退件物流单号长度 &gt; 64 位</td>
+            <td>触发退款单同步</td>
+            <td>单号被拦截，<strong>不截断、不推送建档</strong>；系统记录包含退款单号、平台、原单号长度的异常日志，不影响同批次其他正常退款单处理。</td>
+          </tr>
+          <tr>
+            <td><code>TC-06</code></td>
+            <td>暂无轨迹接口平台统一推送</td>
+            <td>TikTok Shop（TK）退货退款单，状态=<code>商品退回中</code>，含合法退件物流单号（≤64位）</td>
+            <td>触发退款单同步及物流系统调度</td>
+            <td>仍正常推送至物流系统建档（不因无接口而被拦截）；物流系统侧无轨迹时优雅跳过或返回空轨迹，不抛未捕获异常；列表点击单号展示友好的“暂无轨迹信息”空态。</td>
+          </tr>
+          <tr>
+            <td><code>TC-07</code></td>
+            <td>重复同步幂等验证</td>
+            <td>已成功推送建档的退货退款单，状态从 <code>已同意</code> 变为 <code>商品退回中</code>，退件物流单号未变</td>
+            <td>多次触发退款单增量/全量同步</td>
+            <td>不向物流系统重复建档或产生脏副本；既有轨迹持续更新不受影响。</td>
+          </tr>
+          <tr>
+            <td><code>TC-08</code></td>
+            <td>多平台按序接口联调</td>
+            <td>按优先级准备 Shopee、SMT、LZD、TB、PDD、JD、eBay 各平台真实退件样本单</td>
+            <td>分别执行轨迹拉取并在退款订单列表点击退件单号</td>
+            <td>各平台按文档对应接口成功回包并落库，前端按时间倒序/正序规范展示轨迹节点，大 ID 订单号与退件单号无精度丢失。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="decisions">
+    <h2>6. 决策溯源与待核对事项</h2>
+
+    <h3>6.1 2026-12-25 钉钉沟通决策溯源（杨奇韬 × 田启智）</h3>
+    <div class="scroll framed">
+      <table>
+        <thead>
+          <tr>
+            <th>时间</th>
+            <th>讨论议题</th>
+            <th>最终确认结论</th>
+            <th>状态</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>2026-12-25 11:09</td>
+            <td>推过去只拉一次还是持续拉取？</td>
+            <td>与正向物流轨迹拉取机制保持一致：首次出现有效退件单号推送建档后，物流系统持续轮询更新轨迹，满足分析与查看诉求。</td>
+            <td><span class="badge ok">已确认</span></td>
+          </tr>
+          <tr>
+            <td>2026-12-25 11:10–11:13</td>
+            <td>哪些退款单需要推送？已取消是否推送？</td>
+            <td>结合线上「退款订单」数据核实（已取消单退件单号为空）：仅推 <strong>退货退款</strong> + <strong>有效退件单号（≤64位）</strong> + 状态为 <strong>已同意 / 商品退回中 / 已关闭·已完成</strong>；<strong>仅退款</strong>与首次即<strong>已拒绝/已取消</strong>拦截不推；已推单后续取消/拒绝发 <strong>CLOSE</strong> 停拉。</td>
+            <td><span class="badge ok">已确认</span></td>
+          </tr>
+          <tr>
+            <td>2026-12-25 11:13–11:18</td>
+            <td>拉不到轨迹的平台是否一起推？</td>
+            <td><strong>要推</strong>。全平台按统一规则推送至物流系统建档，暂拉不到轨迹就留空，不做平台拦截。</td>
+            <td><span class="badge ok">已确认</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>6.2 待核对事项（开发/测试联调前快速对齐）</h3>
+    <ul>
+      <li><span class="badge pending">待核对</span> <strong>「换货 / 替换」售后类型是否纳入推送</strong>：田启智 11:10 提及“退货退款 / 换货等有退件的才走后续判断”，11:11 线上截图红框仅圈选了「退货退款（368,410）」（换货 3,331、替换 59 未圈选）。建议与产品二次确认是否一期仅推「退货退款」，或同步放开「换货」。</li>
+      <li><span class="badge pending">待核对</span> <strong>退件物流单号发生变更时的处理</strong>：若已推送物流系统的退货单在平台侧修改了退件物流单号，是否自动对旧单号发 <code>CLOSE</code> 并推送新单号建档。</li>
+      <li><span class="badge pending">待核对</span> <strong>物流系统前端可见性</strong>：云效原需求注明“不用在物流系统展示”，推送建档后确认物流系统默认列表是否按业务类型（正/逆向）过滤隐藏逆向单，仅在退款订单列表点击单号时透出轨迹。</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+  const fStatus = document.getElementById('fStatus');
+  const fPush = document.getElementById('fPush');
+  const fKeyword = document.getElementById('fKeyword');
+  const fReset = document.getElementById('fReset');
+  const rows = Array.from(document.querySelectorAll('#matrixBody tr'));
+  const matrixCount = document.getElementById('matrixCount');
+  const matrixEmpty = document.getElementById('matrixEmpty');
+
+  function applyFilter() {
+    const st = fStatus.value;
+    const pu = fPush.value;
+    const kw = fKeyword.value.trim().toLowerCase();
+    let visible = 0;
+    rows.forEach(tr => {
+      const okSt = st === 'ALL' || tr.dataset.status === st;
+      const okPu = pu === 'ALL' || tr.dataset.push === pu;
+      const okKw = !kw || tr.textContent.toLowerCase().includes(kw);
+      const show = okSt && okPu && okKw;
+      tr.hidden = !show;
+      if (show) visible++;
+    });
+    matrixCount.textContent = `当前显示 ${visible} / ${rows.length} 个平台`;
+    matrixEmpty.hidden = visible > 0;
+  }
+
+  [fStatus, fPush, fKeyword].forEach(el => el.addEventListener('input', applyFilter));
+  fReset.addEventListener('click', () => {
+    fStatus.value = 'ALL';
+    fPush.value = 'ALL';
+    fKeyword.value = '';
+    applyFilter();
+  });
+  applyFilter();
+</script>
+</body>
+</html>

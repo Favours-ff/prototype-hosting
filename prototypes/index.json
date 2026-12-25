@@ -1,7 +1,17 @@
 {
-  "generatedAt": "2026-12-23",
-  "count": 33,
+  "generatedAt": "2026-12-25",
+  "count": 34,
   "prototypes": [
+    {
+      "prototypeId": "reverse-logistics-tracking-prd-20261225",
+      "title": "各平台逆向物流对接与退件物流单推送 PRD（DEMO-4148 · V1.1）",
+      "businessSystem": "after-sales",
+      "owner": "Favours-ff",
+      "createdAt": "2026-12-25",
+      "updatedAt": "2026-12-25",
+      "path": "prototypes/after-sales/reverse-logistics-tracking-prd-20261225",
+      "url": "https://favours-ff.github.io/prototype-hosting/prototypes/after-sales/reverse-logistics-tracking-prd-20261225/"
+    },
     {
       "prototypeId": "aliexpress-unified-publish-20261223",
       "title": "速卖通统一刊登系统重构（一期）前后端 PRD 与交互原型（v1.0）",
