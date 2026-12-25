@@ -1,0 +1,92 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>友仓实际渠道与速卖通 POP 标发｜独立需求 V1.1</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#1b3249;background:#eff3f8;font:15px/1.72 "Microsoft YaHei",sans-serif}main{max-width:1120px;margin:auto;padding:0 18px 40px}nav{display:flex;align-items:center;gap:24px;background:#eff3f8;padding:15px 0;flex-wrap:wrap}a{color:#145eae;text-decoration:none}button{margin-left:auto;background:#165bb2;color:white;padding:9px 15px;border:none;border-radius:6px;cursor:pointer}section{background:white;border:1px solid #dce4ef;padding:32px 40px;border-radius:12px;margin-bottom:20px}header{background:#122f50;color:white;padding:28px 40px;margin:-32px -40px 26px;border-radius:12px 12px 0 0}small{font-size:13px;color:#56718a}header small{color:#a8dafa}h1,h2,h3,p{margin:0 0 10px}h1{font-size:29px;margin:8px 0}h2{font-size:21px;margin-top:18px}h3{font-size:16px;margin-top:18px}b{color:#0b609e}aside{background:#eaf6f6;padding:12px 16px;border-left:4px solid #11857e;margin:14px 0}.warn{background:#fff6e6;border-color:#da9022}article{overflow:auto;margin:10px 0}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:10px 12px;text-align:left;border-bottom:1px solid #dce5ed;vertical-align:top}th{background:#edf3fa;color:#284b71;white-space:nowrap}td:first-child{font-weight:600}td{overflow-wrap:anywhere}code{font: .94em/1.5 Consolas,monospace;color:#155088;overflow-wrap:anywhere}svg{width:100%;display:block;min-width:700px}.cases td{white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums}.cases small{display:block;font-size:12px}em{font-style:normal;color:#067768;font-weight:bold}.k{display:flex;gap:8px;flex-wrap:wrap}summary{color:#155ba0;cursor:pointer}details{margin-top:20px}li{margin:5px 0}ul{padding-left:21px}footer{border-top:1px solid #e3eaf2;margin-top:18px;padding-top:10px;font-size:13px;color:#526f89}section>h2:first-of-type{margin-top:0}
+@media(max-width:720px){section{padding:18px}header{margin:-18px -18px 18px;padding:20px}h1{font-size:23px}nav{gap:10px;font-size:13px}td,th{padding:8px}article table{min-width:620px}section>table{table-layout:fixed}section>table td:first-child{width:30%}section{overflow-wrap:anywhere}}
+@page{size:A4;margin:13mm}
+@media print{*{print-color-adjust:exact}body{background:white;font-size:11.5px;line-height:1.58}main,section{margin:0;padding:0;border:0}section+section{break-before:page}nav{display:none}header{margin:0 0 14px;padding:16px 20px}h1{font-size:23px}h2{font-size:17px;margin:13px 0 6px}h3{font-size:14px;margin:10px 0 5px}small,footer,table,.cases td,.cases small{font-size:10.5px}td,th{padding:6px}aside{padding:8px;margin:9px 0}svg,table{min-width:0}article{overflow:visible}tr{break-inside:avoid}p{margin-bottom:6px}}
+ol{padding-left:22px}@media print{#flow h3{margin-top:8px}#flow svg{max-height:166px}#flow li{margin:2px 0}}</style></head><body><main>
+<nav><strong>ERP　/　订单履约</strong><a href="#flow">改动重点与流程</a><a href="#data">取值与配置</a><a href="#orders">实单验证</a><a href="#exceptions">异常与验收</a><button onclick="window.print()">打印 / 保存 PDF</button></nav>
+<section id="flow"><header><small>公开脱敏版　 /　 V1.1　 ·　 评审稿</small><h1>友仓实际发货渠道与速卖通 POP 标发</h1>仓库实际用了哪家快递发货，系统就用哪家快递对应的标发设置，把承运商和跟踪号一起提交给速卖通。</header>
+<h2>01　为什么要改？</h2>
+<p>美东仓抽查的 5 笔订单，系统最初都选了 GOFO。仓库实际发货时，2 笔走 GOFO，3 笔改走 USPS。ERP 取回了新单号，却仍按原渠道选择承运商。这样就可能把 USPS 单号当成 GOFO 单号提交，导致标发失败。</p>
+<h3>这次改哪三处？</h3>
+<ol><li><b>取号时一起记下实际渠道。</b> 从友仓同一次回复里，保存跟踪号、仓库编码和实际运输方式。</li>
+<li><b>用实际渠道找配置。</b> 在同一家物流商、同一个仓库下，用「仓库编码 + 短横线 + 运输方式编码」匹配已启用的 ERP 渠道。</li>
+<li><b>按实际渠道标发。</b> 读取该渠道的速卖通标发设置，核对跟踪号再提交。找不到唯一有效配置时，暂停该包裹并提示原因。</li></ol>
+<h3>同样分配了 GOFO，实际发货后怎么处理？</h3>
+<article><table><tr><th>仓库实际情况</th><th>改造前</th><th>改造后</th></tr>
+<tr><td>仍用 GOFO</td><td>读取原 GOFO 渠道的设置</td><td>核对实际渠道，使用 <code>GOFO_US_EXP</code> 标发</td></tr>
+<tr><td>改用 USPS</td><td>仍读 GOFO 配置，可能与单号不匹配</td><td>改读 USPS 配置，使用 <code>USPS</code> 标发</td></tr>
+<tr><td>实际渠道没有配置</td><td>仍按原分配渠道取值</td><td>暂停标发，提示物流专员补齐配置后重试</td></tr></table></article>
+<h3>核心边界</h3>
+<p>本期只改友仓履约的速卖通 POP 线下发货订单，覆盖自动标发和人工重试。保留原分配渠道、费用核算、标发时机及权限。其他平台、仓库、线上发货和海外托管维持原流程。</p>
+<aside><b>正常取号不增加接口调用，也不新增配置页面。</b> 继续在「渠道管理 → 编辑渠道」维护物流商渠道代码，在「标发设置 → AliExpress」维护承运商编码。美东 GOFO 的现有编码需在上线前修正，详见<a href="#orders">实单与配置对照</a>。</aside>
+<h3>一个包裹的处理流程</h3>
+<article><svg viewBox="0 0 948 242" role="img" aria-label="友仓回传后校验包裹，按实际渠道匹配标发设置。匹配失败进入异常处理，匹配成功核验平台状态后标发。">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#7490aa"/></marker></defs>
+<g fill="#edf4fe" stroke="#bfdaff"><rect x="2" y="14" width="196" height="68" rx="8"/><rect x="244" y="14" width="196" height="68" rx="8"/><rect x="486" y="14" width="212" height="68" rx="8"/><rect x="744" y="14" width="200" height="68" rx="8"/></g>
+<rect x="486" y="154" width="458" height="66" rx="8" fill="#e2f6f1"/><rect x="2" y="154" width="438" height="66" rx="8" fill="#fff3dd"/>
+<g stroke="#7490aa" stroke-width="2" fill="none" marker-end="url(#arr)"><path d="M198 48H241"/><path d="M440 48H483"/><path d="M698 48H741"/><path d="M342 82V151"/><path d="M592 82V110H418V151"/><path d="M844 82V151"/></g>
+<g text-anchor="middle" font-size="16" font-weight="bold" fill="#173c67"><text x="100" y="42">同步友仓订单详情</text><text x="342" y="42">核对包裹与跟踪号</text><text x="592" y="42">匹配实际渠道</text><text x="844" y="42">读取标发设置</text><text x="221" y="182" fill="#8c510b">暂停该包裹，记录原因</text><text x="715" y="182" fill="#006452">核对平台记录，按需提交</text></g>
+<g font-size="14" fill="#486380" text-anchor="middle"><text x="100" y="65">沿用现有批量查询</text><text x="342" y="65">同一回包保存渠道</text><text x="592" y="65">物流商、仓库、渠道代码</text><text x="844" y="65">AliExpress 线下配置</text><text x="295" y="122">信息不全</text><text x="502" y="135">缺失或冲突</text><text x="866" y="121">有效</text><text x="221" y="205">补齐资料或修正配置后重新判断</text><text x="715" y="205">已登记同一运单则同步，避免重复标发</text></g></svg></article>
+<footer>案例为已发生的历史订单。仓库回包和平台登记结果用于核对规则，不能据此认定改造已上线或已验收。</footer></section>
+<section id="data"><h2>02　取值逻辑与配置</h2>
+<h3>R1　从现有友仓接口取值</h3>
+<p>在 <code>order_db.order_package_list</code> 用 <code>package_id</code> 查包裹，取 <code>warehouse_no</code>。沿用现有 <code>getOrderStatusByCode</code> 调用友仓 <a href="https://www.yuque.com/liupeng-vx030/ucqt5b/ukwe6gwyonwgwy5s#VchJL">4.14 getWaPackagesDetails</a>。传 <code>identiferType = PSN</code>，将友仓单号放入 <code>identiferList</code>，每批最多 100 笔。参数拼写沿用友仓文档。</p>
+<p>先检查批次及每笔查询结果。从 <code>responseData.resultList[].packageDetails</code> 逐笔取值。按仓库单号匹配，禁止按数组顺序关联。</p>
+<article><table><tr><th>回包字段</th><th>实例</th><th>取值及用途</th></tr>
+<tr><td><code>packageSerialNumber</code></td><td>OUMD-示例03</td><td>与 ERP 的 warehouse_no 一致，且同一友仓授权下唯一。</td></tr>
+<tr><td><code>warehouseCode</code></td><td>MD</td><td>友仓仓码。用包裹 ware_code 查 logistics_db.warehouse 的 warehouse_code，核对 overseas_ware_code。</td></tr>
+<tr><td><code>shippingMethodCode</code></td><td>USPSAPE</td><td>实际运输方式编码。与仓码用英文短横线连接，得到 MD-USPSAPE。</td></tr>
+<tr><td><code>shippingMethodName</code></td><td>USPS-MD</td><td>用于日志与核对。名称缺失但编码有效时允许继续。</td></tr>
+<tr><td><code>trackingNumber</code></td><td>9235••••-03</td><td>按字符串保存完整单号。与实际渠道成组更新，避免新单号沿用旧渠道。</td></tr></table></article>
+<p>包裹需保留原渠道 ID、友仓实际仓码和渠道编码、渠道名称、匹配后的渠道 ID 及同步时间。保留上一版变更记录。具体存储方式由研发评审确定。</p>
+<h3>R2　限定物流商和仓库后反查实际渠道</h3>
+<p>用包裹原 <code>logistics_mode_id</code> 在 <code>logistics_db.logistics_mode</code> 查 <code>id</code>，取 <code>logistics_management_id</code>。在同一物流商下，用拼接值匹配 <code>platform_transport_code</code>，仅保留绑定本仓、启用且未删除的渠道。唯一命中时取 <code>id</code> 和 <code>logistics_mode_code</code>。零条或多条都暂停，禁止取第一条。</p>
+<aside>实库中 693 和 736 都配置了 MD-USPSAPE。693 的物流商 ID 为 87，属于 Temu 线上物流。736 的物流商 ID 为 93，属于顺友友仓。按物流商过滤后保留 736，再校验绑定仓库。</aside>
+<h3>R3　读取标发参数</h3>
+<p>在 <code>logistics_db.logistics_platform_standard</code> 按实际 <code>logistics_mode_code</code>、<code>platform = AliExpress</code> 和未删除状态查询。只使用唯一、有效的 POP 线下配置。</p>
+<article><table><tr><th>标发入参</th><th>来源和要求</th></tr><tr><td>serviceName / service_name</td><td>均取 name，必须是平台服务编码，保持大小写。不得直接提交渠道展示名。</td></tr><tr><td>actual_carrier / tracking_website</td><td>分别取 actual_carrier、tracking_website。按现有平台必填规则传值，可选空值省略。不得沿用原渠道残留值。</td></tr><tr><td>logistics_no</td><td>取本包裹核验后的跟踪号。平台订单号、子单范围和发货数量沿用原标发逻辑。海托 code 和 overseas_name 不参与。</td></tr></table></article>
+</section>
+<section id="orders"><h2>03　六笔实单对照</h2>
+<p>对照友仓订单详情、ERP 包裹与速卖通已登记物流。6 笔跟踪号一致，3 笔走 GOFO，3 笔走 USPS。下表所列平台编码均为历史最终登记值，无法从该结果区分人工和系统操作。</p>
+<article><table class="cases"><tr><th>平台单号 / 系统单号</th><th>ERP 包裹 / 友仓单号</th><th>原渠道 → 应匹配</th><th>友仓运输方式 / 跟踪号</th><th>平台最终登记</th></tr>
+<tr><td>案例 01<small>SMT-01</small></td><td>BO-01<small>OUMX-示例01</small></td><td>853 → 853</td><td>MX-USGOFOW<small>GFUS••••-01</small></td><td>GOFO_US_EXP</td></tr>
+<tr><td>案例 02<small>SMT-02</small></td><td>BO-02<small>OUMD-示例02</small></td><td>852 → 852</td><td>MD-USGOFOE<small>GFUS••••-02</small></td><td>GOFO_US_EXP</td></tr>
+<tr><td>案例 03<small>SMT-03</small></td><td>BO-03<small>OUMD-示例03</small></td><td><em>852 → 736</em></td><td>MD-USPSAPE<small>9235••••-03</small></td><td>USPS</td></tr>
+<tr><td>案例 04<small>SMT-04</small></td><td>BO-04<small>OUMD-示例04</small></td><td><em>852 → 736</em></td><td>MD-USPSAPE<small>9235••••-04</small></td><td>USPS</td></tr>
+<tr><td>案例 05<small>SMT-05</small></td><td>BO-05<small>OUMD-示例05</small></td><td><em>852 → 736</em></td><td>MD-USPSAPE<small>9235••••-05</small></td><td>USPS</td></tr>
+<tr><td>案例 06<small>SMT-06</small></td><td>BO-06<small>OUMD-示例06</small></td><td>852 → 852</td><td>MD-USGOFOE<small>GFUS••••-06</small></td><td>GOFO_US_EXP</td></tr>
+</table></article>
+<h3>上线前检查现有配置</h3>
+<article><table><tr><th>物流商渠道代码</th><th>友仓返回名称</th><th>ERP 渠道</th><th>当前 name</th><th>期望 service_name</th></tr>
+<tr><td>MX-USGOFOW</td><td>GOFO-MX</td><td>853 · YCMX-GOFO</td><td>GOFO_US_EXP</td><td>GOFO_US_EXP</td></tr>
+<tr><td>MD-USGOFOE</td><td>GOFO-MD</td><td>852 · YCMD-GOFO</td><td>Seller Shipping US</td><td><b>GOFO_US_EXP</b></td></tr>
+<tr><td>MD-USPSAPE</td><td>USPS-MD</td><td>736 · YC-MDXX-USPS</td><td>USPS</td><td>USPS</td></tr></table></article>
+<aside class="warn"><strong>美东 GOFO 配置需同步修正。</strong> 订单 案例 06 的原请求以 Seller Shipping US 标发失败，最终登记为 GOFO_US_EXP。即使反查到了 852，继续使用旧配置仍有失败风险。上线前核实适用范围，将该渠道的速卖通 POP 标发编码修正为 GOFO_US_EXP，保留实际承运商 GOFO Express。本文未修改配置。</aside>
+<h3>用一笔 USPS 单核对全过程</h3>
+<p>订单 <b>案例 03</b> 原渠道 852。取友仓单号 OUMD-示例03，回包给出 MD、USPSAPE 和 9235••••-03。用物流商 93 与 MD-USPSAPE 找到 736。读取 736 的 AliExpress 配置后，预期提交 USPS，与平台登记一致。原包裹物流渠道仍为 852。</p>
+<h3>R4　提交前后核验</h3><p>按店铺、平台订单、子单范围及包裹核对已登记的运单。已登记相同服务和单号时，只同步结果。尚未登记且允许发货时才提交。合并包裹逐个平台订单记录结果，拆分包裹逐包裹核对，部分成功仅处理未成功部分。</p>
+<p>受理后检查业务结果 success，回查平台发货记录中的 logistics_no 与 logistics_type_code。未同步时标记待核实，先查原结果。已经登记但单号或服务不一致时转人工。不得只凭 ERP 标发时间为空就重新提交。</p>
+<footer>历史实单仅用于脱敏测试环境回放或只读核对，不对已经发货的订单再次声明发货。公开版已将单据编号和跟踪号替换为示例标识。</footer></section>
+<section id="exceptions"><h2>04　异常处理与验收</h2>
+<p>只暂停受影响包裹的标发。原有交运、出库、库存与计费记录保持不变。所有入口执行同一套校验，不允许在异常时静默改回原渠道。</p>
+<article><table><tr><th>场景</th><th>系统动作</th><th>恢复方式</th></tr>
+<tr><td>取号超时、单笔失败、缺单号或渠道编码</td><td>未出库继续等待。已到标发节点仍缺值时记异常，保留已取得的跟踪号。</td><td>随原任务重查。历史未标发包裹缺值时，按需补查详情，成功后重新匹配。</td></tr>
+<tr><td>仓库单号不唯一、仓码不一致</td><td>停止关联该笔回包，禁止串单。批次内其他包裹继续处理。</td><td>仓库核对授权、单号与仓码后再同步。</td></tr>
+<tr><td>渠道不存在、停用、未绑定、多条有效匹配</td><td>记录物流商、拼接编码、仓库和候选渠道 ID。不得按名称模糊匹配。</td><td>物流专员在渠道管理修正绑定，重新执行匹配。</td></tr>
+<tr><td>平台配置缺失或编码错误</td><td>拦截空编码、展示名称代替编码、配置重复或已知单号规则冲突。跟踪号前缀仅作辅助。</td><td>维护对应渠道的 AliExpress 标发设置，再重试。</td></tr>
+<tr><td>仓库改派或更换运单</td><td>提交前以最新有效回包重匹配，旧任务失效。已提交或已登记时先核对，禁止自动覆盖。</td><td>无登记时用最新值提交。有冲突则人工核实。</td></tr>
+<tr><td>平台拒绝、超时、返回不明</td><td>明确拒绝记失败。超时或结果不明先查平台。相同包裹并发重试仅允许一个提交。</td><td>已登记则同步。确认未登记、仍可发货且原因解决后重试。</td></tr></table></article>
+<h3>操作日志</h3>
+<p>沿用包裹操作日志。记录平台订单及包裹号、友仓单号、原渠道、实际仓码与运输编码、匹配渠道、最终标发编码、跟踪号、处理时间、触发方式、平台请求 ID、结果及失败原因。按现有权限查看，不保存授权信息或完整收件信息。</p>
+<h3>验收清单</h3>
+<article><table><tr><th>编号</th><th>前置条件与动作</th><th>预期结果</th></tr>
+<tr><td>01</td><td>修正 852 后，打乱六笔样本回包顺序，在测试环境生成参数。</td><td>3 笔 GOFO_US_EXP、3 笔 USPS。单号逐笔匹配，无额外逐单取号。</td></tr>
+<tr><td>02</td><td>MD-USPSAPE 同时存在 693 与 736，再模拟同一友仓下两条有效渠道。</td><td>先排除 693 命中 736。第二种情况暂停，不随机选择。</td></tr>
+<tr><td>03</td><td>缺渠道编码、缺名称、缺标发配置分别测试。</td><td>仅缺名称时可继续。其余暂停，修复后可从原入口重试。</td></tr>
+<tr><td>04</td><td>同包裹先收到 GOFO，后收到新 USPS 单号并触发重试。</td><td>未标发时仅采用新渠道与新单号，原渠道与变更记录可查。</td></tr>
+<tr><td>05</td><td>模拟超时后平台已登记、合并单部分成功、同订单分包。</td><td>已登记部分零重复提交，各订单和包裹独立核对。</td></tr>
+<tr><td>06</td><td>回归其他仓、海托和线上标发。</td><td>原处理方式不变，费用取值不变。</td></tr></table></article>
+<footer>依据本地 2026-11-30 源码快照核对。YouCangController 第 69 行调用详情接口，YouCangOverseasStatusImpl 第 208 行读取跟踪号。调度端 AliExpressOrderMarkShipmentImpl 第 411–423 行按包裹渠道取配置。上线前复核生产版本、手工入口和仓库绑定。六笔样本均为出库后查询，首次取号时渠道是否已确定仍需联调。</footer></section>
+</main></body></html>
