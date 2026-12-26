@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>店铺指标（TikTok 店铺评分接入） - PRD 与交互原型交付版 v1.0</title>
+  <title>店铺指标（TikTok 店铺评分接入） - PRD 与交互原型交付版 v1.2</title>
   <style>
     :root {
       --bg-page: #f5f7fa;
@@ -87,14 +87,15 @@
       border-radius: 6px; border: 1px solid var(--border); background: #ffffff;
       color: var(--text-main); font-size: 13px; cursor: pointer; transition: all 0.15s;
     }
-    .btn:hover { border-color: var(--primary); color: var(--primary); }
+    .btn:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; background: #f5f5f5; color: var(--text-muted); }
     .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-hover); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); color: #fff; }
     .btn-sm { padding: 4px 10px; font-size: 12px; }
 
     /* ===== PRD Layout (Compact) ===== */
     .prd-shell {
-      max-width: 980px;
+      max-width: 1020px;
       margin: 20px auto 56px;
       padding: 0 20px;
     }
@@ -111,6 +112,10 @@
       font-size: 15px; font-weight: 700; margin: 22px 0 10px;
       padding-left: 9px; border-left: 3px solid var(--primary);
     }
+    .prd-h3 {
+      font-size: 13.5px; font-weight: 700; margin: 14px 0 8px; color: var(--text-main);
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
     .prd-p { font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; }
     .prd-ul { padding-left: 18px; margin-bottom: 10px; color: var(--text-secondary); }
     .prd-ul li { margin-bottom: 4px; }
@@ -122,25 +127,20 @@
     .tag-real { background: var(--success-bg); color: #389e0d; border: 1px solid var(--success-border); }
     .tag-spec { background: var(--primary-bg); color: var(--primary); border: 1px solid #bae0ff; }
     .tag-tbd { background: var(--warning-bg); color: #d46b08; border: 1px solid var(--warning-border); }
-    .rule-id {
-      display: inline-block; padding: 0 6px; border-radius: 4px;
-      background: #eef2ff; color: #3730a3; font-weight: 700; font-size: 11px;
-      margin-right: 6px; font-family: Consolas, Menlo, monospace;
+    .tag-text-fmt {
+      display: inline-block; padding: 0 5px; border-radius: 3px; font-size: 10.5px;
+      background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; font-weight: 600;
     }
     .proto-jump {
       border: none; background: var(--primary-bg); color: var(--primary);
-      padding: 1px 7px; border-radius: 4px; font-size: 11px; font-weight: 600;
+      padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;
       cursor: pointer; margin-left: 4px;
     }
     .proto-jump:hover { background: #bae0ff; }
 
     .callout {
       background: #f8fafc; border: 1px solid var(--border); border-left: 3px solid var(--primary);
-      border-radius: 6px; padding: 12px 16px; margin: 12px 0 16px; font-size: 13px; color: var(--text-secondary);
-    }
-    .callout-warn {
-      background: var(--warning-bg); border-color: var(--warning-border);
-      border-left-color: var(--warning); color: #92400e;
+      border-radius: 6px; padding: 11px 14px; margin: 10px 0 14px; font-size: 12.5px; color: var(--text-secondary);
     }
 
     .erp-table {
@@ -150,17 +150,20 @@
     .erp-table th {
       text-align: left; padding: 9px 12px; background: #fafafa;
       color: var(--text-secondary); font-weight: 600; border-bottom: 1px solid var(--border);
+      white-space: nowrap;
     }
     .erp-table td {
       padding: 9px 12px; border-bottom: 1px solid var(--border-light); vertical-align: top;
     }
     .erp-table tr:last-child td { border-bottom: none; }
+    .table-scroll { overflow-x: auto; margin: 8px 0 14px; border: 1px solid var(--border); border-radius: 6px; }
+    .table-scroll .erp-table { margin: 0; border: none; }
     code {
       background: #f1f5f9; padding: 1px 5px; border-radius: 4px;
-      font-family: Consolas, Menlo, monospace; font-size: 12px; color: #0f172a;
+      font-family: Consolas, Menlo, monospace; font-size: 11.5px; color: #0f172a;
     }
 
-    /* ===== Prototype View (Shopee-aligned exact layout) ===== */
+    /* ===== Prototype View ===== */
     #protoView { display: none; }
     .erp-topbar {
       background: #ffffff; border-bottom: 1px solid var(--border);
@@ -200,6 +203,7 @@
       margin-bottom: 16px; gap: 12px;
     }
     .page-title { font-size: 20px; font-weight: 700; color: var(--text-main); }
+    .page-actions { display: flex; align-items: center; gap: 8px; position: relative; }
 
     .shop-bar {
       background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius);
@@ -341,7 +345,7 @@
     }
     .drawer-mask.open { display: flex; }
     .drawer {
-      width: min(800px, 94vw); height: 100%; background: #ffffff;
+      width: min(840px, 95vw); height: 100%; background: #ffffff;
       box-shadow: var(--shadow-drawer); display: flex; flex-direction: column;
       animation: slideIn 0.16s ease-out;
     }
@@ -370,12 +374,10 @@
     .toast {
       position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
       background: #1f2937; color: #fff; padding: 8px 16px; border-radius: 6px;
-      font-size: 12px; z-index: 80; display: none;
+      font-size: 12px; z-index: 90; display: none;
     }
 
     @media (max-width: 1024px) {
-      .prd-shell { grid-template-columns: 1fr; }
-      .prd-toc { display: none; }
       .sidebar { display: none; }
       .health-hero { grid-template-columns: 1fr 1fr; }
       .bottom-strip { grid-template-columns: 1fr; gap: 8px; }
@@ -390,16 +392,16 @@
     <div class="proto-bar">
       <div class="proto-bar-left">
         <span class="proto-title">店铺指标（TikTok 店铺评分接入）</span>
-        <span class="proto-sub">正式需求以 PRD 为准 · 标注与交互原型同包交付</span>
+        <span class="proto-sub">正式需求以 PRD 为准 · 标注与交互原型同包交付（含两套 Excel 导出模板）</span>
       </div>
       <div class="proto-bar-right">
-        <span class="pill-tag">PRD v1.1</span>
+        <span class="pill-tag">PRD v1.2</span>
         <span class="pill-tag">TikTok · 爬虫 T-1</span>
         <div class="state-switcher" id="stateSwitcher" title="切换正常态与爬虫滞后态">
           <button class="state-btn active" onclick="setMode('normal', this)">正常态</button>
           <button class="state-btn" onclick="setMode('crawler_err', this)">抓取滞后</button>
         </div>
-        <button id="annoToggleBtn" class="btn btn-primary btn-sm" style="display:none;" onclick="toggleAnnotations()">查看标注 (6)</button>
+        <button id="annoToggleBtn" class="btn btn-primary btn-sm" style="display:none;" onclick="toggleAnnotations()">查看标注 (8)</button>
       </div>
     </div>
     <div class="proto-tabs">
@@ -417,14 +419,14 @@
       <div class="prd-meta">
         <span>入口：店铺管理 / 店铺指标（复用 Shopee 单店详情页）</span>
         <span>数据源：爬虫抓取商家后台 T-1 快照</span>
-        <span>v1.1 · 2026-12-18</span>
+        <span>v1.2 · 2026-12-26（新增两套导出模板规范与可下载示例）</span>
       </div>
 
       <h2 class="prd-h2">1. 需求说明与范围</h2>
       <ul class="prd-ul">
         <li><strong>目标</strong>：在现有「店铺管理 / 店铺指标」单店详情页中接入 TikTok 店铺评分（SPS），整体布局、画布尺寸和表格交互与 Shopee 保持一致。</li>
         <li><strong>数据源</strong>：TikTok 官方 SPS 接口（<code>/analytics/202606/shop_performances/metrics</code>）实测不支持东南亚站点（返回 <code>38011502</code>），本期全部数据改为<strong>爬虫每日定时抓取商家后台「账号健康 → 店铺评分」T-1 快照</strong>。</li>
-        <li><strong>范围边界</strong>：只做店铺评分概览、主要问题 Top 3、三大维度 6 项指标、受影响订单下钻抽屉与导出；不做 GMV 经营分析、账号健康分（0–1000）、历史日期切换和平台申诉操作。</li>
+        <li><strong>范围边界</strong>：只做店铺评分概览、主要问题 Top 3、三大维度 6 项指标、受影响订单下钻抽屉与两套 Excel 导出模板；不做 GMV 经营分析、账号健康分（0–1000）、历史日期切换和平台申诉操作。</li>
       </ul>
 
       <h2 class="prd-h2">2. 页面交互与路由规则</h2>
@@ -438,36 +440,106 @@
           <tr><td><strong>指标详情分组表</strong></td><td>按三大维度拆为 3 张表，每条指标占一行：<code>指标 ｜ 本期 ｜ 评级 / 对比 ｜ 查看详情</code>。评级文案（优秀/良好/普通）原样取后台，外层不放计算公式。</td><td><button class="proto-jump" onclick="jumpToProto(4)">原型 #4</button></td></tr>
           <tr><td><strong>查看详情抽屉</strong></td><td>点击「查看详情」右侧滑出抽屉：支持同维度 Tab 切换，展示计算规则（<code>当前值 = 分子 ÷ 分母</code>）、受影响订单表和「导出订单」。0 单时展示空态。</td><td><button class="proto-jump" onclick="jumpToProto(5)">原型 #5</button></td></tr>
           <tr><td><strong>抓取滞后提示</strong></td><td>当日爬虫失败时不清空数据，继续展示上次成功快照，并在顶部显示黄色滞后提示条与「重新抓取」按钮。</td><td><button class="proto-jump" onclick="jumpToProto(6)">原型 #6</button></td></tr>
+          <tr><td><strong>页头导出指标</strong></td><td>点击页头「导出指标」直接下载当前店铺 T-1 双 Sheet 汇总表（Sheet 1 评分概览 + Sheet 2 6项指标明细，无多余弹窗）。</td><td><button class="proto-jump" onclick="jumpToProto(7)">原型 #7</button></td></tr>
+          <tr><td><strong>抽屉导出订单</strong></td><td>点击抽屉内「导出订单」直接下载当前指标的受影响订单明细（店铺编码 + 抽屉展示列，18–19 位大 ID 强制文本格式）。</td><td><button class="proto-jump" onclick="jumpToProto(8)">原型 #8</button></td></tr>
         </tbody>
       </table>
 
       <h2 class="prd-h2">3. 爬虫采集字段与约束</h2>
-      <p class="prd-p">每日定时抓一次昨日（T-1）快照，按 <code>(shop_id, snapshot_date)</code> 唯一键幂等覆盖。<strong>硬约束：所有数值和评级原样落库不重算；18–19 位订单号、SKU ID 全程按字符串存储和文本导出。</strong></p>
+      <p class="prd-p">每日定时抓一次昨日（T-1）快照，按 <code>(shop_id, snapshot_date)</code> 唯一键幂等覆盖。<strong>硬约束：所有数值和评级原样落库不重算；18–19 位订单号、SKU ID、售后单号全程按字符串存储和 Excel 文本格式导出。</strong></p>
       <table class="erp-table">
         <thead><tr><th style="width:16%">层级</th><th style="width:22%">对象</th><th style="width:62%">采集字段</th></tr></thead>
         <tbody>
           <tr><td><strong>L1 概览</strong></td><td>每日 1 条/店</td><td>快照日期（T-1）、总分、状态文案、超过同行%、主营类目、3 大维度分及较昨日变化、主要问题 Top 3、抓取时间。</td></tr>
           <tr><td><strong>L2 指标</strong></td><td>6 项指标</td><td>商品满意度（60天差评率、60天商责退货退款率）、物流和履约（30天快速发货率、30天商责取消率）、客户服务（60天商家售后处理时长、30天12小时响应率）的本期值、后台评级、较昨日变化/下级标准、分子分母数值及口径文案。</td></tr>
-          <tr><td><strong>L3 明细单</strong></td><td>受影响订单</td><td>• 差评率：<code>order_id</code>、商品名、<code>sku_id</code>、下单/送达时间、星级、评论；<br/>• 快速发货率（不达标）：<code>order_id</code>、下单时间、实际交接时间、<code>sku_id</code>、发货地、履约方式；<br/>• 商责退货退款 / 取消 / 售后时长：<code>order_id</code>、<code>sku_id</code>、商责原因、申请/取消/处理时间；<br/>• 12小时响应率：<span class="tag-ev tag-tbd">待核对</span> 若后台无单据明细则抽屉仅展示口径说明。</td></tr>
+          <tr><td><strong>L3 明细单</strong></td><td>受影响订单</td><td>• 差评率：<code>order_id</code>、商品名、<code>sku_id</code>、下单/送达时间、星级、评论；<br/>• 快速发货率（不达标）：<code>order_id</code>、下单时间、实际交接时间、<code>sku_id</code>、发货地、履约方式；<br/>• 商责退货退款 / 取消 / 售后时长：<code>order_id</code>、<code>sku_id</code>、商责原因、申请/取消/处理时间（售后时长含售后单号与耗时）；<br/>• 12小时响应率：<span class="tag-ev tag-tbd">待核对</span> 若后台无单据明细则抽屉仅展示口径说明，导出按钮置灰。</td></tr>
         </tbody>
       </table>
 
-      <h2 class="prd-h2">4. 异常、导出与待核对</h2>
+      <h2 class="prd-h2">4. 导出模板规范（两套模板）</h2>
+      <div class="callout">
+        <strong>通用导出约束：</strong> 统一导出 <code>.xlsx</code>（UTF-8）；所有 <code>订单ID</code>、<code>SKU ID</code>、<code>售后单号</code> 单元格强制设为 <strong>Excel 文本格式（<code>@</code>）</strong> 防精度丢失；金额/比率保留后台原值与原单位；无权限账号调用导出接口返回 <code>403</code>。
+      </div>
+
+      <h3 class="prd-h3">
+        <span>4.1 模板一：店铺指标汇总导出（入口：页头「⬇ 导出指标」）</span>
+        <button class="proto-jump" onclick="downloadSummaryXlsx()">⬇ 下载 .xlsx 模板</button>
+      </h3>
+      <p class="prd-p">文件命名：<code>店铺指标_{店铺编码}_{快照日期}.xlsx</code>（例：<code>店铺指标_TIK008_TH_BT_2026-12-17.xlsx</code>），点击直接下载，包含 2 个 Sheet：</p>
+      <div class="table-scroll">
+        <table class="erp-table">
+          <thead><tr><th style="width:18%">Sheet 名称</th><th style="width:14%">粒度</th><th style="width:68%">导出列定义（按先后顺序）</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Sheet 1：店铺评分概览</strong></td>
+              <td>1 行 / 店（14 列）</td>
+              <td><code>店铺编码</code>、<code>平台</code>、<code>站点</code>、<code>获取时间</code>、<code>店铺总分</code>、<code>表现状态</code>、<code>超过同行比例</code>、<code>主营类目</code>、<code>商品满意度(70%)</code>、<code>物流和履约(15%)</code>、<code>客户服务(15%)</code>、<code>主要问题1</code>、<code>主要问题2</code>、<code>主要问题3</code></td>
+            </tr>
+            <tr>
+              <td><strong>Sheet 2：6项指标明细</strong></td>
+              <td>6 行 / 店（7 列）</td>
+              <td><code>店铺编码</code>、<code>所属维度</code>、<code>指标名称</code>、<code>本期值</code>、<code>后台评级</code>、<code>较昨日变化</code>、<code>考核/下级标准</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="prd-h3">
+        <span>4.2 模板二：单指标受影响订单明细导出（入口：详情抽屉「⬇ 导出订单」）</span>
+      </h3>
+      <p class="prd-p">文件命名：<code>{店铺编码}_{指标名称}_受影响订单_{快照日期}.xlsx</code>（例：<code>TIK008_TH_BT_30天快速发货率_受影响订单_2026-12-17.xlsx</code>），点击直接下载单 Sheet「受影响订单明细」。固定<strong>第 1 列「店铺编码」关联店铺 + 抽屉展示列</strong>（1:1 对齐，不加多余字段）：</p>
+      <div class="table-scroll">
+        <table class="erp-table">
+          <thead><tr><th style="width:20%">指标名称</th><th style="width:12%">关联列</th><th style="width:56%">抽屉明细列（与详情抽屉 1:1 对应）</th><th style="width:12%">模板示例</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>60 天差评率</strong></td>
+              <td rowspan="5"><code>店铺编码</code></td>
+              <td><code>订单ID</code> <span class="tag-text-fmt">文本</span>、<code>商品名称</code>、<code>SKU ID</code> <span class="tag-text-fmt">文本</span>、<code>下单时间</code>、<code>送达时间</code>、<code>用户评价星级</code>、<code>用户评论</code></td>
+              <td><button class="proto-jump" onclick="downloadOrderXlsx('nrr')">⬇ 下载</button></td>
+            </tr>
+            <tr>
+              <td><strong>60 天商责退货退款率</strong></td>
+              <td><code>订单ID</code> <span class="tag-text-fmt">文本</span>、<code>SKU ID</code> <span class="tag-text-fmt">文本</span>、<code>售后原因（商责）</code>、<code>申请时间</code></td>
+              <td><button class="proto-jump" onclick="downloadOrderXlsx('rr')">⬇ 下载</button></td>
+            </tr>
+            <tr>
+              <td><strong>30 天快速发货率（不达标）</strong></td>
+              <td><code>订单ID</code> <span class="tag-text-fmt">文本</span>、<code>下单时间</code>、<code>实际交接时间</code>、<code>SKU ID</code> <span class="tag-text-fmt">文本</span>、<code>发货地</code>、<code>履约方式</code></td>
+              <td><button class="proto-jump" onclick="downloadOrderXlsx('fdr')">⬇ 下载</button></td>
+            </tr>
+            <tr>
+              <td><strong>30 天商责取消率</strong></td>
+              <td><code>订单ID</code> <span class="tag-text-fmt">文本</span>、<code>SKU ID</code> <span class="tag-text-fmt">文本</span>、<code>取消原因（商责）</code>、<code>取消时间</code></td>
+              <td><button class="proto-jump" onclick="downloadOrderXlsx('cancel')">⬇ 下载</button></td>
+            </tr>
+            <tr>
+              <td><strong>60 天商家售后处理时长</strong></td>
+              <td><code>售后单号</code> <span class="tag-text-fmt">文本</span>、<code>订单ID</code> <span class="tag-text-fmt">文本</span>、<code>买家申请时间</code>、<code>商家处理完成时间</code>、<code>处理耗时(小时)</code></td>
+              <td><button class="proto-jump" onclick="downloadOrderXlsx('aht')">⬇ 下载</button></td>
+            </tr>
+            <tr>
+              <td><strong>30 天 12 小时响应率</strong></td>
+              <td colspan="3"><span class="tag-ev tag-tbd">待核对</span> 客服会话维度统计；若后台无订单级明细，抽屉内「导出订单」按钮置灰并提示“该指标暂无订单级明细可导出”。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="prd-h2">5. 异常、待核对与验收要点</h2>
       <ul class="prd-ul">
-        <li><strong>异常处理</strong>：抓取失败保留上次成功快照并顶栏标黄；首次接入尚无成功快照的新店展示空态页。</li>
-        <li><strong>导出</strong>：页头「导出指标」导评分概览 + 6 项指标；抽屉「导出订单」导当前指标受影响订单（大 ID 强制文本格式）。</li>
+        <li><strong>异常处理</strong>：抓取失败保留上次成功快照并顶栏标黄；首次接入尚无成功快照的新店展示空态页（页头「导出指标」置灰不可点）；抽屉内 0 单时「导出订单」置灰。</li>
         <li><strong>待核对（研发确认）</strong>：1）每日定时抓取时间（暂建议北京时间 <code>09:30</code>）；2）历史快照保留周期（建议 90 或 180 天）；3）12 小时响应率后台是否提供明细。</li>
       </ul>
-
-      <h2 class="prd-h2">5. 验收要点</h2>
       <table class="erp-table">
         <thead><tr><th style="width:18%">场景</th><th style="width:32%">前置与操作</th><th style="width:50%">预期结果</th></tr></thead>
         <tbody>
           <tr><td><strong>数据一致</strong></td><td><code>TIK008_TH_BT</code> 完成抓取，进入店铺指标页</td><td>总分、3 维度分、6 项指标及评级与商家后台完全一致，Shopee 店原有视图不受影响。</td></tr>
           <tr><td><strong>抽屉下钻</strong></td><td>点击任意指标「查看详情」并切换同维度 Tab</td><td>正确展示 <code>分子 ÷ 分母</code> 公式与对应受影响订单；0 单时展示空态不报错。</td></tr>
-          <tr><td><strong>抓取失败</strong></td><td>当日爬虫失败（存在历史成功快照）</td><td>仍展示上次成功快照，顶部出现黄色滞后条和「重新抓取」按钮。</td></tr>
-          <tr><td><strong>导出格式</strong></td><td>抽屉内导出受影响订单并用 Excel 打开</td><td>18 位订单号与 SKU ID 末位完整，无科学计数法或精度丢失。</td></tr>
-          <tr><td><strong>权限控制</strong></td><td>无「店铺指标」权限账号访问页面或导出接口</td><td>页面拦截提示无权限，接口返回 403。</td></tr>
+          <tr><td><strong>抓取失败</strong></td><td>当日爬虫失败（存在历史成功快照）</td><td>仍展示上次成功快照，顶部出现黄色滞后条和「重新抓取」按钮，导出时「抓取状态」标记滞后。</td></tr>
+          <tr><td><strong>指标汇总导出</strong></td><td>点击页头「导出指标」并用 Excel 打开文件</td><td>生成双 Sheet（店铺评分概览 + 6项指标明细），列头与第 4.1 节完全一致，数值与页面一致。</td></tr>
+          <tr><td><strong>受影响订单导出</strong></td><td>分别在 5 个有明细的指标抽屉内点击「导出订单」</td><td>文件按第 4.2 节生成公共列 + 对应指标专属列；18–19 位订单 ID / SKU ID / 售后单号末位完整无科学计数法。</td></tr>
+          <tr><td><strong>权限控制</strong></td><td>无「店铺指标」权限账号访问页面或导出接口</td><td>页面拦截提示无权限，页面与导出接口均返回 403。</td></tr>
         </tbody>
       </table>
     </article>
@@ -505,7 +577,10 @@
           <div class="breadcrumb">店铺管理 / <span>店铺指标</span></div>
           <div class="page-header">
             <div class="page-title">店铺指标</div>
-            <button class="btn" onclick="showToast('已导出：店铺指标_TIK008_TH_BT_2026-12-17.xlsx')">⬇ 导出指标</button>
+            <div class="page-actions" id="target-anno-7">
+              <span class="anno-pin" onclick="focusAnno(7)">7</span>
+              <button class="btn" onclick="downloadSummaryXlsx()">⬇ 导出指标</button>
+            </div>
           </div>
 
           <!-- #1 Shop Context Bar -->
@@ -694,7 +769,7 @@
         <!-- Right-side Annotation Panel -->
         <aside class="anno-panel" id="annoPanel">
           <div class="anno-panel-title">
-            <span>需求标注清单（6 项）</span>
+            <span>需求标注清单（8 项）</span>
             <button class="link-btn" style="font-size:12px;" onclick="switchMainTab('prd')">返回 PRD ›</button>
           </div>
           <div id="annoList"></div>
@@ -722,12 +797,14 @@
 
   <script>
     const ANNOTATIONS = [
-      { id: 1, title: '1. 店铺上下文栏（R3）', desc: '静态展示当前店铺编码、TikTok · TH 标签与最近成功抓取时间，不提供切换店铺下拉，与 Shopee 店铺指标保持一致。' },
-      { id: 2, title: '2. 店铺评分概览卡（R4）', desc: '沿用 Shopee 4 列横向比例：左列展示总分（4/5）、状态与同行百分位，右 3 列展示商品满意度、物流和履约、客户服务得分。' },
-      { id: 3, title: '3. 底部主要问题条（R4）', desc: '沿用 Shopee 底部 3 栏横向条，展示后台主要问题 Top 3 及「查看」快捷入口；无问题时隐藏。' },
-      { id: 4, title: '4. 分组指标详情表（R5）', desc: '按三大维度分组，单行紧凑展示「指标 | 本期 | 评级/对比 | 查看详情」；评级文案 100% 沿用后台原值（优秀/良好/普通）。' },
-      { id: 5, title: '5. 查看详情抽屉（R6、R8）', desc: '外层不展示计算公式；点击「查看详情」右侧抽屉展示「结果 = 分子 ÷ 分母」、受影响订单明细及文本格式导出。' },
-      { id: 6, title: '6. 爬虫抓取失败降级（R9）', desc: '当日抓取失败时保留上次成功快照，顶部展示黄色滞后提示条与「重新抓取」按钮，严禁清空历史数据。' }
+      { id: 1, title: '1. 店铺上下文栏', desc: '静态展示当前店铺编码、TikTok · TH 标签与最近成功抓取时间，不提供切换店铺下拉，与 Shopee 店铺指标保持一致。' },
+      { id: 2, title: '2. 店铺评分概览卡', desc: '沿用 Shopee 4 列横向比例：左列展示总分（4/5）、状态与同行百分位，右 3 列展示商品满意度、物流和履约、客户服务得分。' },
+      { id: 3, title: '3. 底部主要问题条', desc: '沿用 Shopee 底部 3 栏横向条，展示后台主要问题 Top 3 及「查看」快捷入口；无问题时隐藏。' },
+      { id: 4, title: '4. 分组指标详情表', desc: '按三大维度分组，单行紧凑展示「指标 | 本期 | 评级/对比 | 查看详情」；评级文案 100% 沿用后台原值（优秀/良好/普通）。' },
+      { id: 5, title: '5. 查看详情抽屉', desc: '外层不展示计算公式；点击「查看详情」右侧抽屉展示「结果 = 分子 ÷ 分母」、受影响订单明细及导出入口。' },
+      { id: 6, title: '6. 爬虫抓取失败降级', desc: '当日抓取失败时保留上次成功快照，顶部展示黄色滞后提示条与「重新抓取」按钮，严禁清空历史数据。' },
+      { id: 7, title: '7. 导出指标汇总模板（新增）', desc: '点击「导出指标」直接下载双 Sheet Excel（Sheet 1 店铺评分概览 14 列 + Sheet 2 6项指标明细 7 列，均带店铺编码），命名：店铺指标_{店铺编码}_{快照日期}.xlsx。' },
+      { id: 8, title: '8. 抽屉导出订单模板（新增）', desc: '抽屉内点击「导出订单」直接下载当前指标明细：第 1 列「店铺编码」关联店铺 + 抽屉页面实际展示列；18–19 位订单 ID / SKU ID / 售后单号强制文本格式。12 小时响应率无明细时置灰。' }
     ];
 
     const DRAWER_GROUPS = {
@@ -756,6 +833,8 @@
 
     const METRIC_DETAILS = {
       nrr: {
+        name: '60天差评率',
+        canExport: true,
         formula: { res: '0.22%', num: '22', numLbl: '近 60 天内 1~2 星评价已送达单', den: '10,001', denLbl: '近 60 天内送达订单数', std: '当前主要类目考核标准：0.20%（不低于 4 分）' },
         headers: ['订单 ID', '商品名称 / SKU ID', '下单 / 送达时间', '用户评价星级', '用户评论'],
         rows: [
@@ -764,17 +843,36 @@
           ['586743593519973766', '2PCS ยางรัดของ...<br><span style="color:#8c95a3">1730258711207316344</span>', '2026/10/23 15:08<br><span style="color:#8c95a3">送达 2026/10/26 18:45</span>', '★☆☆☆☆', 'ใส่แล้วขาดเหมือนเสื่อมสภาพจากสต็อก'],
           ['586788006813730288', 'moketa ตู้เชื่อม...<br><span style="color:#8c95a3">1733451232810469240</span>', '2026/10/25 22:31<br><span style="color:#8c95a3">送达 2026/10/29 14:51</span>', '★★☆☆☆', '--'],
           ['586805888257393711', 'MOKETA เครื่อง...<br><span style="color:#8c95a3">1731340159563631480</span>', '2026/10/26 23:00<br><span style="color:#8c95a3">送达 2026/10/31 13:48</span>', '★☆☆☆☆', '--']
+        ],
+        exportHeaders: ['店铺编码', '订单ID(文本)', '商品名称', 'SKU ID(文本)', '下单时间', '送达时间', '用户评价星级', '用户评论'],
+        textCols: [1, 3],
+        exportRows: [
+          ['TIK008_TH_BT', '586666605381846292', 'moketa ตู้เชื่อมไฟฟ้า MMA-400', '1733451232810469240', '2026-10-19 10:32:00', '2026-10-21 18:35:00', '1星', 'ได้รับสินค้าเรียบร้อย แต่ลองใช้ไม่ได้ครับ...'],
+          ['TIK008_TH_BT', '586667218209899856', 'พัดลมเทอร์โบเจ็ท 130000RPM', '1732301843195725688', '2026-10-19 11:14:00', '2026-10-20 15:02:00', '2星', 'ไม่ตรงปก'],
+          ['TIK008_TH_BT', '586743593519973766', '2PCS ยางรัดของอเนกประสงค์', '1730258711207316344', '2026-10-23 15:08:00', '2026-10-26 18:45:00', '1星', 'ใส่แล้วขาดเหมือนเสื่อมสภาพจากสต็อก'],
+          ['TIK008_TH_BT', '586788006813730288', 'moketa ตู้เชื่อมไฟฟ้า MMA-400', '1733451232810469240', '2026-10-25 22:31:00', '2026-10-29 14:51:00', '2星', '--'],
+          ['TIK008_TH_BT', '586805888257393711', 'MOKETA เครื่องเจียรไร้สาย', '1731340159563631480', '2026-10-26 23:00:00', '2026-10-31 13:48:00', '1星', '--']
         ]
       },
       rr: {
+        name: '60天商责退货退款率',
+        canExport: true,
         formula: { res: '0.56%', num: '56', numLbl: '近 60 天因商家责任退货退款已送达单', den: '9,980', denLbl: '近 60 天内送达订单数', std: '下个层级的考核标准：0.40%' },
         headers: ['订单 ID', 'SKU ID', '售后原因（商责）', '申请时间'],
         rows: [
           ['586910220478219807', '1732301843195725688', '商品质量问题 / 无法使用', '2026/11/06 10:12'],
           ['587160407326950879', '1733451232810469240', '发错货 / 与描述不符', '2026/11/16 14:28']
+        ],
+        exportHeaders: ['店铺编码', '订单ID(文本)', 'SKU ID(文本)', '售后原因（商责）', '申请时间'],
+        textCols: [1, 2],
+        exportRows: [
+          ['TIK008_TH_BT', '586910220478219807', '1732301843195725688', '商品质量问题 / 无法使用', '2026-11-06 10:12:00'],
+          ['TIK008_TH_BT', '587160407326950879', '1733451232810469240', '发错货 / 与描述不符', '2026-11-16 14:28:00']
         ]
       },
       fdr: {
+        name: '30天快速发货率',
+        canExport: true,
         formula: { res: '98.37%', num: '4,597', numLbl: '近 30 天截止前交接物流单数', den: '4,673', denLbl: '近 30 天下单订单数', std: '考核标准：95.00%（不低于 4 分）· 不达标共 76 单' },
         headers: ['Order ID / Placement time', 'Actual handover time', 'SKU ID', 'Shipping location / Pickup type'],
         rows: [
@@ -783,27 +881,237 @@
           ['587210326853387322<br><span style="color:#8c95a3">2026/11/16 09:52:42</span>', '2026/11/19 14:58:28', '1736874232160749432', 'Domestic warehouse · drop off'],
           ['587227916896011608<br><span style="color:#8c95a3">2026/11/17 09:28:27</span>', '2026/11/18 09:18:59', '1731533213061711736', 'Domestic warehouse · drop off'],
           ['587246299602847030<br><span style="color:#8c95a3">2026/11/18 10:05:13</span>', '2026/11/19 09:31:13', '1733451232810469240', 'Domestic warehouse · drop off']
+        ],
+        exportHeaders: ['店铺编码', '订单ID(文本)', '下单时间', '实际交接时间', 'SKU ID(文本)', '发货地', '履约方式'],
+        textCols: [1, 4],
+        exportRows: [
+          ['TIK008_TH_BT', '587079225886410561', '2026-11-09 20:06:11', '2026-11-13 11:25:52', '1731818337085261688', 'Domestic warehouse', 'drop off'],
+          ['TIK008_TH_BT', '587160511853200480', '2026-11-13 15:33:51', '2026-11-15 09:15:09', '1736874232160749432', 'Domestic warehouse', 'drop off'],
+          ['TIK008_TH_BT', '587210326853387322', '2026-11-16 09:52:42', '2026-11-19 14:58:28', '1736874232160749432', 'Domestic warehouse', 'drop off'],
+          ['TIK008_TH_BT', '587227916896011608', '2026-11-17 09:28:27', '2026-11-18 09:18:59', '1731533213061711736', 'Domestic warehouse', 'drop off'],
+          ['TIK008_TH_BT', '587246299602847030', '2026-11-18 10:05:13', '2026-11-19 09:31:13', '1733451232810469240', 'Domestic warehouse', 'drop off']
         ]
       },
       cancel: {
+        name: '30天商责取消率',
+        canExport: true,
         formula: { res: '0.33%', num: '15', numLbl: '近 30 天商责取消订单数', den: '4,673', denLbl: '近 30 天下单订单数', std: '评级：良好' },
         headers: ['订单 ID', 'SKU ID', '取消原因', '取消时间'],
-        rows: [['587246566406063566', '1735892604681619320', '缺货取消（商责）', '2026/11/19 11:02']]
+        rows: [['587246566406063566', '1735892604681619320', '缺货取消（商责）', '2026/11/19 11:02']],
+        exportHeaders: ['店铺编码', '订单ID(文本)', 'SKU ID(文本)', '取消原因（商责）', '取消时间'],
+        textCols: [1, 2],
+        exportRows: [
+          ['TIK008_TH_BT', '587246566406063566', '1735892604681619320', '缺货取消（商责）', '2026-11-19 11:02:00']
+        ]
       },
       aht: {
+        name: '60天商家售后处理时长',
+        canExport: true,
         formula: { res: '48.0小时', num: '48.0h', numLbl: '近 60 天商家平均售后处理时长', den: '15.0h', denLbl: '下个层级的考核标准', std: '评级：普通' },
         headers: ['售后单号 / 订单 ID', '买家申请时间', '商家处理完成时间', '处理耗时'],
-        rows: [['R2026111200891 / 586868650509042759', '2026/11/12 09:10', '2026/11/14 13:40', '52.5 小时']]
+        rows: [['R2026111200891 / 586868650509042759', '2026/11/12 09:10', '2026/11/14 13:40', '52.5 小时']],
+        exportHeaders: ['店铺编码', '售后单号(文本)', '订单ID(文本)', '买家申请时间', '商家处理完成时间', '处理耗时(小时)'],
+        textCols: [1, 2],
+        exportRows: [
+          ['TIK008_TH_BT', 'R2026111200891', '586868650509042759', '2026-11-12 09:10:00', '2026-11-14 13:40:00', '52.5']
+        ]
       },
       im: {
+        name: '30天12小时响应率',
+        canExport: false,
         formula: { res: '97.37%', num: '97.37%', numLbl: '30 天 12 小时响应率', den: '85.00%', denLbl: '考核达标线', std: '评级：优秀' },
         headers: ['说明'],
-        rows: [['该指标为客服会话维度统计；若后台未提供订单级明细，则展示说明空态。']]
+        rows: [['该指标为客服会话维度统计；若后台未提供订单级明细，则展示说明空态且「导出订单」置灰。']],
+        exportHeaders: [],
+        textCols: [],
+        exportRows: []
       }
     };
 
+    function getSummaryTemplateSheets(isLag) {
+      const syncTime = isLag ? '2026-12-16 09:30:00（抓取滞后）' : '2026-12-17 09:30:00';
+      return [
+        {
+          name: '店铺评分概览',
+          headers: ['店铺编码', '平台', '站点', '获取时间', '店铺总分', '表现状态', '超过同行比例', '主营类目', '商品满意度(70%)', '物流和履约(15%)', '客户服务(15%)', '主要问题1', '主要问题2', '主要问题3'],
+          textCols: [],
+          rows: [
+            ['TIK008_TH_BT', 'TikTok', 'TH', syncTime, '4 / 5', '表现稳定', '78%', 'Tools & Hardware', '3.9 / 5.0', '4.5 / 5.0', '4.4 / 5.0', '60 天差评率即将降至 4 分以下', '60 天商责退货退款率待提升', '60 天售后处理时长仅高于 71.3%']
+          ]
+        },
+        {
+          name: '6项指标明细',
+          headers: ['店铺编码', '所属维度', '指标名称', '本期值', '后台评级', '较昨日变化', '考核/下级标准'],
+          textCols: [],
+          rows: [
+            ['TIK008_TH_BT', '商品满意度(70%)', '60 天差评率', '0.22%', '良好', '↑0%', '0.20%（不低于4分）'],
+            ['TIK008_TH_BT', '商品满意度(70%)', '60 天商责退货退款率', '0.56%', '普通', '--', '0.40%（下个层级）'],
+            ['TIK008_TH_BT', '物流和履约(15%)', '30 天快速发货率', '98.37%', '优秀', '↑0.12%', '95.00%（不低于4分）'],
+            ['TIK008_TH_BT', '物流和履约(15%)', '30 天商责取消率', '0.33%', '良好', '↓0.06%', '--'],
+            ['TIK008_TH_BT', '客户服务(15%)', '60 天商家售后处理时长', '48.0小时', '普通', '--', '15.0小时（下个层级）'],
+            ['TIK008_TH_BT', '客户服务(15%)', '30 天 12 小时响应率', '97.37%', '优秀', '↑0%', '85.00%（考核达标线）']
+          ]
+        }
+      ];
+    }
+
+    // ===== Pure-JS Minimal OOXML (.xlsx) Builder (Zero CDN deps, True Text Cells) =====
+    const CRC_TABLE = (() => {
+      const t = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        t[i] = c >>> 0;
+      }
+      return t;
+    })();
+    function crc32(bytes) {
+      let c = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+      return (c ^ 0xffffffff) >>> 0;
+    }
+    function strBytes(s) { return new TextEncoder().encode(s); }
+    function xmlEsc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function colLetter(idx) {
+      let n = idx + 1, out = '';
+      while (n > 0) { const r = (n - 1) % 26; out = String.fromCharCode(65 + r) + out; n = Math.floor((n - 1) / 26); }
+      return out;
+    }
+    function buildSheetXml(headers, rows) {
+      const allRows = [headers, ...rows];
+      const rowsXml = allRows.map((row, rIdx) => {
+        const rNum = rIdx + 1;
+        const styleId = rIdx === 0 ? '1' : '2';
+        const cells = row.map((val, cIdx) =>
+          `<c r="${colLetter(cIdx)}${rNum}" t="inlineStr" s="${styleId}"><is><t>${xmlEsc(val)}</t></is></c>`
+        ).join('');
+        return `<row r="${rNum}">${cells}</row>`;
+      }).join('');
+      const colsXml = headers.map((h, i) => {
+        const maxLen = Math.max(String(h).length * 2, ...rows.map(r => String(r[i] ?? '').length));
+        const width = Math.min(42, Math.max(14, maxLen + 4));
+        return `<col min="${i + 1}" max="${i + 1}" width="${width}" customWidth="1"/>`;
+      }).join('');
+      return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`
+        + `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">`
+        + `<cols>${colsXml}</cols><sheetData>${rowsXml}</sheetData></worksheet>`;
+    }
+    function buildZip(entries) {
+      const locals = [];
+      const centrals = [];
+      let offset = 0;
+      for (const e of entries) {
+        const nameB = strBytes(e.name);
+        const dataB = strBytes(e.content);
+        const crc = crc32(dataB);
+        const lh = new Uint8Array(30 + nameB.length);
+        const lv = new DataView(lh.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true); // UTF-8 filename flag
+        lv.setUint16(8, 0, true);      // STORE
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, dataB.length, true);
+        lv.setUint32(22, dataB.length, true);
+        lv.setUint16(26, nameB.length, true);
+        lh.set(nameB, 30);
+        locals.push(lh, dataB);
+
+        const ch = new Uint8Array(46 + nameB.length);
+        const cv = new DataView(ch.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, dataB.length, true);
+        cv.setUint32(24, dataB.length, true);
+        cv.setUint16(28, nameB.length, true);
+        cv.setUint32(42, offset, true);
+        ch.set(nameB, 46);
+        centrals.push(ch);
+        offset += lh.length + dataB.length;
+      }
+      const cSize = centrals.reduce((s, a) => s + a.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(8, entries.length, true);
+      ev.setUint16(10, entries.length, true);
+      ev.setUint32(12, cSize, true);
+      ev.setUint32(16, offset, true);
+      const total = offset + cSize + 22;
+      const out = new Uint8Array(total);
+      let pos = 0;
+      for (const p of [...locals, ...centrals, eocd]) { out.set(p, pos); pos += p.length; }
+      return out;
+    }
+    function buildXlsxBytes(sheets) {
+      const sheetOverrides = sheets.map((_, i) =>
+        `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`
+      ).join('');
+      const wbSheets = sheets.map((s, i) =>
+        `<sheet name="${xmlEsc(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`
+      ).join('');
+      const wbRels = sheets.map((_, i) =>
+        `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`
+      ).join('');
+      const entries = [
+        {
+          name: '[Content_Types].xml',
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`
+            + `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">`
+            + `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>`
+            + `<Default Extension="xml" ContentType="application/xml"/>`
+            + `<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>`
+            + `<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>`
+            + `${sheetOverrides}</Types>`
+        },
+        {
+          name: '_rels/.rels',
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`
+            + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">`
+            + `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`
+        },
+        {
+          name: 'xl/workbook.xml',
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`
+            + `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">`
+            + `<sheets>${wbSheets}</sheets></workbook>`
+        },
+        {
+          name: 'xl/_rels/workbook.xml.rels',
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`
+            + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${wbRels}`
+            + `<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`
+        },
+        {
+          name: 'xl/styles.xml',
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`
+            + `<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">`
+            + `<fonts count="2"><font><sz val="11"/><name val="Microsoft YaHei"/></font><font><b/><sz val="11"/><color rgb="FF1E3A8A"/><name val="Microsoft YaHei"/></font></fonts>`
+            + `<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8F0FE"/></patternFill></fill></fills>`
+            + `<borders count="2"><border><left/><right/><top/><bottom/></border><border><left style="thin"><color rgb="FFDCE5F0"/></left><right style="thin"><color rgb="FFDCE5F0"/></right><top style="thin"><color rgb="FFDCE5F0"/></top><bottom style="thin"><color rgb="FFDCE5F0"/></bottom></border></borders>`
+            + `<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>`
+            + `<cellXfs count="3">`
+            + `<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>`
+            + `<xf numFmtId="49" fontId="1" fillId="2" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/>`
+            + `<xf numFmtId="49" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>`
+            + `</cellXfs></styleSheet>`
+        }
+      ];
+      sheets.forEach((s, i) => {
+        entries.push({ name: `xl/worksheets/sheet${i + 1}.xml`, content: buildSheetXml(s.headers, s.rows) });
+      });
+      return buildZip(entries);
+    }
+
     let currentGroup = 'product';
     let currentKey = 'nrr';
+    let currentMode = 'normal';
     let annoOpen = false;
 
     function renderAnnoList() {
@@ -833,7 +1141,7 @@
     function toggleAnnotations() {
       annoOpen = !annoOpen;
       document.body.classList.toggle('show-anno', annoOpen);
-      document.getElementById('annoToggleBtn').textContent = annoOpen ? '隐藏标注 (6)' : '查看标注 (6)';
+      document.getElementById('annoToggleBtn').textContent = annoOpen ? '隐藏标注 (8)' : '查看标注 (8)';
       if (!annoOpen) clearHighlight();
     }
 
@@ -848,6 +1156,13 @@
       if (id === 6) {
         setMode('crawler_err', document.querySelectorAll('.state-btn')[1]);
       }
+      if (id === 8) {
+        openDrawer('product', 'nrr');
+        setTimeout(() => {
+          const btn = document.getElementById('drawerExportBtn');
+          if (btn) btn.classList.add('anno-highlight');
+        }, 60);
+      }
       const card = document.getElementById(`anno-card-${id}`);
       if (card) {
         card.classList.add('active');
@@ -861,6 +1176,7 @@
     }
 
     function setMode(mode, btn) {
+      currentMode = mode;
       document.querySelectorAll('.state-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       const alertSlot = document.getElementById('alertSlot');
@@ -896,6 +1212,10 @@
 
       const f = detail.formula;
       const isSimple = currentKey === 'aht' || currentKey === 'im';
+      const exportBtnHtml = detail.canExport
+        ? `<button class="btn btn-sm btn-primary" id="drawerExportBtn" onclick="downloadOrderXlsx('${currentKey}')">⬇ 导出订单</button>`
+        : `<button class="btn btn-sm" id="drawerExportBtn" disabled title="该指标为客服会话维度，暂无订单级明细">⬇ 导出订单（暂无明细）</button>`;
+
       document.getElementById('drawerBody').innerHTML = `
         <div class="formula-box">
           <div class="formula-item">
@@ -920,9 +1240,9 @@
             </div>
           `}
         </div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:10px; flex-wrap:wrap;">
           <span style="font-size:12px; color:var(--text-secondary)">${f.std}</span>
-          <button class="btn btn-sm" onclick="showToast('已导出：TIK008_TH_BT_受影响订单_2026-12-17.xlsx（大 ID 文本格式）')">⬇ 导出订单</button>
+          ${exportBtnHtml}
         </div>
         <table class="erp-table">
           <thead><tr>${detail.headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
@@ -933,13 +1253,39 @@
 
     function closeDrawer() { document.getElementById('drawerMask').classList.remove('open'); }
 
+    // ===== Direct .xlsx Download (No Intermediate Modal) =====
+    function saveXlsxFile(filename, sheets) {
+      const bytes = buildXlsxBytes(sheets);
+      const blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      showToast(`已导出：${filename}`);
+    }
+
+    function downloadSummaryXlsx() {
+      const snapDate = currentMode === 'crawler_err' ? '2026-12-16' : '2026-12-17';
+      const filename = `店铺指标_TIK008_TH_BT_${snapDate}.xlsx`;
+      saveXlsxFile(filename, getSummaryTemplateSheets(currentMode === 'crawler_err'));
+    }
+
+    function downloadOrderXlsx(metricKey) {
+      const detail = METRIC_DETAILS[metricKey];
+      if (!detail || !detail.canExport) return;
+      const snapDate = currentMode === 'crawler_err' ? '2026-12-16' : '2026-12-17';
+      const filename = `TIK008_TH_BT_${detail.name}_受影响订单_${snapDate}.xlsx`;
+      saveXlsxFile(filename, [{ name: '受影响订单明细', headers: detail.exportHeaders, rows: detail.exportRows }]);
+    }
+
     let toastTimer = null;
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.style.display = 'block';
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2200);
+      toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2400);
     }
 
     renderAnnoList();
