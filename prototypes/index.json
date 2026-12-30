@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28",
+  "generatedAt": "2026-12-30",
   "count": 34,
   "prototypes": [
     {
@@ -14,11 +14,11 @@
     },
     {
       "prototypeId": "aliexpress-unified-publish-20261223",
-      "title": "速卖通统一刊登系统重构（一期）前后端 PRD 与交互原型（v1.1）",
+      "title": "速卖通统一刊登系统重构（一期）前后端 PRD 与交互原型（v1.2）",
       "businessSystem": "ERP",
       "owner": "Favours-ff",
       "createdAt": "2026-12-23",
-      "updatedAt": "2026-12-28",
+      "updatedAt": "2026-12-30",
       "path": "prototypes/erp/aliexpress-unified-publish-20261223",
       "url": "https://favours-ff.github.io/prototype-hosting/prototypes/erp/aliexpress-unified-publish-20261223/"
     },

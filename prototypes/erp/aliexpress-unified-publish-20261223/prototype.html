@@ -816,8 +816,8 @@
                       <option value="德国 (de_DE)">德国 (de_DE)</option>
                       <option value="韩国 (ko_KR)">韩国 (ko_KR)</option>
                     </select>
-                    <button type="button" class="btn btn-sm" onclick="openMultiLangModal()">其他语言 (<span id="edLangCnt">3</span>)</button>
-                    <button type="button" class="btn btn-sm" onclick="showToast('已一键翻译英文标题与自定义属性','ok')">翻译</button>
+                    <button type="button" class="btn btn-sm" id="edMultiLangBtn" onclick="openMultiLangModal()">其他语言 (<span id="edLangCnt">3</span>)</button>
+                    <button type="button" class="btn btn-sm" onclick="runAutoTranslate()">一键翻译</button>
                   </div>
                 </div>
 
@@ -2250,7 +2250,7 @@ function renderEditorAll() {
   document.getElementById("edSpu").value = edState.spu;
   document.getElementById("edTitle").value = edState.title;
   document.getElementById("edTitleCnt").textContent = edState.title.length;
-  document.getElementById("edLangCnt").textContent = Object.keys(edState.multiLang).length;
+  updateMultiLangBadge();
   document.getElementById("edCatPath").value = edState.catPath;
   document.getElementById("edHscodeText").value = edState.hscode;
   document.getElementById("edPcDesc").value = edState.pcDesc;
@@ -2600,12 +2600,144 @@ function renderEdTags() {
   document.getElementById("edTagsWrap").innerHTML = edState.tags.map((t, i) => `<span class="tag tag-blue">${esc(t)} <button type="button" style="border:none;background:none;color:inherit;" onclick="edState.tags.splice(${i},1);renderEdTags()">×</button></span>`).join("")
     + `<input type="text" id="edNewTagInp" placeholder="回车加标签" style="width:130px;height:24px;font-size:12px;" onkeydown="if(event.key==='Enter'){event.preventDefault();if(this.value.trim()){edState.tags.push(this.value.trim());renderEdTags();}}" />`;
 }
-function openMultiLangModal() {
-  openModal("多语言标题设置", `<div class="form-grid">
-    <div class="f-item full"><label class="f-label">俄语 (ru_RU)</label><input type="text" id="mlRu" value="${esc(edState.multiLang.ru_RU||"")}" /></div>
-    <div class="f-item full"><label class="f-label">西语 (es_ES)</label><input type="text" id="mlEs" value="${esc(edState.multiLang.es_ES||"")}" /></div>
-    <div class="f-item full"><label class="f-label">法语 (fr_FR)</label><input type="text" id="mlFr" value="${esc(edState.multiLang.fr_FR||"")}" /></div>
-  </div>`, `<button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="edState.multiLang={ru_RU:document.getElementById('mlRu').value,es_ES:document.getElementById('mlEs').value,fr_FR:document.getElementById('mlFr').value};closeModal();renderEditorAll();showToast('多语言标题已保存','ok')">保存</button>`, 560);
+const COMMON_LOCALES = [
+  { code: "pt_BR", label: "葡萄牙语" }, { code: "ru_RU", label: "俄语" },
+  { code: "fr_FR", label: "法语" }, { code: "es_ES", label: "西班牙语" },
+  { code: "id_ID", label: "印尼语" }, { code: "it_IT", label: "意大利语" },
+  { code: "ar_MA", label: "阿拉伯语" }, { code: "de_DE", label: "德语" },
+  { code: "nl_NL", label: "荷兰语" }, { code: "ja_JP", label: "日语" },
+  { code: "ko_KR", label: "韩语" }, { code: "vi_VN", label: "越南语" },
+  { code: "th_TH", label: "泰语" }, { code: "he_IL", label: "希伯来语" }
+];
+let mlFilterMode = "all";
+function getMultiLangEntries() {
+  const known = new Map(COMMON_LOCALES.map(x => [x.code, x.label]));
+  const extraCodes = Object.keys(edState.multiLang || {}).filter(k => !known.has(k));
+  const list = [
+    ...extraCodes.map(code => ({ code, label: code, isExtra: true, val: (edState.multiLang[code] || "") })),
+    ...COMMON_LOCALES.map(x => ({ code: x.code, label: x.label, isExtra: false, val: (edState.multiLang[x.code] || "") }))
+  ];
+  return list;
+}
+function updateMultiLangBadge() {
+  const entries = getMultiLangEntries();
+  const filled = entries.filter(e => e.val.trim().length > 0);
+  const over = filled.filter(e => e.val.length > 128);
+  const btn = document.getElementById("edMultiLangBtn");
+  if (!btn) return;
+  if (over.length) {
+    btn.style.borderColor = "#ff4d4f";
+    btn.style.color = "#cf1322";
+    btn.style.background = "#fff2f0";
+    btn.innerHTML = `其他语言 (已填 <span id="edLangCnt">${filled.length}</span> · <strong>${over.length} 超长</strong>)`;
+  } else {
+    btn.style.borderColor = "";
+    btn.style.color = "";
+    btn.style.background = "";
+    btn.innerHTML = `其他语言 (已填 <span id="edLangCnt">${filled.length}</span>)`;
+  }
+}
+function runAutoTranslate() {
+  const base = (document.getElementById("edTitle")?.value || edState.title || "Mini Electric Grinder").trim();
+  edState.multiLang.ru_RU = "Мини-шлифовальная машина электрическая 7 скоростей AC 100-240V";
+  edState.multiLang.es_ES = "Mini amoladora eléctrica multifuncional de 7 velocidades AC 100-240V";
+  edState.multiLang.fr_FR = "Mini-meuleuse électrique multifonctionnelle 7 vitesses AC 100-240V";
+  edState.multiLang.pl_PL = "Wielofunkcyjna mini szlifierka elektryczna 7-biegowa do ostrzenia noży i polerowania AC 100-240V profesjonalny zestaw domowy warsztatowy";
+  updateMultiLangBadge();
+  const over = getMultiLangEntries().filter(e => e.val.length > 128);
+  if (over.length) {
+    showToast(`翻译完成，检测到 ${over.length} 个语种超 128 字符（${over.map(x=>x.code+':'+x.val.length).join('、')}），请精简`, "warn");
+    openMultiLangModal(over[0].code);
+  } else {
+    showToast(`已基于英文标题「${base.slice(0,20)}...」完成翻译`, "ok");
+  }
+}
+function renderMultiLangRows(focusCode) {
+  const wrap = document.getElementById("mlRowsWrap");
+  if (!wrap) return;
+  const entries = getMultiLangEntries();
+  const filledCnt = entries.filter(e => e.val.trim().length > 0).length;
+  const overCnt = entries.filter(e => e.val.length > 128).length;
+  const sumEl = document.getElementById("mlSummaryBar");
+  if (sumEl) {
+    sumEl.innerHTML = `已填 <strong>${filledCnt}</strong> 个非空语种${overCnt ? ` · <span style="color:#cf1322;font-weight:600;">${overCnt} 个超 128 字符（发布将被拦截）</span>` : ` · <span style="color:#389e0d;">全部合法</span>`} · 留空语种提交时自动过滤不传`;
+  }
+  const visible = entries.filter(e => {
+    if (mlFilterMode === "filled") return e.val.trim().length > 0;
+    if (mlFilterMode === "over") return e.val.length > 128;
+    return true;
+  });
+  wrap.innerHTML = visible.length ? visible.map(e => {
+    const len = e.val.length;
+    const isOver = len > 128;
+    return `<div class="f-item full" data-ml-row="${e.code}" style="padding:8px 10px;border:1px solid ${isOver?'#ff4d4f':e.isExtra?'#91caff':'var(--border-light)'};border-radius:6px;background:${isOver?'#fff2f0':e.isExtra?'#f0f7ff':'#fff'};">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;">
+        <label class="f-label" style="margin:0;">
+          <span>${esc(e.label)}</span>
+          <code style="font-size:11px;color:var(--text-muted);">${esc(e.code)}</code>
+          ${e.isExtra ? `<span class="tag tag-blue" style="height:18px;font-size:10.5px;">平台新增语种（动态兜底渲染）</span>` : `<span class="f-help">选填 · 留空不传</span>`}
+          ${isOver ? `<span class="tag tag-red" style="height:18px;font-size:10.5px;">超出 ${len - 128} 字符</span>` : ""}
+        </label>
+        <div class="f-row" style="gap:8px;">
+          <span class="num" style="font-size:11.5px;color:${isOver?'#cf1322':'var(--text-muted)'};font-weight:${isOver?600:400};" id="mlCnt_${e.code}">${len} / 128</span>
+          ${len > 0 ? `<button type="button" class="btn-link danger" style="font-size:11.5px;" onclick="delete edState.multiLang['${e.code}'];renderMultiLangRows();updateMultiLangBadge()">清空</button>` : ""}
+        </div>
+      </div>
+      <input type="text" id="mlInp_${e.code}" value="${esc(e.val)}" placeholder="选填：留空则提交时不传该语种，由平台自动兜底" oninput="onMlInput('${e.code}', this.value)" style="${isOver?'border-color:#ff4d4f;':''}" />
+    </div>`;
+  }).join("") : `<div style="padding:24px;text-align:center;color:var(--text-muted);">当前筛选下无匹配语种</div>`;
+  if (focusCode) {
+    const inp = document.getElementById("mlInp_" + focusCode);
+    if (inp) { inp.scrollIntoView({ behavior: "smooth", block: "center" }); inp.focus(); }
+  }
+}
+function onMlInput(code, val) {
+  if (val === "") delete edState.multiLang[code];
+  else edState.multiLang[code] = val;
+  const cntEl = document.getElementById("mlCnt_" + code);
+  if (cntEl) {
+    cntEl.textContent = `${val.length} / 128`;
+    cntEl.style.color = val.length > 128 ? "#cf1322" : "var(--text-muted)";
+  }
+  updateMultiLangBadge();
+  const entries = getMultiLangEntries();
+  const filledCnt = entries.filter(e => e.val.trim().length > 0).length;
+  const overCnt = entries.filter(e => e.val.length > 128).length;
+  const sumEl = document.getElementById("mlSummaryBar");
+  if (sumEl) {
+    sumEl.innerHTML = `已填 <strong>${filledCnt}</strong> 个非空语种${overCnt ? ` · <span style="color:#cf1322;font-weight:600;">${overCnt} 个超 128 字符（发布将被拦截）</span>` : ` · <span style="color:#389e0d;">全部合法</span>`} · 留空语种提交时自动过滤不传`;
+  }
+}
+function simulateNewPlatformLocale() {
+  edState.multiLang.pl_PL = "Wielofunkcyjna mini szlifierka elektryczna 7-biegowa do ostrzenia noży i polerowania AC 100-240V profesjonalny zestaw domowy warsztatowy";
+  mlFilterMode = "all";
+  renderMultiLangRows("pl_PL");
+  updateMultiLangBadge();
+  showToast("已模拟平台回包带入本地字典未收录的新语种 pl_PL（136/128 超长），已动态兜底渲染", "warn");
+}
+function openMultiLangModal(focusCode) {
+  mlFilterMode = "all";
+  const body = `
+    <div class="alert" style="margin-top:0;margin-bottom:10px;background:#f0f7ff;border-color:#bae0ff;color:#0958d9;font-size:12px;">
+      <strong>动态多语言规则（R14）：</strong>仅主发布语言（英语）必填，其他语种均为<strong>选填且留空不传</strong>；平台新增语种（即使本地字典未维护）也会按并集动态兜底渲染，彻底杜绝“隐藏语种超 128 字符报错却界面全空”。
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+      <div class="f-row" style="gap:6px;">
+        <button type="button" class="btn btn-sm" onclick="mlFilterMode='all';renderMultiLangRows()">全部语种</button>
+        <button type="button" class="btn btn-sm" onclick="mlFilterMode='filled';renderMultiLangRows()">仅看已填</button>
+        <button type="button" class="btn btn-sm" onclick="mlFilterMode='over';renderMultiLangRows()">仅看超长 (&gt;128)</button>
+      </div>
+      <button type="button" class="btn btn-sm" onclick="simulateNewPlatformLocale()">模拟平台新增语种超长 (pl_PL)</button>
+    </div>
+    <div id="mlSummaryBar" style="font-size:12px;color:var(--text-sub);margin-bottom:10px;"></div>
+    <div id="mlRowsWrap" style="display:flex;flex-direction:column;gap:8px;max-height:420px;overflow-y:auto;padding-right:4px;"></div>
+  `;
+  const foot = `
+    <button class="btn" onclick="edState.multiLang={};renderMultiLangRows();updateMultiLangBadge();showToast('已清空全部小语种（发布仅传主语言）','ok')">全部清空</button>
+    <button class="btn btn-primary" onclick="closeModal();renderEditorAll();showToast('多语言标题已保存（留空语种提交自动过滤不传）','ok')">确定保存</button>
+  `;
+  openModal("多语言标题设置（动态并集 · 选填留空不传）", body, foot, 720);
+  renderMultiLangRows(focusCode);
 }
 function openHscodeModal() {
   openModal("海关监管属性（tax.hscode）", `<div class="f-item"><label class="f-label">HSCode 编码与申报品名</label><input type="text" id="hsInp" value="${esc(edState.hscode)}" /></div>`, `<button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="edState.hscode=document.getElementById('hsInp').value;closeModal();renderEditorAll();showToast('海关属性已保存','ok')">保存</button>`, 520);
@@ -2889,6 +3021,16 @@ function saveEdDraft() {
   showToast("草稿已保存至对应模式页签", "ok");
 }
 function runEdPublish() {
+  const mainTitle = (document.getElementById("edTitle")?.value || "").trim();
+  if (!mainTitle) { showToast("预检拦截：主发布语言商品标题必填！", "err"); return; }
+  if (mainTitle.length > 128) { showToast(`预检拦截：主发布语言商品标题超长（${mainTitle.length}/128）`, "err"); return; }
+  const nonEmptyLangs = getMultiLangEntries().filter(e => e.val.trim().length > 0);
+  const overLang = nonEmptyLangs.find(e => e.val.length > 128);
+  if (overLang) {
+    showToast(`预检拦截：多语言标题 [${overLang.label} ${overLang.code}] 超长（${overLang.val.length}/128），请精简或清空`, "err");
+    openMultiLangModal(overLang.code);
+    return;
+  }
   const codes = edState.countries.flatMap(g=>g.items).filter(c=>c.checked).map(c=>c.code);
   if (!edState.editingOnlineId && !codes.length) { showToast("预检拦截：saled_country_list 必填！", "err"); return; }
   if (edState.mode === "CHOICE" && edState.fulfill === "1" && edState.jitRule > 0) {
@@ -2905,6 +3047,10 @@ function runEdPublish() {
     ...(isEdit ? { product_id: edState.editingOnlineId } : {}),
     ...(edState.mode==="CHOICE" ? { channel:"AE_GLOBAL", channel_seller_id: SHOP_META[edState.shop].chId, version:"2", product_type: edState.fulfill } : { "// channel_seller_id": "POP/半托省略不传（非空字符串）" }),
     category_id: Number(edState.catId),
+    multi_language_subject_list: [
+      { locale: "en_US", subject: mainTitle },
+      ...nonEmptyLangs.map(e => ({ locale: e.code, subject: e.val.trim() }))
+    ],
     ...(!isEdit ? { saled_country_list: codes } : {}),
     skus: edState.skus.map(s => ({ sku_code: s.platSku, ...(edState.mode==="CHOICE" ? { supply_price: s.supply, sc_item_bar_code: s.barCode } : { retail_price_usd: s.retail }) }))
   };
@@ -3139,7 +3285,7 @@ function confirmJitStock() {
 // ====== 架构与接口对照抽屉 ======
 const ANNOS = [
   { id:"B1", title:"刊登管理（一期 2 菜单之一 · 唯一添加入口 + 三模式融合 + 存量历史兼容）", fe:"仅保留唯一「+ 添加商品」入口（渐进式先选店与平台可售类目）；彻底去掉「商品审核」「待发布」死态与旧版「基础配置」；沿用原刊登表增量兼容存量历史记录（保留于 POP/半托管页签，原待发布/审核态归并至草稿，重开忽略旧资质补选可售国可发）；支持同店与跨模式复制（留核清壳）。", be:"沿用既有刊登主/子表增量扩展不重建清库；批量操作禁止跨模式混批；服务中台按 shopAuthorizeId 路由多开发者账号凭证；SPU 关联带出先沿用系统现有逻辑，二期再上线定价公式、深度自动预填、AI 标题生成与 AI 做图打通。" },
-  { id:"C1", title:"发品页 1:1 对标速卖通官方店铺后台 5 分区 + 渐进式 2 阶段", fe:"顶部吸顶 5 大锚点：基本信息 / SKU价格与库存 / 物流设置 / 计划售卖国家/地区 / 其它设置；未选类目仅露基础要素，选店直查平台可售类目后动态展开；主图 6 槽位引导、营销图非必填、纠偏 PC 必填/APP 非必填。", be:"全托管固定 version=2（商货融合），全面支持 JIT(1)/仓发(0)/海外备仓(2)；POP/半托省略 channel_seller_id（非空串）；去掉已下线的发货天。" },
+  { id:"C1", title:"发品页 1:1 对标速卖通官方店铺后台 5 分区 + 渐进式 2 阶段 + 动态多语言 (R14)", fe:"顶部吸顶 5 大锚点：基本信息 / SKU价格与库存 / 物流设置 / 计划售卖国家/地区 / 其它设置；未选类目仅露基础要素，选店直查平台可售类目后动态展开；主图 6 槽位引导、营销图非必填、纠偏 PC 必填/APP 非必填；多语言仅主语言必填，其他语种按「平台返回 locale ∪ 常用语种」动态并集渲染、留空不传、超 128 字符自动弹窗标红定位。", be:"全托管固定 version=2（商货融合），全面支持 JIT(1)/仓发(0)/海外备仓(2)；POP/半托省略 channel_seller_id（非空串）；去掉已下线的发货天；title_json 原样存取 [{locale,subject}]，严禁按本地死表过滤新增语种。" },
   { id:"C2", title:"选店铺查平台可售类目 + 新版「计划售卖国家/地区设置」（替代旧合规信息）", fe:"移除旧「合规信息」区块，新增 8 大洲 123 国双栏级联「计划售卖国家/地区设置」（必填至少 1 国、大洲三态复选框、搜索、必选锁定、不可售内联原因胶囊、全选可用国/取消可选项）；资质上传与欧代/制造商绑定解耦至在线商品抽屉。", be:"选店+类目触发 sale.country.gray + sale.country.query 渲染 8 大洲国家树，单国必选/禁用完全以接口 required/disabled 为准，提交 saled_country_list（2027-01-26 强校验）；停用 category.qualifications.list 与 itemQualification.list；POP 区域零售价与常用模板保持独立不做前端强联动。" },
   { id:"C3", title:"SKU 价格与库存（官方 10 列 + 全托管商货融合）", fe:"POP/半托对标官方 10 列（含 UDI-DI、去掉 UPC/GTIN），紧跟「半托管/国家地区 & POP/国家地区」双 Tab；全托管货品条码默认等于系统 SKU 且可手改、多仓 JIT 安全阈值校验。", be:"弱磁/内电双写 SKU(274452/274526) 与 SPU(240003/239818)；POP 自动汇总 SKU 最大重尺至 SPU。" },
   { id:"D1", title:"在线商品（一期 2 菜单之二 · 双页签收口 aemGoodsList + 三维状态机）", fe:"POP/半托与全托管双页签；统一 5 态合规下拉筛选 + 独立同步失败态；全托管一期开放编辑(choice.product.edit)、JIT只增不减补库存、双字段改国(saled/apply_saled)与合规 3 Tab 抽屉。", be:"5 态由事件队列+增量定时异步聚合 render+status（令牌桶限速），抽屉打开实时回写；upload 用 file_data+src_file_name；submit 必填 key/type/value；manual.query 语种拼写为 local 且 20 条分批。" }
