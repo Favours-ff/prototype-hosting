@@ -3,78 +3,115 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>速卖通刊登系统重构原型 · 对标速卖通店铺后台架构（POP / 半托管 / 全托管融合）</title>
+<title>速卖通刊登系统 · 商品刊登与在线管理</title>
 <style>
   :root {
-    --primary: #1677ff;
-    --primary-hover: #4096ff;
-    --primary-active: #0958d9;
-    --primary-bg: #e6f4ff;
-    --primary-soft: #eaf4ff;
-    --primary-border: #91caff;
-    --choice: #531dab;
-    --choice-bg: #f9f0ff;
-    --choice-border: #d3adf7;
-    --semi: #08979c;
-    --semi-bg: #e6fffb;
-    --semi-border: #87e8de;
-    --success: #52c41a;
-    --success-text: #389e0d;
-    --success-bg: #f6ffed;
-    --success-border: #b7eb8f;
-    --warn: #faad14;
-    --warn-text: #d48806;
-    --warn-bg: #fffbe6;
-    --warn-border: #ffe58f;
-    --danger: #ff4d4f;
-    --danger-text: #cf1322;
-    --danger-bg: #fff2f0;
-    --danger-border: #ffccc7;
-    --bg-layout: #f5f5f5;
+    /* 权威克制的深钴蓝主色体系（全状态满足 WCAG AA ≥ 4.5:1） */
+    --primary: #155eef;
+    --primary-hover: #124cc7;
+    --primary-active: #0e3fa6;
+    --primary-text: #1545b8;
+    --primary-bg: #eff4ff;
+    --primary-soft: #eef4ff;
+    --primary-border: #b2ccff;
+
+    --choice: #5925dc;
+    --choice-bg: #f4f3ff;
+    --choice-border: #d9d6fe;
+
+    --semi: #0e7090;
+    --semi-bg: #ecfdff;
+    --semi-border: #a5f0fc;
+
+    --success: #079455;
+    --success-text: #067647;
+    --success-bg: #ecfdf3;
+    --success-border: #abefc6;
+
+    --warn: #dc6803;
+    --warn-text: #b54708;
+    --warn-bg: #fffaeb;
+    --warn-border: #fedf89;
+
+    --danger: #d92d20;
+    --danger-text: #b42318;
+    --danger-bg: #fef3f2;
+    --danger-border: #fecdca;
+
+    /* 冷静通透的商业 ERP 中性表面层级 */
+    --bg-layout: #f4f6f9;
     --bg-card: #ffffff;
-    --bg-head: #fafafa;
-    --border: #d9d9d9;
-    --border-light: #f0f0f0;
-    --border-subtle: #e6eaf0;
-    --text: rgba(0, 0, 0, 0.88);
-    --text-sub: rgba(0, 0, 0, 0.65);
-    --text-muted: rgba(0, 0, 0, 0.45);
-    --radius: 6px;
-    --radius-lg: 6px;
-    --shadow-card: none;
-    --shadow-pop: 0 6px 24px rgba(15, 34, 58, 0.14);
-    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    --bg-head: #f8f9fb;
+    --bg-subtle: #f2f4f7;
+    --border: #d0d5dd;
+    --border-light: #e6e9ef;
+    --border-subtle: #eaecf0;
+
+    /* 高对比度墨色阶梯（全部 ≥ 6.1:1） */
+    --text: #101828;
+    --text-sub: #344054;
+    --text-muted: #525c6c;
+
+    --radius: 8px;
+    --radius-sm: 6px;
+    --radius-lg: 10px;
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
+    --shadow-pop: 0 16px 36px -8px rgba(0, 0, 0, 0.14), 0 4px 12px -2px rgba(0, 0, 0, 0.06);
+
+    /* Emil Kowalski 动效曲线 Token */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     min-height: 100%; background: var(--bg-layout); color: var(--text);
-    font-family: var(--font); font-size: 13.5px; line-height: 1.5715;
+    font-family: var(--font); font-size: 13.5px; line-height: 1.58;
     -webkit-font-smoothing: antialiased;
+    caret-color: var(--primary);
   }
+  ::selection { background: #d1e0ff; color: var(--primary-active); }
   ::-webkit-scrollbar { width: 6px; height: 6px; }
-  ::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.16); border-radius: 3px; }
-  ::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.28); }
+  ::-webkit-scrollbar-thumb { background: rgba(16, 24, 40, 0.16); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(16, 24, 40, 0.30); }
   ::-webkit-scrollbar-track { background: transparent; }
 
   button, input, select, textarea { font-family: inherit; font-size: 13px; }
   button { cursor: pointer; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--primary); outline-offset: 1px;
+  }
   code {
     font-family: var(--font-mono);
-    font-size: 12px; background: #fafafa; padding: 1px 5px; border-radius: 4px;
-    color: rgba(0, 0, 0, 0.78); border: 1px solid var(--border-light); overflow-wrap: anywhere;
+    font-size: 12px; background: var(--bg-head); padding: 1px 6px; border-radius: 4px;
+    color: var(--text-sub); border: 1px solid var(--border-light); overflow-wrap: anywhere;
   }
   .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-  /* ===== 顶部栏（对齐 workspace-bar 54px + 1px #f0f0f0 细线） ===== */
+  /* ===== 顶部栏（克制现代 54px 工作台顶栏） ===== */
   .app-header {
     position: sticky; top: 0; z-index: 45; height: 54px;
     background: #fff; border-bottom: 1px solid var(--border-light);
-    padding: 0 28px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
   }
-  .brand { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: var(--text); min-width: 0; }
-  .brand-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em; }
-  .header-right { display: flex; align-items: center; gap: 12px; font-size: 12.5px; color: var(--text-sub); flex-shrink: 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 14.5px; font-weight: 600; color: var(--text); min-width: 0; }
+  .brand-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.015em; }
+  .brand-divider { width: 1px; height: 14px; background: var(--border-light); }
+  .brand-sub { font-size: 12.5px; font-weight: 400; color: var(--text-muted); white-space: nowrap; }
+  .header-right { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--text-sub); flex-shrink: 0; }
+  .user-pill {
+    display: inline-flex; align-items: center; gap: 7px; padding: 3px 10px 3px 4px;
+    border-radius: 999px; background: var(--bg-head); border: 1px solid var(--border-light);
+    font-size: 12.5px; font-weight: 500; color: var(--text-sub);
+  }
+  .user-avatar {
+    width: 22px; height: 22px; border-radius: 50%; background: var(--primary-bg);
+    color: var(--primary-text); font-size: 11.5px; font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
 
   /* ===== 外壳与左侧菜单 ===== */
   .app-shell { display: flex; min-height: calc(100vh - 54px); width: 100%; overflow-x: clip; }
@@ -82,7 +119,8 @@
     width: 204px; flex-shrink: 0; background: #fff;
     border-right: 1px solid var(--border-light); padding: 14px 10px;
     position: sticky; top: 54px; height: calc(100vh - 54px);
-    display: flex; flex-direction: column; transition: width .2s ease;
+    display: flex; flex-direction: column;
+    transition: width 200ms var(--ease-out);
   }
   .sider.collapsed { width: 64px; padding: 14px 8px; }
   .sider.collapsed .nav-text, .sider.collapsed .nav-badge, .sider.collapsed .nav-group-hd, .sider.collapsed .sider-foot { display: none; }
@@ -90,505 +128,574 @@
     position: absolute; top: 18px; right: -12px; z-index: 5;
     width: 24px; height: 24px; border-radius: 50%;
     background: #fff; border: 1px solid var(--border-light);
-    box-shadow: 0 1px 4px rgba(0, 0, 0, .06);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     display: flex; align-items: center; justify-content: center; color: var(--text-muted);
+    transition: color 150ms ease, border-color 150ms ease, transform 160ms var(--ease-out);
   }
-  .sider-toggle:hover { color: var(--primary); border-color: var(--primary-border); }
+  .sider-toggle:active { transform: scale(0.94); }
   .sider.collapsed .sider-toggle svg { transform: rotate(180deg); }
 
-  .nav-list { display: flex; flex-direction: column; gap: 2px; }
+  .nav-list { display: flex; flex-direction: column; gap: 3px; }
   .nav-group-hd {
     display: flex; align-items: center; gap: 8px;
-    padding: 10px 12px 6px; font-size: 12px; font-weight: 500; color: var(--text-muted);
+    padding: 8px 12px 6px; font-size: 12px; font-weight: 500; color: var(--text-muted);
   }
   .nav-item {
+    position: relative;
     display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 12px;
-    border-radius: var(--radius); border: none; background: transparent;
-    color: var(--text-sub); font-size: 13.5px; text-align: left; width: 100%;
-    transition: background .14s, color .14s;
+    border-radius: var(--radius-sm); border: none; background: transparent;
+    color: var(--text-sub); font-size: 13.5px; font-weight: 500; text-align: left; width: 100%;
+    transition: background-color 150ms ease, color 150ms ease, transform 140ms var(--ease-out);
   }
-  .nav-item.sub { padding-left: 22px; }
+  .nav-item:active { transform: scale(0.985); }
+  .nav-item.sub { padding-left: 16px; }
   .sider.collapsed .nav-item.sub { padding-left: 12px; }
-  .nav-item:hover { background: #fafafa; color: var(--text); }
-  .nav-item.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
-  .nav-item svg { width: 15px; height: 15px; flex-shrink: 0; }
+  .nav-item.active { background: var(--primary-soft); color: var(--primary-text); font-weight: 600; }
+  .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
   .nav-badge {
-    margin-left: auto; min-width: 18px; height: 18px; padding: 0 5px;
+    margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px;
     border-radius: 999px; background: var(--danger-bg); color: var(--danger-text);
-    border: 1px solid transparent; font-size: 11px; font-weight: 600;
+    font-size: 12px; font-weight: 600;
     display: inline-flex; align-items: center; justify-content: center;
   }
   .sider-foot {
     margin-top: auto; padding: 12px 10px 4px; border-top: 1px solid var(--border-light);
-    font-size: 11.5px; color: var(--text-muted); line-height: 1.6;
+    font-size: 12px; color: var(--text-muted); line-height: 1.5;
+    display: flex; align-items: center; gap: 8px;
   }
+  .sider-online-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); flex-shrink: 0; }
 
-  .app-main { flex: 1; min-width: 0; padding: 22px 28px 86px; }
+  .app-main { flex: 1; min-width: 0; padding: 20px 26px 92px; }
   .view { display: none; }
   .view.active { display: block; }
 
-  /* ===== 通用 PageHeader / Card / Filter / Controls（零阴影平层 + 1px #f0f0f0 细线） ===== */
+  /* ===== 通用 PageHeader / Card / Filter / Controls ===== */
   .page-header {
-    display: flex; align-items: flex-start; justify-content: space-between;
+    display: flex; align-items: center; justify-content: space-between;
     gap: 14px; margin-bottom: 16px; flex-wrap: wrap;
   }
-  .page-title { font-size: 20px; font-weight: 600; color: var(--text); line-height: 1.35; letter-spacing: -0.01em; display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
-  .page-desc { font-size: 12.5px; color: var(--text-muted); margin-top: 4px; }
+  .page-title { font-size: 19px; font-weight: 600; color: var(--text); line-height: 1.35; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .page-desc { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
 
   .card {
-    background: var(--bg-card); border-radius: var(--radius);
-    box-shadow: none; margin-bottom: 16px;
+    background: var(--bg-card); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card); margin-bottom: 16px;
     border: 1px solid var(--border-light); max-width: 100%;
   }
   .card-head {
-    padding: 14px 20px; border-bottom: 1px solid var(--border-light);
+    padding: 15px 22px; border-bottom: 1px solid var(--border-light);
     display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
   }
-  .card-title { font-size: 14px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .card-body { padding: 18px 20px; }
+  .card-title { font-size: 14.5px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .card-body { padding: 20px 22px; }
 
-  .query-card { padding: 18px 20px 14px; }
-  .query-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 18px; align-items: center; }
+  /* 单行均衡筛选栏（彻底告别查询按钮孤零零掉第二行） */
+  .query-card { padding: 14px 20px; }
+  .query-grid { display: grid; grid-template-columns: 1.35fr 1fr 0.95fr 0.9fr auto; gap: 12px 14px; align-items: center; }
   .q-field { display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .q-field label { font-size: 12px; color: var(--text-muted); white-space: nowrap; flex-shrink: 0; }
-  .q-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; grid-column: -2 / -1; }
+  .q-field label { font-size: 12.5px; color: var(--text-sub); font-weight: 500; white-space: nowrap; flex-shrink: 0; }
+  .q-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
   .q-extra { display: none; }
   .query-card.expanded .q-extra { display: flex; }
 
+  /* 自定义精致表单控件 + 干掉 Windows 原生粗黑下拉箭头 */
   input[type="text"], input[type="number"], select, textarea {
-    width: 100%; height: 32px; padding: 0 11px;
-    border: 1px solid var(--border); border-radius: var(--radius);
-    background: #fff; color: var(--text); outline: none; transition: border-color .15s, box-shadow .15s;
+    width: 100%; height: 34px; padding: 0 11px;
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    background: #fff; color: var(--text); outline: none;
+    transition: border-color 150ms ease, background-color 150ms ease;
   }
-  input[type="text"]:hover, input[type="number"]:hover, select:hover, textarea:hover { border-color: var(--primary-hover); }
-  textarea { height: auto; padding: 8px 11px; resize: vertical; line-height: 1.55; }
-  input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(5, 145, 255, .1); }
-  input[readonly], input:disabled, select:disabled { background: #fafafa; color: var(--text-muted); border-color: var(--border-light); cursor: not-allowed; }
+  select {
+    appearance: none; -webkit-appearance: none;
+    padding-right: 30px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23525c6c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 9px center;
+    background-size: 14px 14px;
+    cursor: pointer;
+  }
+  input::placeholder, textarea::placeholder { color: #667085; }
+  textarea { height: auto; padding: 9px 11px; resize: vertical; line-height: 1.58; }
+  input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+  input[readonly], input:disabled, select:disabled { background: var(--bg-head); color: var(--text-muted); border-color: var(--border-light); cursor: not-allowed; }
   input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); cursor: pointer; }
 
-  .switch { position: relative; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+  .switch { position: relative; display: inline-flex; align-items: center; gap: 7px; cursor: pointer; user-select: none; }
   .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
-  .switch-track { width: 32px; height: 18px; border-radius: 999px; background: rgba(0, 0, 0, .22); position: relative; transition: background .18s; flex-shrink: 0; }
-  .switch-track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .18); transition: transform .18s; }
+  .switch-track { width: 34px; height: 19px; border-radius: 999px; background: #cbd5e1; position: relative; transition: background-color 180ms var(--ease-out); flex-shrink: 0; }
+  .switch-track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 15px; height: 15px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16); transition: transform 180ms var(--ease-out); }
   .switch input:checked + .switch-track { background: var(--primary); }
-  .switch input:checked + .switch-track::after { transform: translateX(14px); }
+  .switch input:checked + .switch-track::after { transform: translateX(15px); }
 
-  .segmented { display: inline-flex; background: #f5f5f5; padding: 2px; border-radius: var(--radius); border: 1px solid var(--border-light); gap: 2px; flex-wrap: wrap; }
-  .seg-btn { border: none; background: transparent; color: var(--text-sub); padding: 4px 12px; height: 28px; border-radius: 4px; font-size: 12.5px; transition: all .14s; white-space: nowrap; }
-  .seg-btn:hover { color: var(--text); }
-  .seg-btn.active { background: #fff; color: var(--text); font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, .06); }
+  .segmented { display: inline-flex; background: var(--bg-subtle); padding: 3px; border-radius: var(--radius); border: 1px solid var(--border-light); gap: 2px; flex-wrap: wrap; }
+  .seg-btn { border: none; background: transparent; color: var(--text-sub); padding: 0 13px; height: 28px; border-radius: 5px; font-size: 13px; font-weight: 500; white-space: nowrap; transition: background-color 150ms ease, color 150ms ease, transform 140ms var(--ease-out); }
+  .seg-btn:active { transform: scale(0.97); }
+  .seg-btn.active { background: #fff; color: var(--text); font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
 
   .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-    height: 32px; padding: 0 15px; border-radius: var(--radius);
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 34px; padding: 0 14px; border-radius: var(--radius-sm);
     border: 1px solid var(--border); background: #fff; color: var(--text);
-    font-size: 13px; white-space: nowrap; transition: all .14s;
-    box-shadow: 0 2px 0 rgba(0, 0, 0, .02);
+    font-size: 13px; font-weight: 500; white-space: nowrap;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 160ms var(--ease-out);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
   }
-  .btn:hover { color: var(--primary-hover); border-color: var(--primary-hover); }
-  .btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
-  .btn-sm { height: 28px; padding: 0 10px; font-size: 12.5px; }
+  .btn:not(:disabled):active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+  .btn-sm { height: 30px; padding: 0 11px; font-size: 12.5px; }
   .btn-primary {
     background: var(--primary); border-color: var(--primary); color: #fff;
-    box-shadow: 0 2px 0 rgba(5, 145, 255, .1);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
   }
-  .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); color: #fff; }
-  .btn-danger-ghost { color: var(--danger); border-color: var(--danger-border); background: #fff; box-shadow: none; }
-  .btn-danger-ghost:hover { background: var(--danger-bg); border-color: var(--danger); color: var(--danger-text); }
-  .btn-link { border: none; background: transparent; color: var(--primary); padding: 0 5px; height: auto; font-size: 12.5px; }
-  .btn-link:hover { color: var(--primary-hover); text-decoration: none; }
-  .btn-link.danger { color: var(--danger); }
-  .btn-link.danger:hover { color: var(--danger-text); }
-  .icon-btn { width: 28px; height: 28px; border: none; background: transparent; border-radius: 5px; color: var(--text-muted); display: inline-flex; align-items: center; justify-content: center; }
-  .icon-btn:hover { background: #f5f5f5; color: var(--text); }
+  .btn-danger-ghost { color: var(--danger-text); border-color: var(--danger-border); background: #fff; box-shadow: none; }
+  .btn-link { border: none; background: transparent; color: var(--primary-text); padding: 2px 5px; height: auto; font-size: 12.5px; font-weight: 500; border-radius: 4px; transition: color 140ms ease, background-color 140ms ease; }
+  .btn-link.danger { color: var(--danger-text); }
+  .icon-btn { width: 30px; height: 30px; border: none; background: transparent; border-radius: 6px; color: var(--text-sub); display: inline-flex; align-items: center; justify-content: center; transition: background-color 140ms ease, color 140ms ease; }
 
   .antd-tabs { display: flex; align-items: center; gap: 22px; padding: 0 20px; border-bottom: 1px solid var(--border-light); overflow-x: auto; }
-  .antd-tab { position: relative; border: none; background: transparent; padding: 12px 2px; font-size: 13px; color: var(--text-sub); white-space: nowrap; }
-  .antd-tab:hover { color: var(--primary); }
-  .antd-tab.active { color: var(--primary); font-weight: 600; }
-  .antd-tab.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--primary); }
-  .tab-cnt { font-size: 12px; color: var(--text-muted); margin-left: 5px; font-weight: 400; font-variant-numeric: tabular-nums; }
-  .antd-tab.active .tab-cnt { color: var(--primary); }
+  .antd-tab { position: relative; border: none; background: transparent; padding: 13px 2px; font-size: 13.5px; font-weight: 500; color: var(--text-sub); white-space: nowrap; transition: color 150ms ease; }
+  .antd-tab.active { color: var(--primary-text); font-weight: 600; }
+  .antd-tab.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px 2px 0 0; background: var(--primary); }
+  .tab-cnt { font-size: 12px; color: var(--text-muted); margin-left: 5px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .antd-tab.active .tab-cnt { color: var(--primary-text); }
 
-  /* ===== 速卖通官方后台发品页：顶部吸顶 5 大分区导航 ===== */
+  /* ===== 速卖通发品页：吸顶 5 分区导航 + 工整表单栅格 ===== */
   .ae-sc-bar {
     position: sticky; top: 54px; z-index: 30;
-    background: #fff; border: 1px solid var(--border-light); border-radius: var(--radius);
-    padding: 0 20px; margin-bottom: 16px; box-shadow: none;
+    background: #fff; border: 1px solid var(--border-light); border-radius: var(--radius-lg);
+    padding: 4px 20px; margin-bottom: 16px; box-shadow: var(--shadow-card);
     display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
   }
-  .ae-sc-anchors { display: flex; align-items: center; gap: 24px; overflow-x: auto; }
+  .ae-sc-anchors { display: flex; align-items: center; gap: 24px; overflow-x: auto; overflow-y: hidden; }
   .ae-sc-anchors a {
-    position: relative; padding: 12px 2px; text-decoration: none;
+    position: relative; padding: 11px 2px; text-decoration: none;
     color: var(--text-sub); font-size: 13px; font-weight: 500; white-space: nowrap;
+    transition: color 150ms ease;
   }
-  .ae-sc-anchors a:hover, .ae-sc-anchors a.active { color: var(--primary); font-weight: 600; }
+  .ae-sc-anchors a.active { color: var(--primary-text); font-weight: 600; }
   .ae-sc-anchors a.active::after {
-    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--primary);
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: var(--primary);
   }
-  .ae-sc-anchors a.locked { color: rgba(0, 0, 0, .25); pointer-events: none; }
+  .ae-sc-anchors a.locked { color: var(--text-muted); opacity: 0.55; pointer-events: none; }
 
-  .sec-anchor { scroll-margin-top: 136px; }
-  .ed-layout { display: grid; grid-template-columns: minmax(0, 1fr) 216px; gap: 16px; align-items: start; }
+  .sec-anchor { scroll-margin-top: 132px; }
+  .ed-layout { display: grid; grid-template-columns: minmax(0, 1fr) 232px; gap: 18px; align-items: start; }
   .ed-main { min-width: 0; }
-  .ed-rail { position: sticky; top: 112px; display: flex; flex-direction: column; gap: 12px; }
-  .rail-card { background: #fff; border: 1px solid var(--border-light); border-radius: var(--radius); padding: 14px 16px; }
-  .rail-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+  .ed-rail { position: sticky; top: 118px; display: flex; flex-direction: column; gap: 14px; }
+  .rail-card { background: #fff; border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 16px 18px; box-shadow: var(--shadow-card); }
+  .rail-title { font-size: 13.5px; font-weight: 600; color: var(--text); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+  .rail-progress-track { height: 5px; border-radius: 999px; background: var(--bg-subtle); overflow: hidden; margin-bottom: 12px; }
+  .rail-progress-fill { height: 100%; border-radius: 999px; background: var(--success); transition: width 240ms var(--ease-out); }
   .rail-list { display: flex; flex-direction: column; gap: 4px; }
   .rail-item {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 6px 8px; border-radius: 5px; text-decoration: none; font-size: 12.5px; color: var(--text-sub);
-    transition: background .12s, color .12s;
+    padding: 7px 9px; border-radius: var(--radius-sm); text-decoration: none; font-size: 12.5px; color: var(--text-sub);
+    transition: background-color 140ms ease, color 140ms ease;
   }
-  .rail-item:hover { background: #fafafa; color: var(--primary); }
-  .rail-item.active { background: var(--primary-soft); color: var(--primary); font-weight: 500; }
-  .rail-dot { width: 14px; height: 14px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; background: #f0f0f0; color: var(--text-muted); }
+  .rail-item.active { background: var(--primary-soft); color: var(--primary-text); font-weight: 600; }
+  .rail-dot { width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; background: var(--bg-subtle); color: var(--text-muted); }
   .rail-dot.done { background: var(--success-bg); color: var(--success-text); }
   .rail-dot.warn { background: var(--warn-bg); color: var(--warn-text); }
+  .rail-kv { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border-subtle); font-size: 12.5px; }
+  .rail-kv:last-child { border-bottom: none; padding-bottom: 0; }
+  .rail-kv span { color: var(--text-muted); }
+  .rail-kv strong { color: var(--text); font-weight: 600; }
 
-  .sc-form-stack { display: flex; flex-direction: column; gap: 18px; }
-  .sc-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .sc-form-stack { display: flex; flex-direction: column; gap: 20px; }
+  .sc-field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
   .sc-field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
-  .sc-w-sm { max-width: 240px; }
-  .sc-w-md { max-width: 440px; }
-  .sc-w-lg { max-width: 740px; }
-  .sc-attr-box { background: #fafafa; border: 1px solid var(--border-light); border-radius: var(--radius); padding: 16px; }
+  .sc-w-sm { max-width: 280px; }
+  .sc-w-md { max-width: 520px; }
+  .sc-w-lg { max-width: 760px; }
+  .sc-attr-box { background: var(--bg-head); border: 1px solid var(--border-light); border-radius: var(--radius); padding: 18px; }
   .sc-attr-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 16px; }
   .sc-upload-tile {
-    width: 88px; height: 88px; border: 1px dashed var(--border); border-radius: var(--radius); background: #fff;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-    color: var(--text-muted); font-size: 11.5px; cursor: pointer; transition: all .14s; text-align: center; padding: 6px;
+    width: 96px; height: 96px; border: 1px dashed var(--border); border-radius: var(--radius); background: #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+    color: var(--text-sub); font-size: 12px; cursor: pointer; text-align: center; padding: 8px;
+    transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
   }
-  .sc-upload-tile:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-bg); }
-  .sc-upload-tile.filled { border-style: solid; border-color: var(--border-light); background: #fafafa; color: var(--text-sub); }
-  .sc-spec-box { background: #fafafa; border: 1px solid var(--border-light); border-radius: var(--radius); padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+  .sc-upload-tile.filled { border-style: solid; border-color: var(--border-light); background: var(--bg-head); color: var(--text-sub); }
+  .sc-spec-box { background: var(--bg-head); border: 1px solid var(--border-light); border-radius: var(--radius); padding: 15px 18px; display: flex; flex-direction: column; gap: 12px; }
   .sc-sku-batch-bar {
     display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-    background: #fafafa; border: 1px solid var(--border-light); border-bottom: none;
-    border-radius: var(--radius) var(--radius) 0 0; padding: 9px 14px;
+    background: var(--bg-head); border: 1px solid var(--border-light); border-bottom: none;
+    border-radius: var(--radius) var(--radius) 0 0; padding: 10px 16px;
   }
   .sc-sku-foot-bar {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    background: #fafafa; border: 1px solid var(--border-light); border-top: none;
-    border-radius: 0 0 var(--radius) var(--radius); padding: 9px 14px; font-size: 12.5px; color: var(--text-sub);
+    background: var(--bg-head); border: 1px solid var(--border-light); border-top: none;
+    border-radius: 0 0 var(--radius) var(--radius); padding: 10px 16px; font-size: 12.5px; color: var(--text-sub);
   }
-  .sc-radio-group { display: inline-flex; align-items: center; gap: 18px; min-height: 32px; }
+  .sc-radio-group { display: inline-flex; align-items: center; gap: 20px; min-height: 34px; }
   .sc-radio-group label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text); cursor: pointer; }
   .sc-recent-cats { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; color: var(--text-muted); }
   .sc-recent-pill {
-    border: 1px solid var(--border-light); background: #fafafa; color: var(--text-sub);
-    border-radius: 4px; padding: 2px 8px; font-size: 12px; cursor: pointer; transition: all .12s;
+    border: 1px solid var(--border-light); background: var(--bg-head); color: var(--text-sub);
+    border-radius: 5px; padding: 3px 9px; font-size: 12px; cursor: pointer;
+    transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
   }
-  .sc-recent-pill:hover { border-color: var(--primary-border); color: var(--primary); background: var(--primary-soft); }
 
   /* 完整产品库选品弹窗 */
   .spu-filter-bar { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 10px; margin-bottom: 12px; align-items: center; }
   .spu-pick-card { border: 1px solid var(--border-light); border-radius: var(--radius); margin-bottom: 10px; overflow: hidden; background: #fff; }
-  .spu-pick-hd { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 14px; background: #fafafa; border-bottom: 1px solid var(--border-light); }
+  .spu-pick-hd { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 14px; background: var(--bg-head); border-bottom: 1px solid var(--border-light); }
   .spu-pick-tbl { width: 100%; border-collapse: collapse; }
-  .spu-pick-tbl th { padding: 7px 12px; font-size: 11.5px; font-weight: 500; color: var(--text-muted); background: #fff; border-bottom: 1px solid var(--border-light); text-align: left; }
-  .spu-pick-tbl td { padding: 9px 12px; font-size: 12.5px; border-bottom: 1px solid #f5f5f5; vertical-align: middle; }
+  .spu-pick-tbl th { padding: 8px 12px; font-size: 12px; font-weight: 600; color: var(--text-sub); background: #fff; border-bottom: 1px solid var(--border-light); text-align: left; }
+  .spu-pick-tbl td { padding: 10px 12px; font-size: 12.5px; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; }
   .spu-pick-tbl tbody tr:last-child td { border-bottom: none; }
-  .spu-pick-tbl tbody tr:hover td { background: #fafafa; }
 
   .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
   .f-item { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .f-item.full { grid-column: 1 / -1; }
-  .f-label { font-size: 12.5px; color: var(--text); font-weight: 500; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .f-label { font-size: 13px; color: var(--text); font-weight: 500; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .req { color: var(--danger); margin-right: 1px; }
   .f-help { font-size: 12px; color: var(--text-muted); }
   .f-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
 
-  /* 图片槽（对标官方 6 槽位引导） */
-  .media-grid { display: flex; gap: 10px; flex-wrap: wrap; }
+  /* 干净商品图片槽（去掉生硬黑贴纸，底部清爽角标 + 悬停操作条） */
+  .media-grid { display: flex; gap: 12px; flex-wrap: wrap; }
   .media-slot {
-    width: 96px; border: 1px solid var(--border-light); border-radius: var(--radius); background: #fafafa;
-    padding: 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; position: relative;
+    width: 96px; border: 1px solid var(--border-light); border-radius: var(--radius); background: #fff;
+    padding: 6px; display: flex; flex-direction: column; align-items: center; gap: 5px; position: relative;
+    transition: border-color 150ms ease;
   }
-  .media-slot.empty { border-style: dashed; border-color: var(--border); background: #fff; justify-content: center; min-height: 108px; cursor: pointer; color: var(--text-muted); }
-  .media-slot.empty:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-bg); }
-  .media-badge { position: absolute; top: 4px; left: 4px; font-size: 10px; padding: 0 5px; border-radius: 3px; background: rgba(0, 0, 0, .58); color: #fff; }
-  .media-ops { display: flex; gap: 4px; }
-  .media-ops button { border: none; background: transparent; color: var(--primary); font-size: 11px; padding: 0 2px; }
-  .media-ops button.del { color: var(--danger); }
+  .media-slot-img { width: 82px; height: 82px; border-radius: 6px; overflow: hidden; background: #f3f5f8; display: flex; align-items: center; justify-content: center; }
+  .media-role { font-size: 12px; color: var(--text-sub); line-height: 1.2; text-align: center; }
+  .media-ops { display: flex; gap: 8px; justify-content: center; }
+  .media-ops button { border: none; background: transparent; color: var(--primary-text); font-size: 12px; font-weight: 500; padding: 0; }
+  .media-ops button.del { color: var(--danger-text); }
 
   /* 国家标签 */
   .country-chip {
     display: inline-flex; align-items: center; gap: 5px;
-    padding: 4px 10px; border-radius: var(--radius); border: 1px solid var(--border);
+    padding: 4px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border);
     background: #fff; font-size: 12.5px; cursor: pointer; user-select: none;
+    transition: border-color 140ms ease, background-color 140ms ease;
   }
-  .country-chip:hover { border-color: var(--primary); }
-  .country-chip.checked { background: var(--primary-bg); border-color: var(--primary-border); color: var(--primary-active); font-weight: 500; }
-  .country-chip.req-lock { background: #f0f5ff; border-color: #adc6ff; color: #1d39c4; cursor: not-allowed; }
-  .country-chip.dis { background: #f5f5f5; border-color: var(--border-light); color: rgba(0, 0, 0, .28); cursor: not-allowed; }
-  .country-chip.ro { opacity: .82; cursor: default; }
+  .country-chip.checked { background: var(--primary-bg); border-color: var(--primary-border); color: var(--primary-text); font-weight: 500; }
+  .country-chip.req-lock { background: var(--primary-bg); border-color: var(--primary-border); color: var(--primary-active); cursor: not-allowed; }
+  .country-chip.dis { background: var(--bg-subtle); border-color: var(--border-light); color: var(--text-muted); cursor: not-allowed; }
+  .country-chip.ro { opacity: 0.85; cursor: default; }
 
-  /* 新版「计划售卖国家/地区设置」双栏级联选择器（1:1 对标图 2 + 极简细线风） */
+  /* 新版「计划售卖国家/地区设置」双栏级联选择器 */
   .sc-info-banner {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    background: var(--primary-bg); border: 1px solid #bae0ff; border-radius: var(--radius);
-    padding: 9px 14px; margin-bottom: 14px; font-size: 13px; color: var(--text);
+    background: var(--primary-bg); border: 1px solid var(--primary-border); border-radius: var(--radius);
+    padding: 10px 14px; margin-bottom: 14px; font-size: 13px; color: var(--primary-text);
   }
   .sc-info-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .sc-info-ico {
-    width: 16px; height: 16px; border-radius: 50%; background: var(--primary); color: #fff;
+    width: 17px; height: 17px; border-radius: 50%; background: var(--primary); color: #fff;
     font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
   }
-  .sc-info-close {
-    border: none; background: transparent; color: var(--text-muted); font-size: 15px; line-height: 1; padding: 2px 4px; flex-shrink: 0;
-  }
-  .sc-info-close:hover { color: var(--text); }
-  .sc-label-row {
-    display: flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 500;
-    color: var(--text); margin-bottom: 8px;
-  }
+  .sc-info-close { border: none; background: transparent; color: var(--primary-text); font-size: 16px; line-height: 1; padding: 2px 4px; flex-shrink: 0; }
+  .sc-label-row { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 8px; }
   .sc-tip-ico {
-    width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.32);
-    color: var(--text-muted); font-size: 10px; display: inline-flex; align-items: center; justify-content: center;
+    width: 15px; height: 15px; border-radius: 50%; border: 1px solid var(--border);
+    color: var(--text-sub); font-size: 11px; display: inline-flex; align-items: center; justify-content: center;
     cursor: help; flex-shrink: 0;
   }
   .sc-trigger-row { display: flex; align-items: center; gap: 10px; }
   .sc-select-box {
-    flex: 1; min-width: 0; min-height: 36px; border: 1px solid var(--border); border-radius: var(--radius);
+    flex: 1; min-width: 0; min-height: 36px; border: 1px solid var(--border); border-radius: var(--radius-sm);
     padding: 4px 10px; background: #fff; display: flex; align-items: center; justify-content: space-between;
-    gap: 8px; cursor: pointer; transition: border-color .15s, box-shadow .15s;
+    gap: 8px; cursor: pointer; transition: border-color 150ms ease;
   }
-  .sc-select-box:hover { border-color: var(--primary-hover); }
-  .sc-select-box.open { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(5, 145, 255, .1); }
-  .sc-select-box.ro { background: #fafafa; border-color: var(--border-light); cursor: not-allowed; }
+  .sc-select-box.open { border-color: var(--primary); }
+  .sc-select-box.ro { background: var(--bg-head); border-color: var(--border-light); cursor: not-allowed; }
   .sc-tags-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; flex: 1; min-width: 0; }
   .sc-tag {
-    display: inline-flex; align-items: center; gap: 4px; background: #f5f5f5;
-    border: 1px solid transparent; border-radius: 4px; padding: 1px 8px; font-size: 12.5px;
-    color: var(--text); line-height: 20px;
+    display: inline-flex; align-items: center; gap: 4px; background: var(--bg-subtle);
+    border-radius: 4px; padding: 2px 8px; font-size: 12.5px; color: var(--text); line-height: 20px;
   }
-  .sc-tag-x {
-    border: none; background: transparent; color: var(--text-muted); font-size: 13px;
-    line-height: 1; padding: 0 1px; cursor: pointer;
-  }
-  .sc-tag-x:hover { color: var(--text); }
-  .sc-placeholder { color: rgba(0, 0, 0, 0.32); font-size: 13px; padding: 2px 0; }
-  .sc-arrow {
-    color: var(--text-muted); flex-shrink: 0; display: inline-flex; align-items: center;
-    transition: transform .15s ease;
-  }
+  .sc-tag-x { border: none; background: transparent; color: var(--text-sub); font-size: 13px; line-height: 1; padding: 0 1px; cursor: pointer; }
+  .sc-placeholder { color: var(--text-muted); font-size: 13px; padding: 2px 0; }
+  .sc-arrow { color: var(--text-sub); flex-shrink: 0; display: inline-flex; align-items: center; transition: transform 160ms var(--ease-out); }
   .sc-select-box.open .sc-arrow { transform: rotate(180deg); }
-  .sc-counter { flex-shrink: 0; font-size: 12.5px; color: var(--text-muted); white-space: nowrap; }
+  .sc-counter { flex-shrink: 0; font-size: 12.5px; color: var(--text-sub); white-space: nowrap; }
   .sc-panel {
-    margin-top: 6px; border: 1px solid var(--border-light); border-radius: var(--radius); background: #fff;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, .05); overflow: hidden;
+    margin-top: 8px; border: 1px solid var(--border-light); border-radius: var(--radius); background: #fff;
+    box-shadow: 0 6px 20px -4px rgba(0, 0, 0, 0.08); overflow: hidden;
   }
   .sc-search-wrap { padding: 10px 12px; border-bottom: 1px solid var(--border-light); position: relative; }
   .sc-search-inp {
-    width: 100%; height: 32px; border: 1px solid var(--border); border-radius: var(--radius);
+    width: 100%; height: 34px; border: 1px solid var(--border); border-radius: var(--radius-sm);
     padding: 0 34px 0 12px; font-size: 13px; color: var(--text); background: #fff; outline: none;
   }
-  .sc-search-inp:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(5, 145, 255, .1); }
-  .sc-search-ico {
-    position: absolute; right: 22px; top: 50%; transform: translateY(-50%);
-    color: var(--text-muted); pointer-events: none; display: inline-flex;
-  }
+  .sc-search-inp:focus { border-color: var(--primary); }
+  .sc-search-ico { position: absolute; right: 22px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; display: inline-flex; }
   .sc-cols { display: grid; grid-template-columns: minmax(220px, 48%) minmax(0, 1fr); height: 364px; }
-  .sc-col-left { border-right: 1px solid var(--border-light); overflow-y: auto; padding: 4px 0; }
-  .sc-col-right { overflow-y: auto; padding: 4px 0; }
-  .sc-cont-row {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 9px 14px; cursor: pointer; font-size: 13px; color: var(--text); transition: background .12s;
-  }
-  .sc-cont-row:hover { background: #fafafa; }
-  .sc-cont-row.active { background: #f5f5f5; font-weight: 500; }
+  .sc-col-left { border-right: 1px solid var(--border-light); overflow-y: auto; padding: 6px 0; }
+  .sc-col-right { overflow-y: auto; padding: 6px 0; }
+  .sc-cont-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 14px; cursor: pointer; font-size: 13px; color: var(--text); transition: background-color 120ms ease; }
+  .sc-cont-row.active { background: var(--primary-soft); color: var(--primary-text); font-weight: 600; }
   .sc-row-main { display: flex; align-items: center; gap: 9px; min-width: 0; }
   .sc-cont-cnt { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; flex-shrink: 0; }
-  .sc-c-row {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 8px 16px; cursor: pointer; font-size: 13px; color: var(--text); transition: background .12s;
-  }
-  .sc-c-row:hover { background: #fafafa; }
-  .sc-c-row.dis { color: rgba(0, 0, 0, 0.28); cursor: not-allowed; }
-  .sc-c-row.dis:hover { background: transparent; }
+  .sc-c-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 16px; cursor: pointer; font-size: 13px; color: var(--text); transition: background-color 120ms ease; }
+  .sc-c-row.dis { color: var(--text-muted); cursor: not-allowed; opacity: 0.72; }
   .sc-c-row.req { cursor: default; }
   .sc-cb {
     width: 16px; height: 16px; border-radius: 4px; border: 1px solid var(--border); background: #fff;
-    flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; transition: all .12s;
+    flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+    transition: background-color 120ms ease, border-color 120ms ease;
   }
   .sc-cb.checked, .sc-cb.partial { background: var(--primary); border-color: var(--primary); color: #fff; }
-  .sc-cb.req-lock { background: var(--primary); border-color: var(--primary); color: #fff; opacity: .72; }
-  .sc-cb.dis { background: #f5f5f5; border-color: var(--border-light); }
-  .sc-reason-pill {
-    font-size: 12px; color: var(--text-muted); background: #f5f5f5;
-    border-radius: 4px; padding: 1px 8px; white-space: nowrap; flex-shrink: 0;
-  }
-  .sc-req-pill {
-    font-size: 11.5px; color: var(--primary); background: var(--primary-bg); border: 1px solid transparent;
-    border-radius: 4px; padding: 0 7px; line-height: 20px; white-space: nowrap; flex-shrink: 0;
-  }
-  .sc-panel-foot {
-    padding: 10px 14px; border-top: 1px solid var(--border-light);
-    display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fff;
-  }
-  .sc-foot-stat { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 12px; }
+  .sc-cb.req-lock { background: var(--primary); border-color: var(--primary); color: #fff; opacity: 0.78; }
+  .sc-cb.dis { background: var(--bg-subtle); border-color: var(--border-light); }
+  .sc-reason-pill { font-size: 12px; color: var(--text-sub); background: var(--bg-subtle); border-radius: 4px; padding: 1px 8px; white-space: nowrap; flex-shrink: 0; }
+  .sc-req-pill { font-size: 12px; color: var(--primary-text); background: var(--primary-bg); border-radius: 4px; padding: 0 8px; line-height: 20px; white-space: nowrap; flex-shrink: 0; font-weight: 500; }
+  .sc-panel-foot { padding: 10px 14px; border-top: 1px solid var(--border-light); display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--bg-head); }
+  .sc-foot-stat { font-size: 12px; color: var(--text-sub); display: flex; align-items: center; gap: 12px; }
   .sc-foot-ops { display: flex; align-items: center; gap: 14px; }
-  .sc-link-btn { border: none; background: transparent; color: var(--primary); font-size: 13px; padding: 2px 4px; cursor: pointer; }
-  .sc-link-btn:hover { color: var(--primary-hover); }
-  .sc-link-btn.muted { color: rgba(0, 0, 0, 0.28); cursor: default; }
-  .sc-empty { padding: 36px 16px; text-align: center; color: var(--text-muted); font-size: 12.5px; }
+  .sc-link-btn { border: none; background: transparent; color: var(--primary-text); font-size: 13px; font-weight: 500; padding: 2px 4px; cursor: pointer; }
+  .sc-link-btn.muted { color: var(--text-muted); cursor: default; font-weight: 400; }
+  .sc-empty { padding: 36px 16px; text-align: center; color: var(--text-muted); font-size: 13px; }
 
-  /* ProTable（对齐 amazon-listing-management：清爽 1px #f0f0f0 行线 + 暗墨色标题 + 舒展行距） */
+  /* ProTable（商业 ERP 高密度清晰排布 + 底部标准分页栏） */
   .table-toolbar { padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   .table-wrap { width: 100%; overflow-x: auto; }
+  .table-framed { border-top: 1px solid var(--border-light); border-bottom: 1px solid var(--border-light); overflow-x: auto; background: #fff; }
   table { width: 100%; border-collapse: collapse; text-align: left; }
-  th, td { padding: 14px 14px; border-bottom: 1px solid var(--border-light); vertical-align: middle; }
-  th { background: var(--bg-head); font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; padding: 12px 14px; }
-  tbody tr:hover { background: #fafafa; }
+  th, td { padding: 13px 14px; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; }
+  th { background: var(--bg-head); font-size: 12.5px; font-weight: 600; color: var(--text-sub); white-space: nowrap; padding: 11px 14px; border-bottom: 1px solid var(--border-light); }
+  tbody tr { transition: background-color 120ms ease; }
   th:first-child, td:first-child { padding-left: 20px; }
   th:last-child, td:last-child { padding-right: 20px; }
+  tbody tr:last-child td { border-bottom: none; }
+
+  .table-pagination {
+    padding: 12px 20px; border-top: 1px solid var(--border-light); background: #fff;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg); font-size: 12.5px; color: var(--text-sub);
+  }
+  .pg-controls { display: flex; align-items: center; gap: 6px; }
+  .pg-btn {
+    min-width: 28px; height: 28px; padding: 0 8px; border-radius: 5px;
+    border: 1px solid var(--border-light); background: #fff; color: var(--text-sub);
+    font-size: 12.5px; font-variant-numeric: tabular-nums;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+  }
+  .pg-btn.active { border-color: var(--primary); background: var(--primary-bg); color: var(--primary-text); font-weight: 600; }
 
   #v-publish .table-wrap > table > thead > tr > th:last-child,
   #v-publish .table-wrap > table > tbody > tr > td:last-child,
   #v-online .table-wrap > table > thead > tr > th:last-child,
   #v-online .table-wrap > table > tbody > tr > td:last-child {
     position: sticky; right: 0; background: #fff;
-    border-left: 1px solid #f5f5f5;
-    box-shadow: -4px 0 8px -6px rgba(0, 0, 0, .06); z-index: 2; white-space: nowrap;
+    border-left: 1px solid var(--border-subtle);
+    box-shadow: -4px 0 10px -6px rgba(0, 0, 0, 0.08); z-index: 2; white-space: nowrap;
   }
   #v-publish .table-wrap > table > thead > tr > th:last-child,
   #v-online .table-wrap > table > thead > tr > th:last-child {
     background: var(--bg-head); z-index: 3;
   }
-  #v-publish .table-wrap > table > tbody > tr:hover > td:last-child,
-  #v-online .table-wrap > table > tbody > tr:hover > td:last-child {
-    background: #fafafa;
-  }
 
-  /* 多 SKU 入口徽标与「SKU详情」宽抽屉（1:1 对标参考图） */
+  /* 多 SKU 入口徽标与「SKU详情」宽抽屉 */
   .sku-pill-btn {
-    display: inline-flex; align-items: center; gap: 3px; height: 20px; padding: 0 7px;
-    border-radius: 4px; border: 1px solid var(--border-light); background: #f5f5f5;
-    color: var(--text-sub); font-size: 11px; cursor: pointer; transition: all .12s;
+    display: inline-flex; align-items: center; gap: 3px; height: 22px; padding: 0 8px;
+    border-radius: 4px; border: 1px solid var(--border-light); background: var(--bg-head);
+    color: var(--text-sub); font-size: 12px; font-weight: 500; cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
   }
-  .sku-pill-btn:hover { background: var(--primary-soft); border-color: var(--primary-border); color: var(--primary); }
-  .sku-dlg-canvas { background: #f5f5f5; margin: -18px -20px; padding: 16px 20px 24px; min-height: 100%; }
-  .sku-dlg-card { background: #fff; border: 1px solid var(--border-light); border-radius: var(--radius); margin-bottom: 14px; overflow: hidden; }
+  .sku-dlg-canvas { background: var(--bg-layout); margin: -18px -20px; padding: 16px 20px 24px; min-height: 100%; }
+  .sku-dlg-card { background: #fff; border: 1px solid var(--border-light); border-radius: var(--radius-lg); margin-bottom: 14px; overflow: hidden; box-shadow: var(--shadow-card); }
   .sku-dlg-prod { display: flex; align-items: flex-start; gap: 14px; padding: 16px 20px; }
-  .sku-dlg-thumb { width: 54px; height: 54px; border-radius: var(--radius); border: 1px solid var(--border-light); background: #fafafa; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .sku-dlg-thumb { width: 54px; height: 54px; border-radius: var(--radius); border: 1px solid var(--border-light); background: #f3f5f8; flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
   .sku-dlg-title { font-size: 14.5px; font-weight: 600; color: var(--text); line-height: 1.45; margin-bottom: 5px; }
   .sku-dlg-meta { font-size: 12px; color: var(--text-muted); line-height: 1.7; }
   .sku-dlg-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--border-light); flex-wrap: wrap; }
   .sku-dlg-tbl { width: 100%; border-collapse: collapse; }
-  .sku-dlg-tbl th { padding: 11px 16px; background: #fafafa; font-size: 12.5px; font-weight: 500; color: var(--text-sub); border-bottom: 1px solid var(--border-light); text-align: left; white-space: nowrap; }
-  .sku-dlg-tbl td { padding: 14px 16px; border-bottom: 1px solid var(--border-light); vertical-align: middle; font-size: 13px; color: var(--text); }
+  .sku-dlg-tbl th { padding: 11px 16px; background: var(--bg-head); font-size: 12.5px; font-weight: 600; color: var(--text-sub); border-bottom: 1px solid var(--border-light); text-align: left; white-space: nowrap; }
+  .sku-dlg-tbl td { padding: 14px 16px; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; font-size: 13px; color: var(--text); }
   .sku-dlg-tbl tbody tr:last-child td { border-bottom: none; }
-  .sku-dlg-tbl tbody tr:hover td { background: #fafafa; }
   .sku-info-cell { display: flex; align-items: flex-start; gap: 12px; min-width: 240px; }
-  .sku-mini-thumb { width: 46px; height: 46px; border-radius: var(--radius); border: 1px solid var(--border-light); background: #fafafa; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .sku-mini-thumb { width: 46px; height: 46px; border-radius: var(--radius-sm); border: 1px solid var(--border-light); background: #f3f5f8; flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
   .sku-spec-name { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
   .sku-kv-line { font-size: 12px; color: var(--text-muted); line-height: 1.55; font-family: var(--font-mono); }
   .sku-wh-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-width: 210px; line-height: 1.75; }
   .sku-wh-code { color: var(--text-muted); font-size: 12px; margin-left: 6px; font-family: var(--font-mono); }
-  .copy-mini { border: none; background: transparent; color: var(--text-muted); font-size: 11px; padding: 0 3px; cursor: pointer; }
-  .copy-mini:hover { color: var(--primary); }
+  .copy-mini { border: none; background: transparent; color: var(--text-muted); font-size: 12px; padding: 0 4px; cursor: pointer; }
 
-  .sku-tbl td { padding: 9px 8px; }
-  .sku-tbl input[type="text"], .sku-tbl input[type="number"], .sku-tbl select { height: 28px; font-size: 12px; padding: 0 7px; }
-  .dim-group { display: flex; gap: 3px; width: 142px; }
-  .dim-group input { width: 44px; text-align: center; }
+  /* SKU 录入表（彻底解决 9.0 与 弱磁(274452) 截断问题） */
+  .sku-tbl td { padding: 10px 8px; }
+  .sku-tbl th { padding: 10px 8px; }
+  .sku-tbl input[type="text"], .sku-tbl input[type="number"], .sku-tbl select { height: 30px; font-size: 12.5px; padding: 0 8px; }
+  .sku-tbl select { padding-right: 26px; background-position: right 6px center; }
+  .dim-group { display: flex; gap: 4px; width: 164px; }
+  .dim-group input { width: 52px; text-align: center; padding: 0 4px; -moz-appearance: textfield; }
+  .dim-group input::-webkit-outer-spin-button,
+  .dim-group input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   .cell-err { border-color: var(--danger) !important; background: var(--danger-bg) !important; }
 
   .cell-stack { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .cell-title-link {
-    color: var(--text); font-size: 13px; font-weight: 500; line-height: 20px;
+    color: var(--text); font-size: 13.5px; font-weight: 500; line-height: 1.45;
     text-decoration: none; cursor: pointer; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-    transition: color .14s;
+    transition: color 140ms ease;
   }
-  .cell-title-link:hover { color: var(--primary); text-decoration: none; }
   .cell-sub { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .prod-cell { display: flex; gap: 12px; align-items: flex-start; min-width: 230px; max-width: 340px; }
-  .thumb { width: 42px; height: 44px; border-radius: var(--radius); border: 1px solid var(--border-light); background: #fafafa; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .prod-cell { display: flex; gap: 12px; align-items: flex-start; min-width: 250px; max-width: 360px; }
+  .thumb { width: 46px; height: 46px; border-radius: var(--radius-sm); border: 1px solid var(--border-light); background: #f3f5f8; flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
   .plat-row { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: start; }
-  .plat-sq { width: 22px; height: 22px; border-radius: 4px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px; }
-  .plat-sq.p { background: var(--primary-bg); color: var(--primary); }
+  .plat-sq { width: 22px; height: 22px; border-radius: 5px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px; }
+  .plat-sq.p { background: var(--primary-bg); color: var(--primary-text); }
   .plat-sq.s { background: var(--semi-bg); color: var(--semi); }
   .plat-sq.c { background: var(--choice-bg); color: var(--choice); }
 
-  /* 无边框柔和语义 Tags（1:1 对齐 amazon-listing-management Active/Inactive/Incomplete 视觉） */
-  .tag { display: inline-flex; align-items: center; gap: 4px; padding: 0 7px; height: 22px; border-radius: 4px; font-size: 12px; font-weight: 400; white-space: nowrap; border: 1px solid transparent; }
-  .tag-blue { background: var(--primary-bg); color: var(--primary-active); border-color: transparent; }
-  .tag-semi { background: var(--semi-bg); color: var(--semi); border-color: transparent; }
-  .tag-purple { background: var(--choice-bg); color: var(--choice); border-color: transparent; }
-  .tag-green { background: var(--success-bg); color: var(--success-text); border-color: transparent; }
-  .tag-warn { background: var(--warn-bg); color: var(--warn-text); border-color: transparent; }
-  .tag-red { background: var(--danger-bg); color: var(--danger-text); border-color: transparent; }
-  .tag-gray { background: #f5f5f5; color: var(--text-sub); border-color: transparent; }
+  /* 高对比度柔和语义 Tags */
+  .tag { display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; height: 22px; border-radius: 5px; font-size: 12px; font-weight: 500; white-space: nowrap; border: 1px solid transparent; }
+  .tag-blue { background: var(--primary-bg); color: var(--primary-text); }
+  .tag-semi { background: var(--semi-bg); color: var(--semi); }
+  .tag-purple { background: var(--choice-bg); color: var(--choice); }
+  .tag-green { background: var(--success-bg); color: var(--success-text); }
+  .tag-warn { background: var(--warn-bg); color: var(--warn-text); }
+  .tag-red { background: var(--danger-bg); color: var(--danger-text); }
+  .tag-gray { background: var(--bg-subtle); color: var(--text-sub); }
 
-  .status-dot { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text); white-space: nowrap; }
-  .status-dot::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #bfbfbf; flex-shrink: 0; }
+  .status-dot { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 500; color: var(--text); white-space: nowrap; }
+  .status-dot::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #98a2b3; flex-shrink: 0; }
   .status-dot.ok::before { background: var(--success); }
   .status-dot.run::before { background: var(--primary); }
   .status-dot.warn::before { background: var(--warn); }
   .status-dot.err::before { background: var(--danger); }
 
-  .alert { padding: 9px 14px; border-radius: var(--radius); font-size: 12.5px; border: 1px solid; display: flex; align-items: flex-start; gap: 8px; margin-bottom: 12px; line-height: 1.55; }
-  .alert.info { background: var(--primary-bg); border-color: #bae0ff; color: var(--primary-active); }
-  .alert.warn { background: var(--warn-bg); border-color: var(--warn-border); color: #ad6800; }
+  .alert { padding: 10px 14px; border-radius: var(--radius); font-size: 12.5px; border: 1px solid; display: flex; align-items: flex-start; gap: 8px; margin-bottom: 12px; line-height: 1.55; }
+  .alert.info { background: var(--primary-bg); border-color: var(--primary-border); color: var(--primary-text); }
+  .alert.warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
   .alert.err { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
   .alert.choice { background: var(--choice-bg); border-color: var(--choice-border); color: var(--choice); }
 
   /* 富文本 */
-  .rte-wrap { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
-  .rte-bar { background: #fafafa; border-bottom: 1px solid var(--border-light); padding: 6px 10px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .rte-bar button { border: 1px solid transparent; background: transparent; border-radius: 4px; padding: 2px 7px; font-size: 12px; color: var(--text-sub); }
-  .rte-bar button:hover { background: #f0f0f0; color: var(--text); }
-  .rte-wrap textarea { border: none; border-radius: 0; box-shadow: none !important; }
+  .rte-wrap { border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+  .rte-bar { background: var(--bg-head); border-bottom: 1px solid var(--border-light); padding: 7px 10px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .rte-bar button { border: 1px solid transparent; background: transparent; border-radius: 4px; padding: 3px 8px; font-size: 12px; font-weight: 500; color: var(--text-sub); transition: background-color 140ms ease, color 140ms ease; }
+  .rte-wrap textarea { border: none; border-radius: 0; }
 
-  /* 吸底栏（对标官方 保存 / 提交） */
+  /* 吸底栏 */
   .editor-footer {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
-    background: rgba(255, 255, 255, .97); backdrop-filter: blur(8px);
-    border-top: 1px solid var(--border-light); padding: 10px 24px;
+    background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px);
+    border-top: 1px solid var(--border-light); padding: 11px 26px;
     display: none; align-items: center; justify-content: space-between; gap: 12px;
-    box-shadow: 0 -2px 8px rgba(0, 0, 0, .03);
+    box-shadow: 0 -4px 16px -4px rgba(0, 0, 0, 0.06);
   }
   .editor-footer.show { display: flex; }
-  .ed-foot-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
-  .ed-foot-meta { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ed-foot-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .ed-foot-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+  .ed-foot-meta { font-size: 12.5px; color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ed-foot-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
 
   /* 级联类目面板 */
-  .cat-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--border-light); border-radius: var(--radius); height: 230px; overflow: hidden; }
+  .cat-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--border-light); border-radius: var(--radius); height: 240px; overflow: hidden; }
   .cat-col { border-right: 1px solid var(--border-light); overflow-y: auto; padding: 6px; }
   .cat-col:last-child { border-right: none; }
-  .cat-opt { display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; border-radius: 5px; cursor: pointer; font-size: 12.5px; color: var(--text); }
-  .cat-opt:hover { background: #fafafa; }
-  .cat-opt.active { background: var(--primary-soft); color: var(--primary); font-weight: 500; }
+  .cat-opt { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: var(--radius-sm); cursor: pointer; font-size: 13px; color: var(--text); transition: background-color 120ms ease; }
+  .cat-opt.active { background: var(--primary-soft); color: var(--primary-text); font-weight: 600; }
 
-  /* Modal & Drawer */
-  .mask { position: fixed; inset: 0; background: rgba(0, 0, 0, .42); z-index: 70; display: none; align-items: center; justify-content: center; padding: 16px; }
-  .mask.open { display: flex; }
-  .modal { background: #fff; border-radius: 8px; border: 1px solid var(--border-light); width: 720px; max-width: 96vw; max-height: 88vh; display: flex; flex-direction: column; box-shadow: var(--shadow-pop); }
-  .drawer-mask { position: fixed; inset: 0; background: rgba(0, 0, 0, .38); z-index: 75; display: none; justify-content: flex-end; }
-  .drawer-mask.open { display: flex; }
-  .drawer { width: 660px; max-width: 96vw; height: 100vh; background: #fff; border-left: 1px solid var(--border-subtle); display: flex; flex-direction: column; box-shadow: -6px 0 24px rgba(15, 34, 58, .12); }
-  .dlg-head { padding: 15px 20px; border-bottom: 1px solid var(--border-light); display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 600; color: var(--text); }
+  /* Emil Kowalski 规范：Modal / Drawer / Toast 可中断平滑过渡 + 关闭态 visibility:hidden */
+  .mask {
+    position: fixed; inset: 0; background: rgba(16, 24, 40, 0.42); z-index: 70;
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity 220ms var(--ease-out), visibility 220ms var(--ease-out);
+  }
+  .mask.open { opacity: 1; visibility: visible; pointer-events: auto; }
+  .modal {
+    background: #fff; border-radius: 12px; border: 1px solid var(--border-light); width: 720px; max-width: 96vw; max-height: 88vh;
+    display: flex; flex-direction: column; box-shadow: var(--shadow-pop);
+    transform: scale(0.96); opacity: 0;
+    transition: transform 220ms var(--ease-out), opacity 220ms var(--ease-out);
+  }
+  .mask.open .modal { transform: scale(1); opacity: 1; }
+
+  .drawer-mask {
+    position: fixed; inset: 0; background: rgba(16, 24, 40, 0.36); z-index: 75;
+    display: flex; justify-content: flex-end;
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity 260ms var(--ease-out), visibility 260ms var(--ease-out);
+  }
+  .drawer-mask.open { opacity: 1; visibility: visible; pointer-events: auto; }
+  .drawer {
+    width: 660px; max-width: 96vw; height: 100vh; background: #fff; border-left: 1px solid var(--border-light);
+    display: flex; flex-direction: column; box-shadow: -12px 0 32px -4px rgba(0, 0, 0, 0.14);
+    transform: translateX(100%);
+    transition: transform 320ms var(--ease-drawer);
+  }
+  .drawer-mask.open .drawer { transform: translateX(0); }
+
+  .dlg-head { padding: 16px 20px; border-bottom: 1px solid var(--border-light); display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 600; color: var(--text); }
   .dlg-body { padding: 18px 20px; overflow-y: auto; flex: 1; }
   .dlg-foot { padding: 12px 20px; border-top: 1px solid var(--border-light); display: flex; align-items: center; justify-content: flex-end; gap: 8px; background: #fff; }
-  pre.code-box { background: #141824; color: #e2e8f0; padding: 12px 14px; border-radius: var(--radius); font-size: 12px; line-height: 1.5; overflow: auto; max-height: 360px; font-family: var(--font-mono); }
+  pre.code-box { background: #141824; color: #e2e8f0; padding: 14px 16px; border-radius: var(--radius); font-size: 12px; line-height: 1.55; overflow: auto; max-height: 360px; font-family: var(--font-mono); }
 
-  /* 标注气泡（对齐 review.css 蓝色体系） */
-  .anno-pin { display: none; align-items: center; justify-content: center; height: 20px; padding: 0 7px; border-radius: 999px; border: none; background: var(--primary); color: #fff; font-size: 10.5px; font-weight: 600; box-shadow: 0 2px 6px rgba(22, 119, 255, .28); }
+  /* 标注气泡（去掉彩色 halo 阴影 + 去掉单边竖条） */
+  .anno-pin { display: none; align-items: center; justify-content: center; height: 20px; padding: 0 7px; border-radius: 999px; border: none; background: var(--primary); color: #fff; font-size: 11px; font-weight: 600; }
   body.anno-on .anno-pin { display: inline-flex; }
-  .anno-item { border: 1px solid var(--border-subtle); border-left: 3px solid var(--primary); border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; background: #fff; }
-  .anno-item.hl { background: #f7fbff; border-color: var(--primary-border); }
+  .anno-item { border: 1px solid var(--border-light); border-radius: var(--radius); padding: 13px 15px; margin-bottom: 10px; background: #fff; }
+  .anno-item.hl { background: var(--primary-bg); border-color: var(--primary-border); }
 
-  .toast { position: fixed; top: 62px; left: 50%; transform: translateX(-50%); z-index: 120; background: #fff; color: var(--text); padding: 9px 16px; border-radius: 8px; box-shadow: var(--shadow-pop); border: 1px solid var(--border-light); font-size: 13px; display: none; align-items: center; gap: 8px; max-width: 92vw; }
-  .toast.show { display: inline-flex; }
+  .toast {
+    position: fixed; top: 64px; left: 50%; z-index: 120;
+    background: #fff; color: var(--text); padding: 10px 16px; border-radius: var(--radius);
+    box-shadow: var(--shadow-pop); border: 1px solid var(--border-light); font-size: 13px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 8px; max-width: 92vw;
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transform: translate(-50%, -8px);
+    transition: opacity 240ms ease, transform 240ms var(--ease-out), visibility 240ms ease;
+  }
+  .toast.show { opacity: 1; visibility: visible; pointer-events: auto; transform: translate(-50%, 0); }
   .t-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); flex-shrink: 0; }
   .toast.ok .t-dot { background: var(--success); }
   .toast.err .t-dot { background: var(--danger); }
   .toast.warn .t-dot { background: var(--warn); }
 
+  /* Emil Kowalski 规范：悬停效果按精确指针门控，触屏不误触发 */
+  @media (hover: hover) and (pointer: fine) {
+    .sider-toggle:hover { color: var(--primary-text); border-color: var(--primary-border); }
+    .nav-item:hover:not(.active) { background: var(--bg-head); color: var(--text); }
+    input[type="text"]:hover:not(:disabled):not([readonly]),
+    input[type="number"]:hover:not(:disabled):not([readonly]),
+    select:hover:not(:disabled),
+    textarea:hover:not(:disabled) { border-color: #98a2b3; }
+    .seg-btn:hover:not(.active) { color: var(--text); }
+    .btn:hover:not(:disabled) { border-color: #98a2b3; background: var(--bg-head); color: var(--text); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); color: #fff; }
+    .btn-danger-ghost:hover:not(:disabled) { background: var(--danger-bg); border-color: var(--danger); color: var(--danger-text); }
+    .btn-link:hover { background: var(--primary-bg); color: var(--primary-active); }
+    .btn-link.danger:hover { background: var(--danger-bg); color: var(--danger-text); }
+    .icon-btn:hover { background: var(--bg-subtle); color: var(--text); }
+    .antd-tab:hover:not(.active) { color: var(--text); }
+    .ae-sc-anchors a:hover:not(.active) { color: var(--text); }
+    .rail-item:hover:not(.active) { background: var(--bg-head); color: var(--text); }
+    .sc-upload-tile:hover { border-color: var(--primary); color: var(--primary-text); background: var(--primary-bg); }
+    .sc-recent-pill:hover { border-color: var(--primary-border); color: var(--primary-text); background: var(--primary-soft); }
+    .media-slot:hover { border-color: var(--primary-border); }
+    .country-chip:hover:not(.dis):not(.req-lock) { border-color: var(--primary); }
+    .sc-select-box:hover:not(.ro) { border-color: #98a2b3; }
+    .sc-cont-row:hover:not(.active), .sc-c-row:hover:not(.dis) { background: var(--bg-head); }
+    .sc-link-btn:hover:not(.muted) { color: var(--primary-active); text-decoration: underline; text-underline-offset: 3px; }
+    tbody tr:hover { background: #f9fafb; }
+    #v-publish .table-wrap > table > tbody > tr:hover > td:last-child,
+    #v-online .table-wrap > table > tbody > tr:hover > td:last-child { background: #f9fafb; }
+    .sku-pill-btn:hover { background: var(--primary-soft); border-color: var(--primary-border); color: var(--primary-text); }
+    .pg-btn:hover:not(.active) { border-color: var(--border); color: var(--text); }
+    .cell-title-link:hover { color: var(--primary-text); }
+    .rte-bar button:hover { background: var(--bg-subtle); color: var(--text); }
+    .cat-opt:hover:not(.active) { background: var(--bg-head); }
+  }
+
+  /* Emil Kowalski 规范：减弱动态效果时移除位移，仅保留柔和透明度过渡 */
+  @media (prefers-reduced-motion: reduce) {
+    .modal, .drawer, .toast, .btn:active, .seg-btn:active, .nav-item:active {
+      transform: none !important;
+      transition-property: opacity, visibility, background-color, border-color, color !important;
+    }
+  }
+
+  @media (max-width: 1220px) { .query-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .q-actions { grid-column: 1 / -1; } }
   @media (max-width: 1180px) { .ed-layout { grid-template-columns: minmax(0, 1fr); } .ed-rail { position: static; } .sc-attr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 1120px) { .query-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .spu-filter-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 1120px) { .spu-filter-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 960px) { .form-grid, .sc-field-row { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
@@ -596,63 +703,63 @@
 
 <div id="toast" class="toast"><span class="t-dot"></span><span id="toastText"></span></div>
 
-<!-- 顶栏 -->
+<!-- 顶栏（干净克制的成熟 ERP 工作台风格） -->
 <header class="app-header">
   <div class="brand">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;">
-      <rect x="4" y="4" width="16" height="16" rx="4" transform="rotate(45 12 12)" stroke="#1677ff" stroke-width="2.2"/>
-      <circle cx="12" cy="12" r="2.8" fill="#ff4d4f"/>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;">
+      <rect x="2" y="2" width="20" height="20" rx="6" fill="#155eef"/>
+      <path d="M7.5 14.5L12 8.5L16.5 14.5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="12" cy="15.5" r="1.4" fill="#fff"/>
     </svg>
-    <span class="brand-txt">速卖通刊登系统</span>
-    <span class="tag tag-gray" style="font-size:11px;height:20px;">对标官方后台架构 · POP / 半托管 / 全托管融合</span>
+    <span class="brand-txt">速卖通刊登中心</span>
+    <span class="brand-divider"></span>
+    <span class="brand-sub">商品管理</span>
   </div>
   <div class="header-right">
     <label class="switch" title="开启/关闭研发评审编号气泡">
-      <span>架构标注</span>
+      <span style="color:var(--text-muted);">标注</span>
       <input type="checkbox" id="chkAnno" onchange="document.body.classList.toggle('anno-on', this.checked)" />
       <span class="switch-track"></span>
     </label>
     <a class="btn btn-sm" href="./index.html" target="_blank" style="text-decoration:none;">查看前后端 PRD ↗</a>
     <button class="btn btn-sm" onclick="openAnnoDrawer(null)">架构与接口对照</button>
-    <span style="color:var(--text-muted);">杨奇韬</span>
+    <span class="user-pill"><span class="user-avatar">杨</span>杨奇韬</span>
   </div>
 </header>
 
 <div class="app-shell">
-  <!-- 左侧菜单：一期精简为 2 个核心菜单（刊登管理 / 在线商品）；基础配置（定价公式）留二期启用 -->
+  <!-- 左侧菜单：极简双核心入口 -->
   <aside id="sider" class="sider">
     <button class="sider-toggle" onclick="document.getElementById('sider').classList.toggle('collapsed')" title="折叠/展开菜单">
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
     </button>
     <nav class="nav-list">
       <div class="nav-group-hd" style="padding-top:4px;">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
         <span>商品管理</span>
       </div>
       <button class="nav-item sub active" data-view="v-publish" onclick="switchView('v-publish')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
         <span class="nav-text">刊登管理</span>
       </button>
       <button class="nav-item sub" data-view="v-online" onclick="switchView('v-online')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
         <span class="nav-text">在线商品</span>
       </button>
     </nav>
     <div class="sider-foot">
-      <strong>一期精简 2 项核心菜单</strong><br/>
-      已下线：基础配置(旧项/定价公式留二期)、商品审核、自动调库存、动作队列、待优化商品、采集管理<br/>
-      二期规划：定价公式、SPU 深度预填、AI 标题与 AI 做图
+      <span class="sider-online-dot"></span>
+      <span>已授权 5 店 · 同步正常</span>
     </div>
   </aside>
 
   <main class="app-main">
 
-    <!-- ==================== 1. 刊登管理（POP/半托管 & 全托管双页签，分列管理不混排） ==================== -->
+    <!-- ==================== 1. 刊登管理 ==================== -->
     <section id="v-publish" class="view active">
       <div class="page-header">
         <div>
           <h1 class="page-title">刊登管理 <button class="anno-pin" onclick="openAnnoDrawer('B1')">B1</button></h1>
-          <p class="page-desc">按「POP / 半托管」与「全托管（version=2）」分双页签管理草稿与发布队列；沿用原刊登表增量兼容全部历史记录（保留在 POP/半托管页签，原待发布/审核态归并至草稿，重开旧草稿自动忽略旧资质、补选可售国即可发布），支持同店与跨模式一键复制。</p>
         </div>
         <div class="f-row">
           <div class="segmented">
@@ -665,23 +772,23 @@
 
       <div class="card query-card" id="pubQueryCard">
         <div class="query-grid">
-          <div class="q-field"><label>SPU / 标题：</label><input type="text" id="pubKwF" placeholder="搜索 SPU、SKU 或标题" oninput="renderPublishTable()" /></div>
+          <div class="q-field"><label>商品</label><input type="text" id="pubKwF" placeholder="搜索 SPU、SKU 或标题" oninput="renderPublishTable()" /></div>
           <div class="q-field">
-            <label>店铺别名：</label>
+            <label>店铺</label>
             <select id="pubShopF" onchange="renderPublishTable()"></select>
           </div>
           <div class="q-field">
-            <label>数据完整性：</label>
+            <label>完整度</label>
             <select id="pubCompleteF" onchange="renderPublishTable()">
               <option value="ALL">全部</option>
               <option value="1">信息完整</option>
-              <option value="0">待补全（如跨模式复制）</option>
+              <option value="0">待补全</option>
             </select>
           </div>
-          <div class="q-field"><label>创建人：</label><input type="text" id="pubUserF" placeholder="输入创建人" oninput="renderPublishTable()" /></div>
+          <div class="q-field"><label>创建人</label><input type="text" id="pubUserF" placeholder="输入姓名" oninput="renderPublishTable()" /></div>
           <div class="q-actions">
-            <button class="btn" onclick="resetPubFilters()">重置</button>
             <button class="btn btn-primary" onclick="renderPublishTable()">查询</button>
+            <button class="btn" onclick="resetPubFilters()">重置</button>
           </div>
         </div>
       </div>
@@ -702,6 +809,7 @@
             <tbody id="pubTbody"></tbody>
           </table>
         </div>
+        <div class="table-pagination" id="pubPagination"></div>
       </div>
     </section>
 
@@ -888,7 +996,7 @@
                       <div>
                         <div class="f-help" style="margin-bottom:5px;">1:1 白底图</div>
                         <div id="edMkt1Tile" class="sc-upload-tile filled" onclick="showToast('已替换 1:1 白底营销图','ok')">
-                          <svg width="36" height="36" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="6" fill="#e6f4ff"/><rect x="10" y="13" width="20" height="14" rx="3" stroke="#1677ff" stroke-width="2"/></svg>
+                          <svg width="42" height="42" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="6" fill="#f3f5f8"/><rect x="10" y="18" width="22" height="12" rx="4" fill="#344054"/><rect x="32" y="21" width="6" height="6" rx="1.5" fill="#98a2b3"/><circle cx="17" cy="24" r="2.5" fill="#155eef"/></svg>
                           <span>已就绪</span>
                         </div>
                       </div>
@@ -1031,32 +1139,32 @@
                       <span class="f-help choice-only">货品条码默认取系统 SKU（可手改）；弱磁/内电自动双写</span>
                       <span class="f-help pop-only">SKU 编码、EAN / UDI-DI 均可维护</span>
                     </div>
-                    <div class="table-wrap" style="border:1px solid var(--border-light);">
+                    <div class="table-wrap" style="border-top:1px solid var(--border-light);border-bottom:1px solid var(--border-light);">
                       <table class="sku-tbl">
                         <thead id="edSkuThead"></thead>
                         <tbody id="edSkuTbody"></tbody>
                       </table>
                     </div>
                     <div class="sc-sku-foot-bar">
-                      <span class="num" id="edSkuSummary">总 sku 数量：2 &nbsp;&nbsp; 总库存：16</span>
-                      <span class="f-help">—— 到底了 ——</span>
+                      <span class="num" id="edSkuSummary">总 SKU 数量：2 &nbsp;·&nbsp; 总库存：16</span>
+                      <span class="f-help">支持批量调价与 Excel 粘贴回填</span>
                     </div>
                   </div>
 
-                  <!-- 分国家 / 地区价格（仅 POP / 半托管） -->
-                  <div class="pop-only" style="border:1px solid var(--border-light);border-radius:var(--radius);overflow:hidden;">
-                    <div style="background:#fafafa;padding:11px 16px;border-bottom:1px solid var(--border-light);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-                      <span style="font-weight:600;font-size:13.5px;">分国家 / 地区价格</span>
+                  <!-- 分国家 / 地区价格（仅 POP / 半托管 · 扁平分隔线布局，避免卡中套卡） -->
+                  <div class="pop-only" style="border-top:1px solid var(--border-light);padding-top:18px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+                      <span style="font-weight:600;font-size:14px;color:var(--text);">分国家 / 地区价格</span>
                       <div class="f-row">
                         <button type="button" class="btn btn-sm" onclick="showToast('已保存为区域零售价常用模板','ok')">设为常用模板</button>
-                        <button type="button" class="btn btn-sm" onclick="showToast('已套用常用模板（与第 4 区计划售卖国保持独立）','ok')">常用模板</button>
+                        <button type="button" class="btn btn-sm" onclick="showToast('已套用常用模板','ok')">常用模板</button>
                       </div>
                     </div>
-                    <div class="antd-tabs" id="edRegionTabs">
+                    <div class="antd-tabs" id="edRegionTabs" style="padding:0;margin-bottom:14px;">
                       <button type="button" class="antd-tab active" id="tabSemiReg" onclick="switchRegionTab('semi', this)">半托管 / 国家地区</button>
                       <button type="button" class="antd-tab" id="tabPopReg" onclick="switchRegionTab('pop', this)">POP / 国家地区</button>
                     </div>
-                    <div style="padding:16px;">
+                    <div>
                       <div id="regSemiPane" class="sc-form-stack" style="gap:12px;">
                         <div class="alert info" style="margin:0;">
                           <span>1. 参与半托管服务的国家不支持单独设置区域零售价；2. 最终可参与半托管的国家以平台根据价格、库存及重尺综合确认结果为准。</span>
@@ -1084,7 +1192,7 @@
                               <span class="f-help num">已选 122 / 122</span>
                             </div>
                           </div>
-                          <div class="table-wrap" style="border:1px solid var(--border-light);border-radius:var(--radius);">
+                          <div class="table-framed">
                             <table>
                               <thead><tr><th>SKU 编码</th><th>货品条码</th><th>商品价格(不含预估物流费)</th><th>预估物流服务费及税费</th><th>零售价(USD)</th><th>半托管-JIT库存 (东莞JIT仓)</th></tr></thead>
                               <tbody id="edSemiRegTbody"></tbody>
@@ -1094,9 +1202,9 @@
                       </div>
                       <div id="regPopPane" style="display:none;">
                         <div class="sc-field" style="margin-bottom:12px;">
-                          <label class="f-label">区域零售价（选填，不填走基础零售价；与第 4 区计划售卖国独立维护）</label>
+                          <label class="f-label">区域零售价（选填，不填走基础零售价）</label>
                           <div class="f-row">
-                            <div class="sc-select-box" style="cursor:pointer;min-height:34px;" onclick="showToast('保留现有 POP 国家/地区多选与常用模板交互','')">
+                            <div class="sc-select-box" style="cursor:pointer;min-height:34px;" onclick="showToast('已打开 POP 国家/地区选择','')">
                               <div class="sc-tags-wrap">
                                 <span class="sc-tag">西班牙</span><span class="sc-tag">法国</span><span class="sc-tag">德国</span><span class="sc-tag">美国</span><span class="sc-tag">俄罗斯</span>
                               </div>
@@ -1104,7 +1212,7 @@
                             <span class="f-help num">已选 5 / 116</span>
                           </div>
                         </div>
-                        <div class="table-wrap" style="border:1px solid var(--border-light);border-radius:var(--radius);">
+                        <div class="table-framed">
                           <table>
                             <thead><tr><th>SKU 编码</th><th>西班牙 (ES)</th><th>法国 (FR)</th><th>德国 (DE)</th><th>美国 (US)</th><th>俄罗斯 (RU)</th></tr></thead>
                             <tbody id="edPopRegTbody"></tbody>
@@ -1172,7 +1280,7 @@
                       <option value="new">Service Template for New Sellers</option>
                       <option value="std">标准跨境售后保障模板</option>
                     </select>
-                    <div class="table-wrap sc-w-lg" style="border:1px solid var(--border-light);border-radius:var(--radius);margin-top:4px;">
+                    <div class="table-framed sc-w-lg" style="margin-top:4px;">
                       <table>
                         <thead><tr><th style="width:180px;">服务名称</th><th>服务内容</th></tr></thead>
                         <tbody id="edServicePreview"></tbody>
@@ -1310,57 +1418,60 @@
           </div>
         </div>
 
-        <!-- 右侧吸顶「填写进度与大纲」窄栏（对标官方后台右侧信息栏） -->
+        <!-- 右侧吸顶「发布检查 & 概要」窄栏 -->
         <aside class="ed-rail">
           <div class="rail-card">
             <div class="rail-title">
               <span>发布检查</span>
-              <span id="railPct" class="tag tag-green num" style="height:20px;font-size:11px;">5/5</span>
+              <span id="railPct" class="tag tag-green num" style="height:22px;font-size:12px;">5/5</span>
             </div>
+            <div class="rail-progress-track"><div class="rail-progress-fill" id="railProgressFill" style="width:100%;"></div></div>
             <div class="rail-list" id="edRailList"></div>
           </div>
-          <div class="rail-card" style="font-size:12px;color:var(--text-muted);line-height:1.65;">
-            <div style="font-weight:500;color:var(--text-sub);margin-bottom:4px;">填报提示</div>
-            <div id="railTipText">选定店铺与类目后自动按模式展开必填项；发品后如所选国家需合规资质，请至「在线商品 → 合规资质」抽屉上传。</div>
+          <div class="rail-card">
+            <div class="rail-title" style="margin-bottom:8px;">当前发布概要</div>
+            <div class="rail-kv"><span>店铺</span><strong id="railSumShop">-</strong></div>
+            <div class="rail-kv"><span>报价币种</span><strong id="railSumCurr">-</strong></div>
+            <div class="rail-kv"><span>SKU 数量</span><strong id="railSumSku" class="num">-</strong></div>
+            <div class="rail-kv"><span>计划售卖国</span><strong id="railSumCountry" class="num">-</strong></div>
           </div>
         </aside>
       </div>
     </section>
 
-    <!-- ==================== 3. 在线商品（双页签收口 POP/半托管 & 全托管原 aemGoodsList） ==================== -->
+    <!-- ==================== 3. 在线商品 ==================== -->
     <section id="v-online" class="view">
       <div class="page-header">
         <div>
           <h1 class="page-title">在线商品 <button class="anno-pin" onclick="openAnnoDrawer('D1')">D1</button></h1>
-          <p class="page-desc">双页签收口 POP/半托管与全托管在售商品（原广告菜单 <code>aemGoodsList</code> 收口于此）；接入公告 #12491 5 态合规筛选 + 独立同步失败态、国别改国（全托管双字段）、全托管在线编辑与 JIT 补库存。</p>
         </div>
         <div class="segmented">
           <button class="seg-btn active" id="segOnPop" onclick="switchOnlineMode('POP')">POP / 半托管在线</button>
-          <button class="seg-btn" id="segOnChoice" onclick="switchOnlineMode('CHOICE')">全托管在线（原 aemGoodsList 收口）</button>
+          <button class="seg-btn" id="segOnChoice" onclick="switchOnlineMode('CHOICE')">全托管在线</button>
         </div>
       </div>
 
       <!-- POP/半托管筛选 -->
       <div class="card query-card" id="onPopFilterCard">
         <div class="query-grid">
-          <div class="q-field"><label>ItemID / SPU：</label><input type="text" id="onPopKw" placeholder="搜索 ItemID、SPU 或标题" oninput="renderOnlineTable()" /></div>
-          <div class="q-field"><label>店铺别名：</label><select id="onPopShop" onchange="renderOnlineTable()"><option value="ALL">全部店铺</option><option value="SMT001">SMT001</option><option value="SMT030">SMT030</option><option value="SMT065">SMT065</option></select></div>
+          <div class="q-field"><label>商品</label><input type="text" id="onPopKw" placeholder="搜索 ItemID、SPU 或标题" oninput="renderOnlineTable()" /></div>
+          <div class="q-field"><label>店铺</label><select id="onPopShop" onchange="renderOnlineTable()"><option value="ALL">全部店铺</option><option value="SMT001">SMT001</option><option value="SMT030">SMT030</option><option value="SMT065">SMT065</option></select></div>
           <div class="q-field">
-            <label>资质状态：</label>
+            <label>资质</label>
             <select id="onPopQual" onchange="renderOnlineTable()">
               <option value="ALL">全部状态</option>
               <option value="NEED_SUBMIT">需上传（含驳回/漏交）</option>
               <option value="NOT_REQUIRED">无需上传</option>
               <option value="AUDITING">资质审核中</option>
               <option value="APPROVED">已全部通过</option>
-              <option value="PENDING_IDENTIFY">平台识别中 (pending)</option>
+              <option value="PENDING_IDENTIFY">平台识别中</option>
               <option value="SYNC_FAILED">同步失败 / 未同步</option>
             </select>
           </div>
-          <div class="q-field"><label>补货状态：</label><select id="onPopRepl" onchange="renderOnlineTable()"><option value="ALL">全部</option><option value="正常">正常</option><option value="待补货">待补货</option></select></div>
+          <div class="q-field"><label>补货</label><select id="onPopRepl" onchange="renderOnlineTable()"><option value="ALL">全部</option><option value="正常">正常</option><option value="待补货">待补货</option></select></div>
           <div class="q-actions">
-            <button class="btn" onclick="resetOnlineFilters()">重置</button>
             <button class="btn btn-primary" onclick="renderOnlineTable()">查询</button>
+            <button class="btn" onclick="resetOnlineFilters()">重置</button>
           </div>
         </div>
       </div>
@@ -1368,26 +1479,26 @@
       <!-- 全托管筛选 -->
       <div class="card query-card" id="onChoiceFilterCard" style="display:none;">
         <div class="query-grid">
-          <div class="q-field"><label>商品 ID：</label><input type="text" id="onChPid" placeholder="完整商品 ID 或标题" oninput="renderOnlineTable()" /></div>
-          <div class="q-field"><label>货品 ID：</label><input type="text" id="onChScid" placeholder="货品 ID / 编码" oninput="renderOnlineTable()" /></div>
-          <div class="q-field"><label>全托管店：</label><select id="onChShop" onchange="renderOnlineTable()"><option value="ALL">全部全托管店</option><option value="SMT098全托管">SMT098全托管</option><option value="SMT115全托管">SMT115全托管</option></select></div>
+          <div class="q-field"><label>商品ID</label><input type="text" id="onChPid" placeholder="商品 ID 或标题" oninput="renderOnlineTable()" /></div>
+          <div class="q-field"><label>货品ID</label><input type="text" id="onChScid" placeholder="货品 ID / 编码" oninput="renderOnlineTable()" /></div>
+          <div class="q-field"><label>店铺</label><select id="onChShop" onchange="renderOnlineTable()"><option value="ALL">全部全托管店</option><option value="SMT098全托管">SMT098全托管</option><option value="SMT115全托管">SMT115全托管</option></select></div>
           <div class="q-field">
-            <label>资质状态：</label>
+            <label>资质</label>
             <select id="onChQual" onchange="renderOnlineTable()">
               <option value="ALL">全部状态</option>
               <option value="NEED_SUBMIT">需上传（含驳回/漏交）</option>
               <option value="NOT_REQUIRED">无需上传</option>
               <option value="AUDITING">资质审核中</option>
               <option value="APPROVED">已全部通过</option>
-              <option value="PENDING_IDENTIFY">平台识别中 (pending)</option>
+              <option value="PENDING_IDENTIFY">平台识别中</option>
               <option value="SYNC_FAILED">同步失败 / 未同步</option>
             </select>
           </div>
-          <div class="q-field q-extra"><label>备货类型：</label><select id="onChFulfill" onchange="renderOnlineTable()"><option value="ALL">全部</option><option value="JIT即时补货">JIT即时补货</option><option value="仓发入仓">仓发入仓</option><option value="海外备仓">海外备仓</option></select></div>
-          <div class="q-field q-extra"><label>货品绑定：</label><select id="onChBind" onchange="renderOnlineTable()"><option value="ALL">全部</option><option value="全部已绑定">全部已绑定</option><option value="部分未绑定">部分未绑定</option></select></div>
+          <div class="q-field q-extra"><label>备货</label><select id="onChFulfill" onchange="renderOnlineTable()"><option value="ALL">全部</option><option value="JIT即时补货">JIT即时补货</option><option value="仓发入仓">仓发入仓</option><option value="海外备仓">海外备仓</option></select></div>
+          <div class="q-field q-extra"><label>绑定</label><select id="onChBind" onchange="renderOnlineTable()"><option value="ALL">全部</option><option value="全部已绑定">全部已绑定</option><option value="部分未绑定">部分未绑定</option></select></div>
           <div class="q-actions">
-            <button class="btn" onclick="resetOnlineFilters()">重置</button>
             <button class="btn btn-primary" onclick="renderOnlineTable()">查询</button>
+            <button class="btn" onclick="resetOnlineFilters()">重置</button>
             <button class="btn-link" onclick="toggleQueryExpand('onChoiceFilterCard', this)">展开</button>
           </div>
         </div>
@@ -1402,6 +1513,7 @@
             <tbody id="onlineTbody"></tbody>
           </table>
         </div>
+        <div class="table-pagination" id="onlinePagination"></div>
       </div>
     </section>
 
@@ -1452,9 +1564,22 @@ function showToast(msg, type = "") {
 function copyText(text) { navigator.clipboard?.writeText(text).catch(() => {}); showToast(`已复制：${text}`, "ok"); }
 function toggleGroupChk(sel, val) { document.querySelectorAll(sel).forEach(el => { if (!el.disabled) el.checked = val; }); }
 function toggleQueryExpand(cardId, btn) { const exp = document.getElementById(cardId).classList.toggle("expanded"); btn.textContent = exp ? "收起" : "展开"; }
-function prodSvg(kind = 0, size = 34) {
-  const p = [["#e6f4ff","#1677ff"],["#f9f0ff","#722ed1"],["#e6fffb","#0891b2"],["#fffbe6","#d48806"]][kind % 4];
-  return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="6" fill="${p[0]}"/><rect x="9" y="13" width="22" height="14" rx="3" stroke="${p[1]}" stroke-width="2"/><circle cx="15" cy="20" r="2.5" fill="${p[1]}"/><line x1="21" y1="18" x2="27" y2="18" stroke="${p[1]}" stroke-width="2" stroke-linecap="round"/><line x1="21" y1="22" x2="25" y2="22" stroke="${p[1]}" stroke-width="2" stroke-linecap="round"/></svg>`;
+function prodSvg(kind = 0, size = 40) {
+  const icons = [
+    // 0: 迷你电动打磨机
+    `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="6" fill="#f2f4f7"/><ellipse cx="24" cy="36" rx="14" ry="3" fill="#e4e7ec"/><rect x="9" y="19" width="21" height="11" rx="4.5" fill="#344054"/><rect x="13" y="21.5" width="8" height="6" rx="2" fill="#475467"/><circle cx="24.5" cy="24.5" r="2.2" fill="#155eef"/><rect x="30" y="21.5" width="5" height="6" rx="1" fill="#98a2b3"/><polygon points="35,23 41,24.5 35,26" fill="#667085"/></svg>`,
+    // 1: 精密焊台手柄
+    `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="6" fill="#f2f4f7"/><ellipse cx="24" cy="36" rx="14" ry="3" fill="#e4e7ec"/><path d="M12 31L26 17L31 22L17 36L12 31Z" fill="#344054"/><path d="M26 17L31 22L35 16L32 13L26 17Z" fill="#155eef"/><path d="M33.5 14.5L39 9" stroke="#667085" stroke-width="2.2" stroke-linecap="round"/><path d="M12 31L9 34" stroke="#98a2b3" stroke-width="2" stroke-linecap="round"/></svg>`,
+    // 2: 数字示波器（带绿色波形屏）
+    `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="6" fill="#f2f4f7"/><rect x="8" y="11" width="32" height="26" rx="4" fill="#1d2939"/><rect x="11" y="14" width="18" height="14" rx="2" fill="#0d1b2a"/><path d="M12.5 22L15.5 22L17.5 16.5L20 25.5L22.5 19L24.5 22L27.5 22" stroke="#12b76a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="34.5" cy="17.5" r="2" fill="#98a2b3"/><circle cx="34.5" cy="23.5" r="2" fill="#155eef"/><rect x="12" y="31" width="5" height="2.5" rx="1" fill="#667085"/><rect x="19" y="31" width="5" height="2.5" rx="1" fill="#667085"/><rect x="26" y="31" width="5" height="2.5" rx="1" fill="#f79009"/></svg>`,
+    // 3: 数显电压电流表（红蓝双LED）
+    `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="6" fill="#f2f4f7"/><rect x="9" y="13" width="30" height="22" rx="3.5" fill="#101828"/><rect x="12" y="16" width="24" height="16" rx="2" fill="#1d2939"/><rect x="15" y="19" width="12" height="4" rx="1" fill="#f04438"/><rect x="15" y="25" width="10" height="4" rx="1" fill="#2e90fa"/><circle cx="32" cy="21" r="1.5" fill="#98a2b3"/><circle cx="32" cy="27" r="1.5" fill="#98a2b3"/></svg>`,
+    // 4: 无线充电 PCB 线圈模组
+    `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="6" fill="#f2f4f7"/><circle cx="24" cy="21" r="11" stroke="#b54708" stroke-width="2.2" fill="#fff"/><circle cx="24" cy="21" r="7.5" stroke="#dc6803" stroke-width="1.8"/><circle cx="24" cy="21" r="4" stroke="#f79009" stroke-width="1.4"/><rect x="14" y="32" width="20" height="7" rx="1.8" fill="#067647"/><rect x="18" y="34" width="6" height="3" rx="0.8" fill="#101828"/><rect x="27" y="34.5" width="4" height="2" rx="0.5" fill="#d0d5dd"/></svg>`,
+    // 5: 工业铜电焊钳 / 功率模组
+    `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="6" fill="#f2f4f7"/><rect x="10" y="22" width="17" height="8" rx="3" fill="#1d2939"/><path d="M26 22L36 16L39 19L30 26L39 30L36 33L26 28Z" fill="#dc6803"/><circle cx="27" cy="26" r="2" fill="#98a2b3"/></svg>`
+  ];
+  return icons[Math.abs(kind) % icons.length];
 }
 function openModal(title, bodyHtml, footHtml, width = 720) {
   document.getElementById("modalBox").style.width = width + "px";
@@ -1582,9 +1707,35 @@ let pubList = [
       { spec: "800A 纯铜标准款", platSku: "IDBH0001-001", sysSku: "IDBH0001-001", cost: "26.00", goodsVal: "-", price: "待补全", stock: "30", status: "待补全" }
     ]
   },
-  { id: 5, kind: 0, spu: "AE-LAMP-01", skuCnt: 1, title: "Minimalist LED Bedside Reading Wall Lamp Touch Dimming", src: "产品库带出", shop: "SMT091全托管", mode: "CHOICE", tpl: "海外备仓 · product_type=2", cat: "照明灯饰 > 室内照明 > 阅读灯", cost: "42", price: "供货价 CNY 78.00", stock: 20, countries: "ES,FR (2国)", complete: true, status: "发布中", err: "", creator: "林佳怡", ctime: "2026-12-22 10:10", utime: "2026-12-22 10:12",
+  { id: 5, kind: 4, spu: "AE-LAMP-01", skuCnt: 1, title: "Minimalist LED Bedside Reading Wall Lamp Touch Dimming", src: "产品库带出", shop: "SMT091全托管", mode: "CHOICE", tpl: "海外备仓 · product_type=2", cat: "照明灯饰 > 室内照明 > 阅读灯", cost: "42", price: "供货价 CNY 78.00", stock: 20, countries: "ES,FR (2国)", complete: true, status: "发布中", err: "", creator: "林佳怡", ctime: "2026-12-22 10:10", utime: "2026-12-22 10:12",
     skus: [
       { spec: "Warm White / EU", platSku: "AE-LAMP-01-01", sysSku: "AE-LAMP-01-01", barCode: "AE-LAMP-01-01", cost: "42.00", price: "CNY 78.00", stock: "OS-EU-01: 20", status: "发布中" }
+    ]
+  },
+  { id: 6, kind: 4, spu: "GAAB0034", skuCnt: 2, title: "15W High Power Wireless Charging Transmitter Module Type-C DC 5V", src: "产品库带出", shop: "SMT001", mode: "SEMI", tpl: "不包邮特货 · 半托管同步", cat: "电子元器件 > 有源元件 > 无线充电模块", cost: "12~14.5", price: "零售价 USD 6.99~7.89", stock: 800, countries: "ES,FR,DE,US,UK (5国)", complete: true, status: "发布成功", err: "", creator: "周建国", ctime: "2026-12-20 17:20", utime: "2026-12-20 17:22",
+    skus: [
+      { spec: "裸板 5V Type-C", platSku: "SMT001-GAAB0034-01", sysSku: "GAAB0034-01", cost: "12.00", goodsVal: "USD 4.20", price: "USD 6.99", stock: "500", status: "已发布" },
+      { spec: "带亚克力外壳版", platSku: "SMT001-GAAB0034-02", sysSku: "GAAB0034-02", cost: "14.50", goodsVal: "USD 4.80", price: "USD 7.89", stock: "300", status: "已发布" }
+    ]
+  },
+  { id: 7, kind: 3, spu: "XQ0074", skuCnt: 3, title: "AC 50-500V 10A/50A/100A Digital Voltmeter Ammeter Detector + Transformer", src: "存量历史草稿", shop: "SMT030", mode: "SEMI", tpl: "半托管官方物流模板", cat: "工具 > 仪器仪表 > 电压测量仪表", cost: "8.6~9.8", price: "零售价 USD 5.49~5.99", stock: 270, countries: "ES,FR,DE (3国)", complete: true, status: "发布失败", err: "[CHK_SALE_COUNTRY_NOT_MATCH] 巴西(BR)当前类目不可售，请刷新可售国列表", creator: "吴明珠", ctime: "2026-12-19 09:40", utime: "2026-12-22 11:04",
+    skus: [
+      { spec: "Color: Red", platSku: "SMT030-XQ0074-01", sysSku: "XQ0074-01", cost: "9.80", goodsVal: "USD 3.10", price: "USD 5.99", stock: "120", status: "待修正" },
+      { spec: "Color: White", platSku: "SMT030-XQ0074-02", sysSku: "XQ0074-02", cost: "9.80", goodsVal: "USD 3.10", price: "USD 5.99", stock: "120", status: "待修正" },
+      { spec: "Color: Black", platSku: "SMT030-XQ0074-07", sysSku: "XQ0074-07", cost: "8.60", goodsVal: "USD 2.80", price: "USD 5.49", stock: "30", status: "待修正" }
+    ]
+  },
+  { id: 8, kind: 5, spu: "GABB0031", skuCnt: 2, title: "80V 50A High Current Ideal Diode Module Solar Anti-Reverse", src: "产品库带出", shop: "SMT065", mode: "POP", tpl: "顺邮宝挂号-不包邮", cat: "电子元器件 > 晶体二极管 > 模组", cost: "18~22", price: "零售价 USD 5.90~6.69", stock: 620, countries: "ES,FR,US,RU (4国)", complete: true, status: "发布中", err: "", creator: "林佳怡", ctime: "2026-12-22 14:15", utime: "2026-12-22 14:16",
+    skus: [
+      { spec: "50A 单片装", platSku: "SMT065-GABB0031-01", sysSku: "GABB0031-01", cost: "18.00", goodsVal: "-", price: "USD 5.90", stock: "400", status: "发布中" },
+      { spec: "50A + 散热片版", platSku: "SMT065-GABB0031-02", sysSku: "GABB0031-02", cost: "22.00", goodsVal: "-", price: "USD 6.69", stock: "220", status: "发布中" }
+    ]
+  },
+  { id: 9, kind: 3, spu: "XQ0074", skuCnt: 3, title: "AC 50-500V Digital Voltmeter Ammeter Panel Meter + Current Transformer", src: "产品库带出", shop: "SMT098全托管", mode: "CHOICE", tpl: "仓发入仓 · product_type=0", cat: "工具 > 仪器仪表 > 电压测量仪表", cost: "8.6~9.8", price: "供货价 CNY 15.50~17.00", stock: 110, countries: "ES,FR,DE,US,UK (5国)", complete: true, status: "草稿", err: "", creator: "吴明珠", ctime: "2026-12-22 15:02", utime: "2026-12-22 15:02",
+    skus: [
+      { spec: "Color: Red", platSku: "XQ0074-01", sysSku: "XQ0074-01", barCode: "XQ0074-01", cost: "9.80", price: "CNY 17.00", stock: "仓发入仓", status: "草稿" },
+      { spec: "Color: White", platSku: "XQ0074-02", sysSku: "XQ0074-02", barCode: "XQ0074-02", cost: "9.80", price: "CNY 17.00", stock: "仓发入仓", status: "草稿" },
+      { spec: "Color: Black", platSku: "XQ0074-07", sysSku: "XQ0074-07", barCode: "XQ0074-07", cost: "8.60", price: "CNY 15.50", stock: "仓发入仓", status: "草稿" }
     ]
   }
 ];
@@ -1619,6 +1770,19 @@ let onlinePopList = [
     skus: [
       { skuId: "12000047710001", spec: "标准款 DC 12-24V", platSku: "SMT065-GCFG0003-01", sysSku: "GCFG0003-01", cost: "9.50", goodsVal: "-", retail: "USD 3.69", stock: 420, status: "审核中" }
     ]
+  },
+  { id: "1005012948112034", kind: 2, spu: "DSO152", semiTag: "已加入", skuCnt: 2, title: "FNIRSI DSO152 Digital Oscilloscope Portable Mini 200KHz 2.5MS/s", shop: "SMT001", mode: "SEMI", tpl: "半托管官方物流模板", cat: "工具 > 仪器仪表 > 示波器", price: "USD 28.90~36.50", cost: "82~105", stock: 318, onNum: 21, offNum: 0, qualStatus: "APPROVED", lastSync: "12-22 16:05", repl: "正常", status: "在售", inPromo: false, saled: ["ES","FR","DE","US","UK"], renderStatus: "finish",
+    skus: [
+      { skuId: "12000051109201", spec: "Standard Set", platSku: "SMT001-DSO152-001", sysSku: "DSO152-001", cost: "82.00", goodsVal: "USD 15.50", retail: "USD 28.90", stock: 196, status: "在售" },
+      { skuId: "12000051109202", spec: "Pro Set + P6100 Probe", platSku: "SMT001-DSO152-002", sysSku: "DSO152-002", cost: "105.00", goodsVal: "USD 19.80", retail: "USD 36.50", stock: 122, status: "在售" }
+    ]
+  },
+  { id: "1005011893204411", kind: 3, spu: "XQ0074", semiTag: "-", skuCnt: 3, title: "AC 50-500V 10A/50A/100A Voltage Current Meter Digital Voltmeter Ammeter", shop: "SMT065", mode: "POP", tpl: "顺邮宝挂号-不包邮", cat: "工具 > 仪器仪表 > 电压测量仪表", price: "USD 5.49~5.99", cost: "8.6~9.8", stock: 540, onNum: 14, offNum: 1, qualStatus: "AUDITING", lastSync: "12-22 15:52", repl: "正常", status: "在售", inPromo: false, saled: ["ES","FR","DE","US"], renderStatus: "finish",
+    skus: [
+      { skuId: "12000046201101", spec: "Color: Red", platSku: "SMT065-XQ0074-01", sysSku: "XQ0074-01", cost: "9.80", goodsVal: "-", retail: "USD 5.99", stock: 240, status: "在售" },
+      { skuId: "12000046201102", spec: "Color: White", platSku: "SMT065-XQ0074-02", sysSku: "XQ0074-02", cost: "9.80", goodsVal: "-", retail: "USD 5.99", stock: 210, status: "在售" },
+      { skuId: "12000046201103", spec: "Color: Black", platSku: "SMT065-XQ0074-07", sysSku: "XQ0074-07", cost: "8.60", goodsVal: "-", retail: "USD 5.49", stock: 90, status: "在售" }
+    ]
   }
 ];
 let onlineChoiceList = [
@@ -1635,9 +1799,17 @@ let onlineChoiceList = [
       { skuId: "12000061001122335", spec: "64合1 铝合金旗舰版", code: "EDSD0012-002", barCode: "EDSD0012-002", sysSku: "EDSD0012-002", cost: "132.00", supply: "CNY 227.00", status: "销售中", wh: [{ code: "CN-WH-01", name: "平台国内优选仓", qty: 18 }] }
     ]
   },
-  { id: "1005013437696652", scId: "1093993391008", kind: 2, skuCnt: 1, title: "DC 5V Wireless Smart Digital Display Rechargeable Soldering Iron", cat: "工具 > 焊接设备 > 电烙铁", shop: "SMT115全托管", chId: 2676110299, owner: "曾鑫", fulfill: "海外备仓", audit: "审核中", status: "审核中", price: "CNY 84.50", cost: "CNY 48.0", sales30: 0, bind: "全部已绑定", bindCnt: 1, onNum: 0, offNum: 0, qualStatus: "SYNC_FAILED", lastSync: "12-22 13:02 (限流待重试)", saled: ["ES","FR","US"], applySaled: null, renderStatus: "pending",
+  { id: "1005013437696652", scId: "1093993391008", kind: 1, skuCnt: 1, title: "DC 5V Wireless Smart Digital Display Rechargeable Soldering Iron", cat: "工具 > 焊接设备 > 电烙铁", shop: "SMT115全托管", chId: 2676110299, owner: "曾鑫", fulfill: "海外备仓", audit: "审核中", status: "审核中", price: "CNY 84.50", cost: "CNY 48.0", sales30: 0, bind: "全部已绑定", bindCnt: 1, onNum: 0, offNum: 0, qualStatus: "SYNC_FAILED", lastSync: "12-22 13:02 (限流待重试)", saled: ["ES","FR","US"], applySaled: null, renderStatus: "pending",
     skus: [
       { skuId: "12000061009988776", spec: "数显无线款 / Type-C", code: "SLDI0008-001", barCode: "SLDI0008-001", sysSku: "SLDI0008-001", cost: "48.00", supply: "CNY 84.50", status: "审核中", wh: [{ code: "OS-EU-01", name: "海外欧洲备仓", qty: 10 }] }
+    ]
+  },
+  { id: "1005013872947767", scId: "1111421376854", kind: 3, skuCnt: 4, title: "AC 50-500V 10A/50A/100A Voltage Current Meter Digital Voltmeter Ammeter + Transformer", cat: "工具 > 仪器仪表 > 电压测量仪表", shop: "SMT098全托管", chId: 2675595056, owner: "吴明珠", fulfill: "JIT即时补货", audit: "审核通过", status: "销售中", price: "CNY 15.50 ~ 17.00", cost: "CNY 8.6 ~ 9.8", sales30: 264, bind: "全部已绑定", bindCnt: 4, onNum: 19, offNum: 0, qualStatus: "APPROVED", lastSync: "12-22 16:08", saled: ["ES","FR","DE","US","UK"], applySaled: null, renderStatus: "finish",
+    skus: [
+      { skuId: "1111421376854", spec: "Color: Red", code: "XQ0074-01", barCode: "XQ0074-01", sysSku: "XQ0074-01", cost: "9.80", supply: "CNY 17.00", status: "销售中", wh: [{ code: "DGU002-JIT", name: "东莞JIT仓", qty: 50 }] },
+      { skuId: "1109166202893", spec: "Color: White", code: "XQ0074-02", barCode: "XQ0074-02", sysSku: "XQ0074-02", cost: "9.80", supply: "CNY 17.00", status: "销售中", wh: [{ code: "DGU002-JIT", name: "东莞JIT仓", qty: 50 }] },
+      { skuId: "1111421760845", spec: "Color: Blue", code: "XQ0074-03", barCode: "XQ0074-03", sysSku: "XQ0074-03", cost: "9.80", supply: "CNY 17.00", status: "销售中", wh: [{ code: "DGU002-JIT", name: "东莞JIT仓", qty: 50 }] },
+      { skuId: "1110362181004", spec: "Color: Black", code: "XQ0074-07", barCode: "XQ0074-07", sysSku: "XQ0074-07", cost: "8.60", supply: "CNY 15.50", status: "销售中", wh: [{ code: "DGU002-JIT", name: "东莞JIT仓", qty: 10 }] }
     ]
   }
 ];
@@ -2011,7 +2183,7 @@ function renderPublishTable() {
     <th>${isChoice ? "店铺 / 备货类型" : "店铺 / 运费模板"}</th>
     <th>平台可售类目</th>
     <th>${isChoice ? "供货价 (CNY) / 采购价 / 仓库存" : "零售价 (USD) / 采购价 / 库存"}</th>
-    <th>计划售卖国家 (#12491)</th>
+    <th>计划售卖国家</th>
     <th>状态 / 报错原因</th>
     <th>创建 / 更新</th>
     <th>操作</th>
@@ -2064,7 +2236,20 @@ function renderPublishTable() {
         </td>
       </tr>
     `;
-  }).join("") || `<tr><td colspan="9" style="text-align:center;color:var(--text-muted);padding:28px;">暂无匹配的刊登记录</td></tr>`;
+  }).join("") || `<tr><td colspan="9" style="text-align:center;color:var(--text-muted);padding:32px;">暂无匹配的刊登记录</td></tr>`;
+  const pgEl = document.getElementById("pubPagination");
+  if (pgEl) {
+    const totalDisp = isChoice ? rows.length : "202,449";
+    pgEl.innerHTML = `<span class="num">当前显示 ${rows.length} 条 · 共 ${totalDisp} 条记录（含存量历史记录）</span>
+      <div class="pg-controls">
+        <button type="button" class="pg-btn" disabled>‹</button>
+        <button type="button" class="pg-btn active">1</button>
+        <button type="button" class="pg-btn" onclick="showToast('演示列表仅加载第 1 页样例数据','')">2</button>
+        <button type="button" class="pg-btn" onclick="showToast('演示列表仅加载第 1 页样例数据','')">3</button>
+        <span style="padding:0 4px;color:var(--text-muted);">50 条/页</span>
+        <button type="button" class="pg-btn" onclick="showToast('演示列表仅加载第 1 页样例数据','')">›</button>
+      </div>`;
+  }
 }
 function resetPubFilters() {
   ["pubKwF","pubUserF"].forEach(id => document.getElementById(id).value = "");
@@ -2257,11 +2442,9 @@ function renderEditorAll() {
   document.getElementById("edDescLen").textContent = edState.pcDesc.length;
 
   document.getElementById("edModePill").className = "tag " + (isChoice ? "tag-purple" : isSemi ? "tag-semi" : "tag-blue");
-  document.getElementById("edModePill").textContent = isChoice ? "全托管 · version=2" : isSemi ? "POP + 半托管" : "纯 POP";
-  document.getElementById("edShopMetaBar").textContent = isChoice
-    ? `channel: AE_GLOBAL ｜ channel_seller_id: ${meta.chId} (Long) ｜ CNY`
-    : `POP/半托（省略 channel_seller_id）｜ USD`;
-  document.getElementById("edCatStoreHint").textContent = `当前店铺（${edState.shop}）平台授权可售一级类目：${meta.cats.map(c=>c.l1).join("、")}`;
+  document.getElementById("edModePill").textContent = isChoice ? "全托管" : isSemi ? "POP + 半托管" : "纯 POP";
+  document.getElementById("edShopMetaBar").textContent = `${edState.shop} · ${isChoice ? "CNY 供货价" : "USD 零售价"}`;
+  document.getElementById("edCatStoreHint").textContent = `当前店铺可售一级类目：${meta.cats.map(c=>c.l1).join("、")}`;
 
   document.getElementById("edSemiSwitchWrap").style.display = meta.mode === "SEMI" ? "flex" : "none";
   document.getElementById("edChoiceFulfillWrap").style.display = isChoice ? "flex" : "none";
@@ -2295,13 +2478,10 @@ function renderEditorAll() {
   document.getElementById("edEditCountryRoTip").style.display = isEditOnline ? "flex" : "none";
   if (isEditOnline) edState.countryPanelOpen = false;
 
-  document.getElementById("edFooterMeta").innerHTML = isEditOnline
-    ? `编辑接口：<code>${isChoice ? "aliexpress.choice.product.edit (v2)" : "aliexpress.offer.product.edit"}</code>`
-    : isChoice
-      ? `提交接口：<code>aliexpress.choice.product.post (version=2)</code>`
-      : isSemi
-        ? `提交接口：<code>offer.pop.choice.draft.post → pop.choice.product.post</code>`
-        : `提交接口：<code>aliexpress.offer.product.post</code>`;
+  const selCnt = edState.countries.flatMap(g => g.items).filter(c => c.checked).length;
+  document.getElementById("edFooterMeta").textContent = isEditOnline
+    ? `正在编辑在线商品 ${edState.editingOnlineId} · 共 ${edState.skus.length} 个 SKU`
+    : `${edState.shop} · 共 ${edState.skus.length} 个 SKU · 已选 ${selCnt} 个计划售卖国`;
 
   renderEdMedia();
   renderEdAttrs();
@@ -2369,7 +2549,17 @@ function updateRailProgress() {
   const done = items.filter(x => x.ok).length;
   const pct = document.getElementById("railPct");
   if (pct) { pct.textContent = `${done}/${items.length}`; pct.className = `tag ${done === items.length ? "tag-green" : "tag-warn"} num`; }
+  const fill = document.getElementById("railProgressFill");
+  if (fill) { fill.style.width = `${Math.round((done / items.length) * 100)}%`; fill.style.background = done === items.length ? "var(--success)" : "var(--warn)"; }
   list.innerHTML = items.map(it => `<a class="rail-item" href="${it.href}"><span>${it.name}</span><span class="rail-dot ${it.ok ? "done" : "warn"}">${it.ok ? "✓" : "!"}</span></a>`).join("");
+  const selCnt = edState.countries.flatMap(g => g.items).filter(c => c.checked).length;
+  const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  setTxt("railSumShop", edState.shop);
+  setTxt("railSumCurr", edState.mode === "CHOICE" ? "CNY" : "USD");
+  setTxt("railSumSku", `${edState.skus.length} 个`);
+  setTxt("railSumCountry", `${selCnt} 国`);
+  const foot = document.getElementById("edFooterMeta");
+  if (foot && !edState.editingOnlineId) foot.textContent = `${edState.shop} · 共 ${edState.skus.length} 个 SKU · 已选 ${selCnt} 个计划售卖国`;
 }
 
 function renderEdMedia() {
@@ -2377,10 +2567,10 @@ function renderEdMedia() {
   const img0 = edState.mainImgs[0];
   if (primaryEl) {
     primaryEl.innerHTML = img0 ? `
-      <div class="media-slot" style="width:92px;">
-        <span class="media-badge">正面主图</span>
-        ${prodSvg(0, 52)}
-        <div class="media-ops"><button type="button" class="del" onclick="edState.mainImgs.splice(0,1);renderEdMedia();updateRailProgress()">删</button></div>
+      <div class="media-slot">
+        <div class="media-slot-img">${prodSvg(0, 62)}</div>
+        <div class="media-role">正面主图</div>
+        <div class="media-ops"><button type="button" class="del" onclick="edState.mainImgs.splice(0,1);renderEdMedia();updateRailProgress()">删除</button></div>
       </div>` : `<div class="sc-upload-tile" onclick="edState.mainImgs.unshift('正面主图');renderEdMedia();updateRailProgress();showToast('已从图片银行上传正面主图','ok')"><span style="font-size:18px;line-height:1;">+</span><span>上传主图</span></div>`;
   }
   const slots = [];
@@ -2388,12 +2578,12 @@ function renderEdMedia() {
     const img = edState.mainImgs[i];
     if (img) {
       slots.push(`
-        <div class="media-slot" style="width:92px;">
-          <span class="media-badge">${SLOT_LABELS[i]}</span>
-          ${prodSvg(i, 52)}
+        <div class="media-slot">
+          <div class="media-slot-img">${prodSvg(i, 62)}</div>
+          <div class="media-role">${SLOT_LABELS[i]}</div>
           <div class="media-ops">
             <button type="button" onclick="const [x]=edState.mainImgs.splice(${i},1);edState.mainImgs.unshift(x);renderEdMedia()">设首图</button>
-            <button type="button" class="del" onclick="edState.mainImgs.splice(${i},1);renderEdMedia()">删</button>
+            <button type="button" class="del" onclick="edState.mainImgs.splice(${i},1);renderEdMedia()">删除</button>
           </div>
         </div>
       `);
@@ -2718,8 +2908,8 @@ function simulateNewPlatformLocale() {
 function openMultiLangModal(focusCode) {
   mlFilterMode = "all";
   const body = `
-    <div class="alert" style="margin-top:0;margin-bottom:10px;background:#f0f7ff;border-color:#bae0ff;color:#0958d9;font-size:12px;">
-      <strong>动态多语言规则（R14）：</strong>仅主发布语言（英语）必填，其他语种均为<strong>选填且留空不传</strong>；平台新增语种（即使本地字典未维护）也会按并集动态兜底渲染，彻底杜绝“隐藏语种超 128 字符报错却界面全空”。
+    <div class="alert info" style="margin-top:0;margin-bottom:12px;">
+      <span><strong>动态多语言规则（R14）：</strong>仅主发布语言（英语）必填，其他语种均为<strong>选填且留空不传</strong>；平台新增语种（即使本地字典未维护）也会按并集动态兜底渲染，杜绝隐藏语种超 128 字符报错。</span>
     </div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
       <div class="f-row" style="gap:6px;">
@@ -2949,23 +3139,23 @@ function renderEdSkuTable() {
       <td style="min-width:130px;font-weight:500;font-size:12px;">${esc(s.spec)}</td>
       <td class="num" style="font-size:12px;">${esc(s.sysSku)}</td>
       <td><input type="text" value="${esc(s.platSku)}" style="width:108px;" onchange="edState.skus[${i}].platSku=this.value" /></td>`;
-    if (isChoice) row += `<td><input type="text" value="${esc(s.barCode)}" style="width:108px;" onchange="edState.skus[${i}].barCode=this.value" /></td>`;
-    row += `<td><select style="width:54px;" onchange="edState.skus[${i}].origBox=this.value"><option value="1" ${s.origBox==="1"?"selected":""}>是</option><option value="0" ${s.origBox==="0"?"selected":""}>否</option></select></td>
+    if (isChoice) row += `<td><input type="text" value="${esc(s.barCode)}" style="width:118px;" onchange="edState.skus[${i}].barCode=this.value" /></td>`;
+    row += `<td><select style="width:66px;" onchange="edState.skus[${i}].origBox=this.value"><option value="1" ${s.origBox==="1"?"selected":""}>是</option><option value="0" ${s.origBox==="0"?"selected":""}>否</option></select></td>
       <td><div class="dim-group"><input type="number" step="0.1" value="${esc(s.l)}" onchange="edState.skus[${i}].l=this.value;renderEdSkuTable()" /><input type="number" step="0.1" value="${esc(s.w)}" onchange="edState.skus[${i}].w=this.value;renderEdSkuTable()" /><input type="number" step="0.1" value="${esc(s.h)}" onchange="edState.skus[${i}].h=this.value;renderEdSkuTable()" /></div></td>
-      <td><input type="number" step="0.001" value="${esc(s.wt)}" style="width:62px;" onchange="edState.skus[${i}].wt=this.value;renderEdSkuTable()" /></td>
-      <td><select style="width:92px;" onchange="edState.skus[${i}].logAttr=this.value"><option value="normal" ${s.logAttr==="normal"?"selected":""}>普货</option><option value="weak_mag" ${s.logAttr==="weak_mag"?"selected":""}>弱磁(274452)</option><option value="battery" ${s.logAttr==="battery"?"selected":""}>内电(274526)</option></select></td>
+      <td><input type="number" step="0.001" value="${esc(s.wt)}" style="width:74px;" onchange="edState.skus[${i}].wt=this.value;renderEdSkuTable()" /></td>
+      <td><select style="width:126px;" onchange="edState.skus[${i}].logAttr=this.value"><option value="normal" ${s.logAttr==="normal"?"selected":""}>普货</option><option value="weak_mag" ${s.logAttr==="weak_mag"?"selected":""}>弱磁(274452)</option><option value="battery" ${s.logAttr==="battery"?"selected":""}>内电(274526)</option></select></td>
       <td class="num">¥${s.cost.toFixed(2)}</td>`;
     if (isChoice) {
-      row += `<td><input type="number" step="0.01" value="${esc(s.supply)}" style="width:72px;font-weight:600;color:var(--choice);" onchange="edState.skus[${i}].supply=this.value" /></td>
-              ${showWh ? `<td style="min-width:146px;">${whHtml}</td>` : ""}
-              <td><select style="width:66px;" onchange="edState.skus[${i}].status=this.value"><option value="active">销售</option><option value="inactive">停售</option></select></td>`;
+      row += `<td><input type="number" step="0.01" value="${esc(s.supply)}" style="width:78px;font-weight:600;color:var(--choice);" onchange="edState.skus[${i}].supply=this.value" /></td>
+              ${showWh ? `<td style="min-width:154px;">${whHtml}</td>` : ""}
+              <td><select style="width:76px;" onchange="edState.skus[${i}].status=this.value"><option value="active">销售</option><option value="inactive">停售</option></select></td>`;
     } else {
-      if (isSemi) row += `<td><input type="number" step="0.01" value="${esc(s.goodsVal)}" style="width:62px;" onchange="edState.skus[${i}].goodsVal=this.value" /></td>`;
-      row += `<td><input type="number" step="0.01" value="${esc(s.retail)}" style="width:68px;font-weight:600;color:var(--primary);" onchange="edState.skus[${i}].retail=this.value;renderEdSkuTable()" /></td>
+      if (isSemi) row += `<td><input type="number" step="0.01" value="${esc(s.goodsVal)}" style="width:70px;" onchange="edState.skus[${i}].goodsVal=this.value" /></td>`;
+      row += `<td><input type="number" step="0.01" value="${esc(s.retail)}" style="width:74px;font-weight:600;color:var(--primary-text);" onchange="edState.skus[${i}].retail=this.value;renderEdSkuTable()" /></td>
               ${wsOn ? `<td class="num" style="color:var(--success-text);">$${(Number(s.retail)*(1-wsPct/100)).toFixed(2)}</td>` : ""}
-              <td><input type="number" value="${s.popStock}" style="width:60px;" onchange="edState.skus[${i}].popStock=Number(this.value);renderEdSkuTable()" /></td>`;
+              <td><input type="number" value="${s.popStock}" style="width:70px;" onchange="edState.skus[${i}].popStock=Number(this.value);renderEdSkuTable()" /></td>`;
     }
-    row += `<td><input type="text" value="${esc(s.udi||s.ean)}" placeholder="EAN / UDI-DI" style="width:98px;" onchange="edState.skus[${i}].udi=this.value" /></td>
+    row += `<td><input type="text" value="${esc(s.udi||s.ean)}" placeholder="EAN / UDI-DI" style="width:110px;" onchange="edState.skus[${i}].udi=this.value" /></td>
             <td><button class="btn-link danger" onclick="if(edState.skus.length<=1){showToast('至少保留1个SKU','warn');return;}edState.skus.splice(${i},1);renderEdSkuTable()">删除</button></td></tr>`;
     return row;
   }).join("");
@@ -3096,7 +3286,7 @@ function renderOnlineTable() {
         <button class="btn btn-sm" onclick="showToast('已导出当前列表','ok')">导出</button>
       </div>
     `;
-    document.getElementById("onlineThead").innerHTML = `<tr><th style="width:38px;"><input type="checkbox" onclick="toggleGroupChk('.on-chk',this.checked)" /></th><th>商品 / ItemID / SPU</th><th>店铺 / 模板</th><th>类目</th><th>零售价 / 库存</th><th>国别上架 &amp; 资质状态 (#12491)</th><th>状态 / 补货</th><th>操作</th></tr>`;
+    document.getElementById("onlineThead").innerHTML = `<tr><th style="width:38px;"><input type="checkbox" onclick="toggleGroupChk('.on-chk',this.checked)" /></th><th>商品 / ItemID / SPU</th><th>店铺 / 模板</th><th>类目</th><th>零售价 / 库存</th><th>国别上架与合规</th><th>状态 / 补货</th><th>操作</th></tr>`;
     const kw = document.getElementById("onPopKw").value.trim().toLowerCase(), sh = document.getElementById("onPopShop").value, rp = document.getElementById("onPopRepl").value, qf = document.getElementById("onPopQual").value;
     const rows = onlinePopList.filter(x => {
       const skuHit = kw && (x.skus || []).some(s => s.platSku.toLowerCase().includes(kw) || s.sysSku.toLowerCase().includes(kw) || s.skuId.includes(kw));
@@ -3121,20 +3311,22 @@ function renderOnlineTable() {
           <button class="btn-link danger" onclick="showToast('已触发商品下架','warn')">下架</button>
         </td>
       </tr>`;
-    }).join("") || `<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:28px;">暂无数据</td></tr>`;
+    }).join("") || `<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:32px;">暂无数据</td></tr>`;
+    const pg = document.getElementById("onlinePagination");
+    if (pg) pg.innerHTML = `<span class="num">当前显示 ${rows.length} 条 · 共 6,287 条在线商品</span><div class="pg-controls"><button type="button" class="pg-btn" disabled>‹</button><button type="button" class="pg-btn active">1</button><button type="button" class="pg-btn" onclick="showToast('演示列表仅加载第 1 页样例数据','')">2</button><span style="padding:0 4px;color:var(--text-muted);">50 条/页</span><button type="button" class="pg-btn" onclick="showToast('演示列表仅加载第 1 页样例数据','')">›</button></div>`;
   } else {
     const tabs = ["全部","销售中","审核中","审核不通过","已下架"];
     document.getElementById("onlineSubTabs").innerHTML = tabs.map(t => `<button class="antd-tab ${onlineSubStatus===t?'active':''}" onclick="onlineSubStatus='${t}';renderOnlineTable()">${t}<span class="tab-cnt">${t==="全部"?onlineChoiceList.length:onlineChoiceList.filter(x=>x.status===t).length}</span></button>`).join("");
     document.getElementById("onlineToolbar").innerHTML = `
-      <span class="card-title">AliExpress 全托管在售商品（原 aemGoodsList 收口）</span>
+      <span class="card-title">全托管在售商品</span>
       <div class="f-row">
         <button class="btn btn-sm btn-primary" onclick="openEditorNew('SMT098全托管',false)">+ 发布全托管商品</button>
         <button class="btn btn-sm" onclick="showToast('已入队异步刷新全托管资质状态','ok')">批量刷新资质状态</button>
-        <button class="btn btn-sm" onclick="showToast('已同步 choice.products.list (v2)','ok')">同步全托管商品</button>
+        <button class="btn btn-sm" onclick="showToast('已同步最新全托管商品','ok')">同步全托管商品</button>
         <button class="btn btn-sm" onclick="showToast('已导出全托管列表','ok')">导出</button>
       </div>
     `;
-    document.getElementById("onlineThead").innerHTML = `<tr><th style="width:38px;"><input type="checkbox" onclick="toggleGroupChk('.ch-chk',this.checked)" /></th><th>商品 / 商品ID / 类目</th><th>店铺 / 备货</th><th>审核 / 状态</th><th>供货价 / 采购价</th><th>库存 / 30天销量</th><th>货品绑定</th><th>国别上架 &amp; 资质状态 (#12491)</th><th>操作</th></tr>`;
+    document.getElementById("onlineThead").innerHTML = `<tr><th style="width:38px;"><input type="checkbox" onclick="toggleGroupChk('.ch-chk',this.checked)" /></th><th>商品 / 商品ID / 类目</th><th>店铺 / 备货</th><th>审核 / 状态</th><th>供货价 / 采购价</th><th>库存 / 30天销量</th><th>货品绑定</th><th>国别上架与合规</th><th>操作</th></tr>`;
     const pid = document.getElementById("onChPid").value.trim().toLowerCase(), scid = document.getElementById("onChScid").value.trim().toLowerCase(), sh = document.getElementById("onChShop").value, fl = document.getElementById("onChFulfill").value, bd = document.getElementById("onChBind").value, qf = document.getElementById("onChQual").value;
     const rows = onlineChoiceList.filter(x => {
       const skuHit = pid && (x.skus || []).some(s => s.code.toLowerCase().includes(pid) || (s.barCode || "").toLowerCase().includes(pid) || s.skuId.includes(pid));
@@ -3160,7 +3352,9 @@ function renderOnlineTable() {
           ${x.fulfill==="JIT即时补货" ? `<button class="btn-link" onclick="openJitStockModal(${idx})">JIT补库存</button>` : ""}
         </td>
       </tr>`;
-    }).join("") || `<tr><td colspan="9" style="text-align:center;color:var(--text-muted);padding:28px;">暂无数据</td></tr>`;
+    }).join("") || `<tr><td colspan="9" style="text-align:center;color:var(--text-muted);padding:32px;">暂无数据</td></tr>`;
+    const pg = document.getElementById("onlinePagination");
+    if (pg) pg.innerHTML = `<span class="num">当前显示 ${rows.length} 条 · 共 1,126 条全托管在线商品</span><div class="pg-controls"><button type="button" class="pg-btn" disabled>‹</button><button type="button" class="pg-btn active">1</button><button type="button" class="pg-btn" onclick="showToast('演示列表仅加载第 1 页样例数据','')">2</button><span style="padding:0 4px;color:var(--text-muted);">50 条/页</span><button type="button" class="pg-btn" onclick="showToast('演示列表仅加载第 1 页样例数据','')">›</button></div>`;
   }
 }
 function openChoiceEdit(idx) {
